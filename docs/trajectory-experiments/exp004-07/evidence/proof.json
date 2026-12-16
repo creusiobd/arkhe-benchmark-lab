@@ -1,0 +1,573 @@
+{
+  "gates": [
+    {
+      "gate": "http_200:nominal",
+      "pass": true
+    },
+    {
+      "gate": "direct_parity:nominal",
+      "pass": true
+    },
+    {
+      "gate": "reopen:nominal",
+      "pass": true
+    },
+    {
+      "gate": "http_200:legitimate_peak",
+      "pass": true
+    },
+    {
+      "gate": "direct_parity:legitimate_peak",
+      "pass": true
+    },
+    {
+      "gate": "reopen:legitimate_peak",
+      "pass": true
+    },
+    {
+      "gate": "http_200:progressive",
+      "pass": true
+    },
+    {
+      "gate": "direct_parity:progressive",
+      "pass": true
+    },
+    {
+      "gate": "reopen:progressive",
+      "pass": true
+    },
+    {
+      "gate": "http_200:abrupt",
+      "pass": true
+    },
+    {
+      "gate": "direct_parity:abrupt",
+      "pass": true
+    },
+    {
+      "gate": "reopen:abrupt",
+      "pass": true
+    },
+    {
+      "gate": "http_200:short_oscillation",
+      "pass": true
+    },
+    {
+      "gate": "direct_parity:short_oscillation",
+      "pass": true
+    },
+    {
+      "gate": "reopen:short_oscillation",
+      "pass": true
+    },
+    {
+      "gate": "http_200:business_decline_shift",
+      "pass": true
+    },
+    {
+      "gate": "direct_parity:business_decline_shift",
+      "pass": true
+    },
+    {
+      "gate": "reopen:business_decline_shift",
+      "pass": true
+    },
+    {
+      "gate": "http_200:progressive_no_retry",
+      "pass": true
+    },
+    {
+      "gate": "direct_parity:progressive_no_retry",
+      "pass": true
+    },
+    {
+      "gate": "reopen:progressive_no_retry",
+      "pass": true
+    },
+    {
+      "gate": "unknown_peak_reproduced",
+      "pass": true
+    },
+    {
+      "gate": "nominal_ack",
+      "pass": true
+    },
+    {
+      "gate": "duplicate_ack",
+      "pass": true
+    },
+    {
+      "gate": "second_process_owner_refused",
+      "pass": true
+    },
+    {
+      "gate": "reject_high_cardinality",
+      "pass": true
+    },
+    {
+      "gate": "reject_unknown_channel",
+      "pass": true
+    },
+    {
+      "gate": "reject_unknown_metric",
+      "pass": true
+    },
+    {
+      "gate": "reject_wrong_unit",
+      "pass": true
+    },
+    {
+      "gate": "reject_oversize",
+      "pass": true
+    },
+    {
+      "gate": "reject_bad_json",
+      "pass": true
+    },
+    {
+      "gate": "reject_duplicate_json_field",
+      "pass": true
+    },
+    {
+      "gate": "reject_binary",
+      "pass": true
+    },
+    {
+      "gate": "reject_trace_endpoint",
+      "pass": true
+    },
+    {
+      "gate": "reject_out_of_order",
+      "pass": true
+    },
+    {
+      "gate": "conflicting_bucket_ack",
+      "pass": true
+    },
+    {
+      "gate": "partial_evidence_ack",
+      "pass": true
+    },
+    {
+      "gate": "rejections_no_journal_effect",
+      "pass": true
+    },
+    {
+      "gate": "same_evidence_id",
+      "pass": true
+    },
+    {
+      "gate": "conflict_unknown",
+      "pass": true
+    },
+    {
+      "gate": "partial_unknown",
+      "pass": true
+    },
+    {
+      "gate": "restart_append_ack",
+      "pass": true
+    },
+    {
+      "gate": "restart_preserves_rows",
+      "pass": true
+    },
+    {
+      "gate": "stress_all_ack_persisted",
+      "pass": true
+    },
+    {
+      "gate": "stress_isolation",
+      "pass": true
+    },
+    {
+      "gate": "stress_reopen",
+      "pass": true
+    },
+    {
+      "gate": "capacity_initial_ack",
+      "pass": true
+    },
+    {
+      "gate": "capacity_503",
+      "pass": true
+    },
+    {
+      "gate": "capacity_no_partial_row",
+      "pass": true
+    }
+  ],
+  "passed": 49,
+  "total": 49,
+  "results": [
+    {
+      "scenario": "nominal",
+      "seed": 104,
+      "windows": 16,
+      "verdicts": {
+        "NOMINAL": 12,
+        "UNKNOWN": 4
+      },
+      "synthetic_technical_success": 1.0
+    },
+    {
+      "scenario": "legitimate_peak",
+      "seed": 104,
+      "windows": 16,
+      "verdicts": {
+        "UNKNOWN": 5,
+        "NOMINAL": 11
+      },
+      "synthetic_technical_success": 1.0
+    },
+    {
+      "scenario": "progressive",
+      "seed": 104,
+      "windows": 16,
+      "verdicts": {
+        "NOMINAL": 4,
+        "CRITICAL": 4,
+        "RECOVERY_IN_PROGRESS": 2,
+        "RECOVERED": 2,
+        "UNKNOWN": 4
+      },
+      "synthetic_technical_success": 0.6908333333333334
+    },
+    {
+      "scenario": "abrupt",
+      "seed": 104,
+      "windows": 16,
+      "verdicts": {
+        "NOMINAL": 4,
+        "CRITICAL": 3,
+        "RECOVERY_IN_PROGRESS": 2,
+        "RECOVERED": 3,
+        "UNKNOWN": 4
+      },
+      "synthetic_technical_success": 0.7791666666666667
+    },
+    {
+      "scenario": "short_oscillation",
+      "seed": 104,
+      "windows": 16,
+      "verdicts": {
+        "NOMINAL": 12,
+        "UNKNOWN": 4
+      },
+      "synthetic_technical_success": 1.0
+    },
+    {
+      "scenario": "business_decline_shift",
+      "seed": 104,
+      "windows": 16,
+      "verdicts": {
+        "NOMINAL": 12,
+        "UNKNOWN": 4
+      },
+      "synthetic_technical_success": 1.0
+    },
+    {
+      "scenario": "progressive_no_retry",
+      "seed": 104,
+      "windows": 16,
+      "verdicts": {
+        "NOMINAL": 3,
+        "MONITOR_ANOMALY": 1,
+        "CRITICAL": 4,
+        "RECOVERY_IN_PROGRESS": 2,
+        "RECOVERED": 2,
+        "UNKNOWN": 4
+      },
+      "synthetic_technical_success": 0.7008333333333333
+    }
+  ],
+  "unknown_diagnosis": [
+    {
+      "seed": 101,
+      "t": 10.0,
+      "arrivals": 50,
+      "terminal": 49,
+      "attempts": 50,
+      "resolved": 49,
+      "reasons": [
+        "p95_latency_ms:insufficient_samples",
+        "timeout_rate:insufficient_samples",
+        "technical_decline_rate:insufficient_samples"
+      ],
+      "quality": "PARTIAL",
+      "invalid": [
+        {
+          "metric": "p95_latency_ms",
+          "reason": "insufficient_samples",
+          "samples": 49
+        },
+        {
+          "metric": "timeout_rate",
+          "reason": "insufficient_samples",
+          "samples": 49
+        },
+        {
+          "metric": "technical_decline_rate",
+          "reason": "insufficient_samples",
+          "samples": 49
+        }
+      ]
+    },
+    {
+      "seed": 101,
+      "t": 30.0,
+      "arrivals": 50,
+      "terminal": 49,
+      "attempts": 50,
+      "resolved": 49,
+      "reasons": [
+        "p95_latency_ms:insufficient_samples",
+        "timeout_rate:insufficient_samples",
+        "technical_decline_rate:insufficient_samples"
+      ],
+      "quality": "PARTIAL",
+      "invalid": [
+        {
+          "metric": "p95_latency_ms",
+          "reason": "insufficient_samples",
+          "samples": 49
+        },
+        {
+          "metric": "timeout_rate",
+          "reason": "insufficient_samples",
+          "samples": 49
+        },
+        {
+          "metric": "technical_decline_rate",
+          "reason": "insufficient_samples",
+          "samples": 49
+        }
+      ]
+    },
+    {
+      "seed": 101,
+      "t": 120.0,
+      "arrivals": 50,
+      "terminal": 49,
+      "attempts": 50,
+      "resolved": 49,
+      "reasons": [
+        "p95_latency_ms:insufficient_samples",
+        "timeout_rate:insufficient_samples",
+        "technical_decline_rate:insufficient_samples"
+      ],
+      "quality": "PARTIAL",
+      "invalid": [
+        {
+          "metric": "p95_latency_ms",
+          "reason": "insufficient_samples",
+          "samples": 49
+        },
+        {
+          "metric": "timeout_rate",
+          "reason": "insufficient_samples",
+          "samples": 49
+        },
+        {
+          "metric": "technical_decline_rate",
+          "reason": "insufficient_samples",
+          "samples": 49
+        }
+      ]
+    },
+    {
+      "seed": 102,
+      "t": 10.0,
+      "arrivals": 50,
+      "terminal": 49,
+      "attempts": 50,
+      "resolved": 49,
+      "reasons": [
+        "p95_latency_ms:insufficient_samples",
+        "timeout_rate:insufficient_samples",
+        "technical_decline_rate:insufficient_samples"
+      ],
+      "quality": "PARTIAL",
+      "invalid": [
+        {
+          "metric": "p95_latency_ms",
+          "reason": "insufficient_samples",
+          "samples": 49
+        },
+        {
+          "metric": "timeout_rate",
+          "reason": "insufficient_samples",
+          "samples": 49
+        },
+        {
+          "metric": "technical_decline_rate",
+          "reason": "insufficient_samples",
+          "samples": 49
+        }
+      ]
+    },
+    {
+      "seed": 102,
+      "t": 120.0,
+      "arrivals": 50,
+      "terminal": 50,
+      "attempts": 49,
+      "resolved": 50,
+      "reasons": [
+        "retry_rate:insufficient_samples"
+      ],
+      "quality": "PARTIAL",
+      "invalid": [
+        {
+          "metric": "retry_rate",
+          "reason": "insufficient_samples",
+          "samples": 49
+        }
+      ]
+    },
+    {
+      "seed": 103,
+      "t": 10.0,
+      "arrivals": 50,
+      "terminal": 49,
+      "attempts": 50,
+      "resolved": 49,
+      "reasons": [
+        "p95_latency_ms:insufficient_samples",
+        "timeout_rate:insufficient_samples",
+        "technical_decline_rate:insufficient_samples"
+      ],
+      "quality": "PARTIAL",
+      "invalid": [
+        {
+          "metric": "p95_latency_ms",
+          "reason": "insufficient_samples",
+          "samples": 49
+        },
+        {
+          "metric": "timeout_rate",
+          "reason": "insufficient_samples",
+          "samples": 49
+        },
+        {
+          "metric": "technical_decline_rate",
+          "reason": "insufficient_samples",
+          "samples": 49
+        }
+      ]
+    },
+    {
+      "seed": 103,
+      "t": 40.0,
+      "arrivals": 50,
+      "terminal": 49,
+      "attempts": 50,
+      "resolved": 49,
+      "reasons": [
+        "p95_latency_ms:insufficient_samples",
+        "timeout_rate:insufficient_samples",
+        "technical_decline_rate:insufficient_samples"
+      ],
+      "quality": "PARTIAL",
+      "invalid": [
+        {
+          "metric": "p95_latency_ms",
+          "reason": "insufficient_samples",
+          "samples": 49
+        },
+        {
+          "metric": "timeout_rate",
+          "reason": "insufficient_samples",
+          "samples": 49
+        },
+        {
+          "metric": "technical_decline_rate",
+          "reason": "insufficient_samples",
+          "samples": 49
+        }
+      ]
+    },
+    {
+      "seed": 103,
+      "t": 90.0,
+      "arrivals": 50,
+      "terminal": 51,
+      "attempts": 49,
+      "resolved": 51,
+      "reasons": [
+        "retry_rate:insufficient_samples"
+      ],
+      "quality": "PARTIAL",
+      "invalid": [
+        {
+          "metric": "retry_rate",
+          "reason": "insufficient_samples",
+          "samples": 49
+        }
+      ]
+    },
+    {
+      "seed": 103,
+      "t": 120.0,
+      "arrivals": 50,
+      "terminal": 49,
+      "attempts": 50,
+      "resolved": 49,
+      "reasons": [
+        "p95_latency_ms:insufficient_samples",
+        "timeout_rate:insufficient_samples",
+        "technical_decline_rate:insufficient_samples"
+      ],
+      "quality": "PARTIAL",
+      "invalid": [
+        {
+          "metric": "p95_latency_ms",
+          "reason": "insufficient_samples",
+          "samples": 49
+        },
+        {
+          "metric": "timeout_rate",
+          "reason": "insufficient_samples",
+          "samples": 49
+        },
+        {
+          "metric": "technical_decline_rate",
+          "reason": "insufficient_samples",
+          "samples": 49
+        }
+      ]
+    }
+  ],
+  "performance": {
+    "requests": 240,
+    "elapsed_s": 1.9894604109999818,
+    "observed_requests_per_s": 120.63572548265309,
+    "http_p50_ms": 16.6929735,
+    "http_p95_ms": 46.235191,
+    "http_max_ms": 95.741539,
+    "rss_initial_kib": 20912,
+    "rss_peak_observed_kib": 25536,
+    "db_bytes": 2392064,
+    "verdicts": {
+      "channel-1": {
+        "NOMINAL": 21,
+        "CRITICAL": 6,
+        "RECOVERY_IN_PROGRESS": 2,
+        "RECOVERED": 31
+      },
+      "channel-2": {
+        "NOMINAL": 60
+      },
+      "channel-3": {
+        "NOMINAL": 60
+      },
+      "channel-4": {
+        "NOMINAL": 60
+      }
+    }
+  },
+  "records": 358,
+  "policy_hash": "4bcba905d52fabf89c2cd93d821d21ad6148a1be8bfe6155a1a3092aa9f7bfb0",
+  "config_hash": "02dcd9e67cf6c04fcd9fd66250e6b703bc761f4d46fe43d9c3a9ef55fc60a21f",
+  "records_sha256": "7d55862d872c64c8ee1e9aadc02f286d00cd29e829fea7ee7d28d3b25767166e"
+}
