@@ -1,0 +1,170 @@
+[
+  {
+    "case": "nominal",
+    "seed": 42,
+    "rows": 16,
+    "tail": "ef3907281915a8135f5ffd1d67ac69d01fd7029c1eeb685a68ca193274d9b8a6",
+    "reopened_exact": true
+  },
+  {
+    "case": "legitimate_peak",
+    "seed": 42,
+    "rows": 16,
+    "tail": "5493687ab17ac90b0d4fcf3ee884b11a275083aac5ee098d429de3519ca5a19d",
+    "reopened_exact": true
+  },
+  {
+    "case": "progressive",
+    "seed": 42,
+    "rows": 16,
+    "tail": "1f687de9f9cd5fba7a2a0404707ec9babdb94a30889caeef01922cfe7dd1c72e",
+    "reopened_exact": true
+  },
+  {
+    "case": "abrupt",
+    "seed": 42,
+    "rows": 16,
+    "tail": "0df2249033c60420281b45fcc576ba9e22541261fddaa9dd4a937c7cf653d6ee",
+    "reopened_exact": true
+  },
+  {
+    "case": "short_oscillation",
+    "seed": 42,
+    "rows": 16,
+    "tail": "03d3c60e8ffb94bb94bc4184ea155a3f002c1bc7e4e8494e98d12258eb9555a0",
+    "reopened_exact": true
+  },
+  {
+    "case": "business_decline_shift",
+    "seed": 42,
+    "rows": 16,
+    "tail": "ef3907281915a8135f5ffd1d67ac69d01fd7029c1eeb685a68ca193274d9b8a6",
+    "reopened_exact": true
+  },
+  {
+    "case": "progressive_no_retry",
+    "seed": 42,
+    "rows": 16,
+    "tail": "3a2adbdae6a6db6df6af82e17ba6a8671fadfe99ecc5b3a15484341eabb41231",
+    "reopened_exact": true
+  },
+  {
+    "case": "nominal_lost_telemetry",
+    "seed": 42,
+    "rows": 16,
+    "tail": "942c0c4b0293b228f561ae86cd34912f4f22905e2030dee6a3c2d8955030f319",
+    "reopened_exact": true
+  },
+  {
+    "case": "nominal",
+    "seed": 43,
+    "rows": 16,
+    "tail": "017fd853722d1e66a8745615fc6327526d9f40334273ab439881c2cd30fd6601",
+    "reopened_exact": true
+  },
+  {
+    "case": "legitimate_peak",
+    "seed": 43,
+    "rows": 16,
+    "tail": "d5d48b5256a79505d817061bac9d3d77c22792e901db4eb634186e6e4a752c9b",
+    "reopened_exact": true
+  },
+  {
+    "case": "progressive",
+    "seed": 43,
+    "rows": 16,
+    "tail": "85d5bd03464f571dfd64874a63e5024c1d4bb7e6fecc3852274a81bb8cb92eb0",
+    "reopened_exact": true
+  },
+  {
+    "case": "abrupt",
+    "seed": 43,
+    "rows": 16,
+    "tail": "f08edab9bdb03ee61c0b51218faff4a2fa40c70c1029bc39502639a8b47f6142",
+    "reopened_exact": true
+  },
+  {
+    "case": "short_oscillation",
+    "seed": 43,
+    "rows": 16,
+    "tail": "836fb4715e80ea9de4282df1ef387c094cad3322380eb2c9cccc31cc9cd92b09",
+    "reopened_exact": true
+  },
+  {
+    "case": "business_decline_shift",
+    "seed": 43,
+    "rows": 16,
+    "tail": "017fd853722d1e66a8745615fc6327526d9f40334273ab439881c2cd30fd6601",
+    "reopened_exact": true
+  },
+  {
+    "case": "progressive_no_retry",
+    "seed": 43,
+    "rows": 16,
+    "tail": "82481784955f9368c29ce3599548ca5b5539335f423c99de56c1a6144ac9dee0",
+    "reopened_exact": true
+  },
+  {
+    "case": "nominal_lost_telemetry",
+    "seed": 43,
+    "rows": 16,
+    "tail": "562b471b5960273fd727f5ac10827606cac66348c6e02994b2a1af5e4981f6f0",
+    "reopened_exact": true
+  },
+  {
+    "case": "nominal",
+    "seed": 44,
+    "rows": 16,
+    "tail": "8a8d599cc7acd0ac4052c559f97de34aacdfd56dc86df5fa661ac3621aee745c",
+    "reopened_exact": true
+  },
+  {
+    "case": "legitimate_peak",
+    "seed": 44,
+    "rows": 16,
+    "tail": "fc4a5994a1224d7bc600b1e6cf586658ddbeb41852eee48f2f68e1d3cf945e60",
+    "reopened_exact": true
+  },
+  {
+    "case": "progressive",
+    "seed": 44,
+    "rows": 16,
+    "tail": "e47818ccf820dbb004d2f28b744d6495e9121bda5363adcd68d1c0c9d4b2a8ce",
+    "reopened_exact": true
+  },
+  {
+    "case": "abrupt",
+    "seed": 44,
+    "rows": 16,
+    "tail": "4a403e1e1bebb6d1a4bb5899a99af6124c4e726ad4f4d1e2f336c8aab562652e",
+    "reopened_exact": true
+  },
+  {
+    "case": "short_oscillation",
+    "seed": 44,
+    "rows": 16,
+    "tail": "679d9b38d9f0814e7afd946aa578eb039b400f354969b88c8807f988dbfcb46f",
+    "reopened_exact": true
+  },
+  {
+    "case": "business_decline_shift",
+    "seed": 44,
+    "rows": 16,
+    "tail": "8a8d599cc7acd0ac4052c559f97de34aacdfd56dc86df5fa661ac3621aee745c",
+    "reopened_exact": true
+  },
+  {
+    "case": "progressive_no_retry",
+    "seed": 44,
+    "rows": 16,
+    "tail": "54bc37b59296381c453a8fbf8a05bd452b730c34fe113fc17f09b963cbb14410",
+    "reopened_exact": true
+  },
+  {
+    "case": "nominal_lost_telemetry",
+    "seed": 44,
+    "rows": 16,
+    "tail": "5ff895bfdb189ccdf6cbbc49dd0fc7563bed1e1fb0c81d7923944fd8b1d51e38",
+    "reopened_exact": true
+  }
+]

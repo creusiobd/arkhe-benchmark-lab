@@ -1,0 +1,381 @@
+[
+  {
+    "case": "nominal",
+    "seed": 42,
+    "states": {
+      "NOMINAL": 12
+    },
+    "first_recovered_s": null,
+    "first_confirmed_alert_s": null,
+    "last_input_verdict": "NOMINAL",
+    "tail_verdict": "UNKNOWN",
+    "lineage": {
+      "NO_EPISODE": 16
+    }
+  },
+  {
+    "case": "legitimate_peak",
+    "seed": 42,
+    "states": {
+      "UNKNOWN": 1,
+      "NOMINAL": 11
+    },
+    "first_recovered_s": null,
+    "first_confirmed_alert_s": null,
+    "last_input_verdict": "NOMINAL",
+    "tail_verdict": "UNKNOWN",
+    "lineage": {
+      "NO_EPISODE": 16
+    }
+  },
+  {
+    "case": "progressive",
+    "seed": 42,
+    "states": {
+      "NOMINAL": 4,
+      "CRITICAL": 4,
+      "RECOVERY_IN_PROGRESS": 2,
+      "RECOVERED": 2
+    },
+    "first_recovered_s": 110.0,
+    "first_confirmed_alert_s": 50.0,
+    "last_input_verdict": "RECOVERED",
+    "tail_verdict": "UNKNOWN",
+    "lineage": {
+      "NO_EPISODE": 4,
+      "MATCHED": 12
+    }
+  },
+  {
+    "case": "abrupt",
+    "seed": 42,
+    "states": {
+      "NOMINAL": 4,
+      "CRITICAL": 3,
+      "RECOVERY_IN_PROGRESS": 2,
+      "RECOVERED": 3
+    },
+    "first_recovered_s": 100.0,
+    "first_confirmed_alert_s": 50.0,
+    "last_input_verdict": "RECOVERED",
+    "tail_verdict": "UNKNOWN",
+    "lineage": {
+      "NO_EPISODE": 4,
+      "MATCHED": 12
+    }
+  },
+  {
+    "case": "short_oscillation",
+    "seed": 42,
+    "states": {
+      "NOMINAL": 12
+    },
+    "first_recovered_s": null,
+    "first_confirmed_alert_s": null,
+    "last_input_verdict": "NOMINAL",
+    "tail_verdict": "UNKNOWN",
+    "lineage": {
+      "NO_EPISODE": 16
+    }
+  },
+  {
+    "case": "business_decline_shift",
+    "seed": 42,
+    "states": {
+      "NOMINAL": 12
+    },
+    "first_recovered_s": null,
+    "first_confirmed_alert_s": null,
+    "last_input_verdict": "NOMINAL",
+    "tail_verdict": "UNKNOWN",
+    "lineage": {
+      "NO_EPISODE": 16
+    }
+  },
+  {
+    "case": "progressive_no_retry",
+    "seed": 42,
+    "states": {
+      "NOMINAL": 3,
+      "MONITOR_ANOMALY": 1,
+      "CRITICAL": 4,
+      "RECOVERY_IN_PROGRESS": 2,
+      "RECOVERED": 2
+    },
+    "first_recovered_s": 110.0,
+    "first_confirmed_alert_s": 50.0,
+    "last_input_verdict": "RECOVERED",
+    "tail_verdict": "UNKNOWN",
+    "lineage": {
+      "NO_EPISODE": 4,
+      "MATCHED": 12
+    }
+  },
+  {
+    "case": "nominal_lost_telemetry",
+    "seed": 42,
+    "states": {
+      "NOMINAL": 7,
+      "UNKNOWN": 5
+    },
+    "first_recovered_s": null,
+    "first_confirmed_alert_s": null,
+    "last_input_verdict": "NOMINAL",
+    "tail_verdict": "UNKNOWN",
+    "lineage": {
+      "NO_EPISODE": 16
+    }
+  },
+  {
+    "case": "nominal",
+    "seed": 43,
+    "states": {
+      "NOMINAL": 12
+    },
+    "first_recovered_s": null,
+    "first_confirmed_alert_s": null,
+    "last_input_verdict": "NOMINAL",
+    "tail_verdict": "UNKNOWN",
+    "lineage": {
+      "NO_EPISODE": 16
+    }
+  },
+  {
+    "case": "legitimate_peak",
+    "seed": 43,
+    "states": {
+      "NOMINAL": 11,
+      "UNKNOWN": 1
+    },
+    "first_recovered_s": null,
+    "first_confirmed_alert_s": null,
+    "last_input_verdict": "NOMINAL",
+    "tail_verdict": "UNKNOWN",
+    "lineage": {
+      "NO_EPISODE": 16
+    }
+  },
+  {
+    "case": "progressive",
+    "seed": 43,
+    "states": {
+      "NOMINAL": 3,
+      "CRITICAL": 5,
+      "RECOVERY_IN_PROGRESS": 2,
+      "RECOVERED": 2
+    },
+    "first_recovered_s": 110.0,
+    "first_confirmed_alert_s": 40.0,
+    "last_input_verdict": "RECOVERED",
+    "tail_verdict": "UNKNOWN",
+    "lineage": {
+      "NO_EPISODE": 3,
+      "MATCHED": 13
+    }
+  },
+  {
+    "case": "abrupt",
+    "seed": 43,
+    "states": {
+      "NOMINAL": 4,
+      "CRITICAL": 3,
+      "RECOVERY_IN_PROGRESS": 2,
+      "RECOVERED": 3
+    },
+    "first_recovered_s": 100.0,
+    "first_confirmed_alert_s": 50.0,
+    "last_input_verdict": "RECOVERED",
+    "tail_verdict": "UNKNOWN",
+    "lineage": {
+      "NO_EPISODE": 4,
+      "MATCHED": 12
+    }
+  },
+  {
+    "case": "short_oscillation",
+    "seed": 43,
+    "states": {
+      "NOMINAL": 12
+    },
+    "first_recovered_s": null,
+    "first_confirmed_alert_s": null,
+    "last_input_verdict": "NOMINAL",
+    "tail_verdict": "UNKNOWN",
+    "lineage": {
+      "NO_EPISODE": 16
+    }
+  },
+  {
+    "case": "business_decline_shift",
+    "seed": 43,
+    "states": {
+      "NOMINAL": 12
+    },
+    "first_recovered_s": null,
+    "first_confirmed_alert_s": null,
+    "last_input_verdict": "NOMINAL",
+    "tail_verdict": "UNKNOWN",
+    "lineage": {
+      "NO_EPISODE": 16
+    }
+  },
+  {
+    "case": "progressive_no_retry",
+    "seed": 43,
+    "states": {
+      "NOMINAL": 3,
+      "CRITICAL": 5,
+      "RECOVERY_IN_PROGRESS": 2,
+      "RECOVERED": 2
+    },
+    "first_recovered_s": 110.0,
+    "first_confirmed_alert_s": 40.0,
+    "last_input_verdict": "RECOVERED",
+    "tail_verdict": "UNKNOWN",
+    "lineage": {
+      "NO_EPISODE": 3,
+      "MATCHED": 13
+    }
+  },
+  {
+    "case": "nominal_lost_telemetry",
+    "seed": 43,
+    "states": {
+      "NOMINAL": 7,
+      "UNKNOWN": 5
+    },
+    "first_recovered_s": null,
+    "first_confirmed_alert_s": null,
+    "last_input_verdict": "NOMINAL",
+    "tail_verdict": "UNKNOWN",
+    "lineage": {
+      "NO_EPISODE": 16
+    }
+  },
+  {
+    "case": "nominal",
+    "seed": 44,
+    "states": {
+      "NOMINAL": 12
+    },
+    "first_recovered_s": null,
+    "first_confirmed_alert_s": null,
+    "last_input_verdict": "NOMINAL",
+    "tail_verdict": "UNKNOWN",
+    "lineage": {
+      "NO_EPISODE": 16
+    }
+  },
+  {
+    "case": "legitimate_peak",
+    "seed": 44,
+    "states": {
+      "NOMINAL": 11,
+      "UNKNOWN": 1
+    },
+    "first_recovered_s": null,
+    "first_confirmed_alert_s": null,
+    "last_input_verdict": "NOMINAL",
+    "tail_verdict": "UNKNOWN",
+    "lineage": {
+      "NO_EPISODE": 16
+    }
+  },
+  {
+    "case": "progressive",
+    "seed": 44,
+    "states": {
+      "NOMINAL": 3,
+      "CRITICAL": 5,
+      "RECOVERY_IN_PROGRESS": 2,
+      "RECOVERED": 2
+    },
+    "first_recovered_s": 110.0,
+    "first_confirmed_alert_s": 40.0,
+    "last_input_verdict": "RECOVERED",
+    "tail_verdict": "UNKNOWN",
+    "lineage": {
+      "NO_EPISODE": 3,
+      "MATCHED": 13
+    }
+  },
+  {
+    "case": "abrupt",
+    "seed": 44,
+    "states": {
+      "NOMINAL": 4,
+      "CRITICAL": 3,
+      "RECOVERY_IN_PROGRESS": 2,
+      "RECOVERED": 3
+    },
+    "first_recovered_s": 100.0,
+    "first_confirmed_alert_s": 50.0,
+    "last_input_verdict": "RECOVERED",
+    "tail_verdict": "UNKNOWN",
+    "lineage": {
+      "NO_EPISODE": 4,
+      "MATCHED": 12
+    }
+  },
+  {
+    "case": "short_oscillation",
+    "seed": 44,
+    "states": {
+      "NOMINAL": 12
+    },
+    "first_recovered_s": null,
+    "first_confirmed_alert_s": null,
+    "last_input_verdict": "NOMINAL",
+    "tail_verdict": "UNKNOWN",
+    "lineage": {
+      "NO_EPISODE": 16
+    }
+  },
+  {
+    "case": "business_decline_shift",
+    "seed": 44,
+    "states": {
+      "NOMINAL": 12
+    },
+    "first_recovered_s": null,
+    "first_confirmed_alert_s": null,
+    "last_input_verdict": "NOMINAL",
+    "tail_verdict": "UNKNOWN",
+    "lineage": {
+      "NO_EPISODE": 16
+    }
+  },
+  {
+    "case": "progressive_no_retry",
+    "seed": 44,
+    "states": {
+      "NOMINAL": 3,
+      "CRITICAL": 5,
+      "RECOVERY_IN_PROGRESS": 2,
+      "RECOVERED": 2
+    },
+    "first_recovered_s": 110.0,
+    "first_confirmed_alert_s": 40.0,
+    "last_input_verdict": "RECOVERED",
+    "tail_verdict": "UNKNOWN",
+    "lineage": {
+      "NO_EPISODE": 3,
+      "MATCHED": 13
+    }
+  },
+  {
+    "case": "nominal_lost_telemetry",
+    "seed": 44,
+    "states": {
+      "NOMINAL": 7,
+      "UNKNOWN": 5
+    },
+    "first_recovered_s": null,
+    "first_confirmed_alert_s": null,
+    "last_input_verdict": "NOMINAL",
+    "tail_verdict": "UNKNOWN",
+    "lineage": {
+      "NO_EPISODE": 16
+    }
+  }
+]

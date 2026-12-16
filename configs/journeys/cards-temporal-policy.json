@@ -1,0 +1,88 @@
+{
+  "present": {
+    "policy_id": "card-channel-present",
+    "version": "1",
+    "bucket_seconds": 10,
+    "freshness_seconds": 20,
+    "trend_buckets": 3,
+    "persistent_buckets": 2,
+    "quorum_groups": 2,
+    "rules": [
+      {
+        "metric": "p95_latency_ms",
+        "group": "service_impact",
+        "warning_above": 600,
+        "critical_above": 1500,
+        "healthy_at_most": 450,
+        "minimum_samples": 50,
+        "support_metric": "terminal_count"
+      },
+      {
+        "metric": "timeout_rate",
+        "group": "service_impact",
+        "warning_above": 0.03,
+        "critical_above": 0.03,
+        "healthy_at_most": 0.02,
+        "maximum": 1,
+        "minimum_samples": 50,
+        "support_metric": "resolved_attempt_count",
+        "numerator_metric": "timeout_count"
+      },
+      {
+        "metric": "technical_decline_rate",
+        "group": "service_impact",
+        "warning_above": 0.02,
+        "healthy_at_most": 0.01,
+        "maximum": 1,
+        "minimum_samples": 50,
+        "support_metric": "terminal_count",
+        "numerator_metric": "technical_failure_count"
+      },
+      {
+        "metric": "queue_lag",
+        "group": "capacity",
+        "warning_above": 20,
+        "healthy_at_most": 10,
+        "integer_value": true,
+        "slope_above": 0.5
+      },
+      {
+        "metric": "worker_occupancy",
+        "group": "capacity",
+        "warning_above": 0.9,
+        "healthy_at_most": 0.8,
+        "maximum": 1,
+        "coverage_metric": "occupancy_coverage"
+      },
+      {
+        "metric": "retry_rate",
+        "group": "amplification",
+        "warning_above": 0.03,
+        "healthy_at_most": 0.02,
+        "maximum": 1,
+        "minimum_samples": 50,
+        "support_metric": "attempt_count",
+        "numerator_metric": "retry_count"
+      }
+    ]
+  },
+  "historical": {
+    "policy_id": "card-channel-history",
+    "version": "1",
+    "horizon_seconds": 300,
+    "max_scan_buckets": 512,
+    "max_milestones": 64
+  },
+  "recovery": {
+    "policy_id": "card-channel-recovery",
+    "version": "1",
+    "confirmation_seconds": 30,
+    "relapse_seconds": 300,
+    "load_metric": "arrival_count",
+    "minimum_load": 50,
+    "progress_buckets": 2,
+    "progress_groups": 2,
+    "max_episodes": 64,
+    "tolerances": {}
+  }
+}

@@ -126,6 +126,102 @@ class JourneyEngine:
             return self._assessment(trajectory_id, at, 'insufficient_evidence', context_loss_reason=reason)
         return self._evaluate(trajectory_id, state, at, at)
 
+    def assess_present(self, tenant_id, trajectory_id, policy, as_of=None):
+        """Opt-in present-state assessment of the same channel evidence.
+
+        Legacy ingest/check output and journal format remain unchanged.
+        """
+        from .present import PresentPolicy, evaluate_present
+        if self.config.evaluation_scope != 'channel':
+            raise ConfigurationError('present assessment: channel scope required')
+        if not isinstance(policy, PresentPolicy):
+            raise ConfigurationError('present assessment: explicit PresentPolicy required')
+        now = self._now()
+        at = aware(as_of, 'as_of') if as_of is not None else now
+        if at > now:
+            raise EventRejectedError('as_of: future evaluation rejected')
+        key = self._key(tenant_id, trajectory_id)
+        state = self.state.find(key, now)
+        loss = state.context_loss_reason if state else self.state.tombstones.get(key, 'trajectory_unknown')
+        if state is None and self.state.loss_registry_overflow and loss == 'trajectory_unknown':
+            loss = 'loss_registry_overflow'
+        identity = dict(tenant_id=tenant_id, journey_id=self.config.journey_id,
+            journey_version=self.config.version, trajectory_id=trajectory_id,
+            configuration_hash=self._configuration_hash)
+        return evaluate_present(policy, state.events.values() if state else (), evaluated_at=at,
+            context_loss=loss, identity=identity, max_evidence_refs=self.config.max_evidence_refs)
+
+    def assess_history(self, tenant_id, trajectory_id, present_policy, historical_policy, as_of=None):
+        """Opt-in retrospective history; does not close episodes or alter present."""
+        from .present import PresentPolicy
+        from .history import HistoricalPolicy, evaluate_history
+        if self.config.evaluation_scope != 'channel':
+            raise ConfigurationError('historical assessment: channel scope required')
+        if not isinstance(present_policy, PresentPolicy) or not isinstance(historical_policy, HistoricalPolicy):
+            raise ConfigurationError('historical assessment: explicit policies required')
+        now = self._now()
+        at = aware(as_of, 'as_of') if as_of is not None else now
+        if at > now:
+            raise EventRejectedError('as_of: future evaluation rejected')
+        key = self._key(tenant_id, trajectory_id)
+        state = self.state.find(key, now)
+        loss = state.context_loss_reason if state else self.state.tombstones.get(key, 'trajectory_unknown')
+        if state is None and self.state.loss_registry_overflow and loss == 'trajectory_unknown':
+            loss = 'loss_registry_overflow'
+        identity = dict(tenant_id=tenant_id, journey_id=self.config.journey_id,
+            journey_version=self.config.version, trajectory_id=trajectory_id,
+            configuration_hash=self._configuration_hash)
+        return evaluate_history(present_policy, historical_policy, state.events.values() if state else (),
+            evaluated_at=at, context_loss=loss, identity=identity, max_evidence_refs=self.config.max_evidence_refs)
+
+    def assess_recovery(self, tenant_id, trajectory_id, present_policy, historical_policy, recovery_policy, as_of=None):
+        """Opt-in recovery trajectory; no mutation of prior temporal outputs."""
+        from .present import PresentPolicy
+        from .history import HistoricalPolicy
+        from .recovery import RecoveryPolicy, evaluate_recovery
+        if self.config.evaluation_scope != 'channel':
+            raise ConfigurationError('recovery assessment: channel scope required')
+        if not isinstance(present_policy, PresentPolicy) or not isinstance(historical_policy, HistoricalPolicy) or not isinstance(recovery_policy, RecoveryPolicy):
+            raise ConfigurationError('recovery assessment: explicit policies required')
+        now = self._now()
+        at = aware(as_of, 'as_of') if as_of is not None else now
+        if at > now:
+            raise EventRejectedError('as_of: future evaluation rejected')
+        key = self._key(tenant_id, trajectory_id)
+        state = self.state.find(key, now)
+        loss = state.context_loss_reason if state else self.state.tombstones.get(key, 'trajectory_unknown')
+        if state is None and self.state.loss_registry_overflow and loss == 'trajectory_unknown':
+            loss = 'loss_registry_overflow'
+        identity = dict(tenant_id=tenant_id, journey_id=self.config.journey_id,
+            journey_version=self.config.version, trajectory_id=trajectory_id,
+            configuration_hash=self._configuration_hash)
+        return evaluate_recovery(present_policy, historical_policy, recovery_policy,
+            state.events.values() if state else (), evaluated_at=at, context_loss=loss,
+            identity=identity, max_evidence_refs=self.config.max_evidence_refs)
+
+    def assess_temporal(self, tenant_id, trajectory_id, policy, as_of=None):
+        """Compose independent temporal assessments using one clock and state snapshot."""
+        from .temporal import TemporalPolicy, evaluate_temporal
+        if self.config.evaluation_scope != 'channel':
+            raise ConfigurationError('temporal assessment: channel scope required')
+        if not isinstance(policy, TemporalPolicy):
+            raise ConfigurationError('temporal assessment: explicit TemporalPolicy required')
+        now = self._now()
+        at = aware(as_of, 'as_of') if as_of is not None else now
+        if at > now:
+            raise EventRejectedError('as_of: future evaluation rejected')
+        key = self._key(tenant_id, trajectory_id)
+        state = self.state.find(key, now)
+        loss = state.context_loss_reason if state else self.state.tombstones.get(key, 'trajectory_unknown')
+        if state is None and self.state.loss_registry_overflow and loss == 'trajectory_unknown':
+            loss = 'loss_registry_overflow'
+        identity = dict(tenant_id=tenant_id, journey_id=self.config.journey_id,
+            journey_version=self.config.version, trajectory_id=trajectory_id,
+            configuration_hash=self._configuration_hash)
+        return evaluate_temporal(policy, state.events.values() if state else (),
+            evaluated_at=at, context_loss=loss, identity=identity,
+            max_evidence_refs=self.config.max_evidence_refs)
+
     def _rule_value(self, rule, samples):
         if rule.aggregation == 'latest' and samples:
             latest_values = {event.metrics[rule.metric] for event in samples if event.event_time == samples[-1].event_time}
@@ -161,17 +257,42 @@ class JourneyEngine:
                     and (step_id is None or event.step_id == step_id)]
             return sample_cache[key]
         def value_for(rule, samples):
-            key = (rule.metric, rule.step_id, rule.aggregation, rule.reference)
+            key = (rule.metric, rule.step_id, rule.aggregation, rule.reference, rule.max_age_seconds)
             if key not in value_cache:
                 value_cache[key] = self._rule_value(rule, samples)
             return value_cache[key]
+        def fresh_suffix(samples, age):
+            if age is None or not samples:
+                return samples
+            if (evaluated_at - samples[-1].event_time).total_seconds() > age:
+                return []
+            start = len(samples) - 1
+            while start > 0 and (samples[start].event_time - samples[start-1].event_time).total_seconds() <= age:
+                start -= 1
+            return samples[start:]
+
+        # Diagnostics use the strictest configured age for a metric. Legacy
+        # diagnostics keep their historical semantics when no age is defined.
+        ages = {}
+        for rule in self.config.rules:
+            if rule.max_age_seconds is not None:
+                ages[rule.metric] = min(ages.get(rule.metric, rule.max_age_seconds), rule.max_age_seconds)
         trends = {}
         for metric in self.config.baseline:
-            value = aggregate(samples_for(metric), metric, 'slope')
+            value = aggregate(fresh_suffix(samples_for(metric), ages.get(metric)), metric, 'slope')
             if value is not None:
                 trends[metric] = value
         for rule in self.config.rules:
             samples = samples_for(rule.metric, rule.step_id)
+            # Freshness is assessed against the actual evaluation clock, not
+            # the event watermark. A delayed receipt never refreshes event age.
+            # After a gap, only the contiguous suffix is valid for warm-up,
+            # aggregation and persistence; old samples cannot bridge an outage.
+            if rule.max_age_seconds is not None and samples:
+                samples = fresh_suffix(samples, rule.max_age_seconds)
+                if not samples:
+                    missing.append(rule.metric + ':' + rule.rule_id + ':stale')
+                    continue
             observed, compared = value_for(rule, samples)
             if len(samples) < rule.min_samples or observed is None:
                 missing.append(rule.metric + ':' + rule.rule_id)
@@ -179,21 +300,28 @@ class JourneyEngine:
             holds = OPS[rule.operator](compared, rule.threshold)
             if holds and rule.persistence > 1:
                 if len(samples) < rule.persistence:
+                    if rule.max_age_seconds is not None:
+                        missing.append(rule.metric + ':' + rule.rule_id + ':persistence_warmup')
                     holds = False
                 else:
                     for index in range(len(samples) - rule.persistence, len(samples)):
-                        key = (rule.metric, rule.step_id, rule.aggregation, rule.reference, index)
+                        key = (rule.metric, rule.step_id, rule.aggregation, rule.reference, rule.max_age_seconds, samples[0].event_id, index)
                         if key not in prefix_cache:
                             prefix = samples[:index + 1]
                             end = prefix[-1].event_time
                             prefix = [event for event in prefix if (end - event.event_time).total_seconds() <= self.config.window_seconds]
                             prefix_cache[key] = (len(prefix), self._rule_value(rule, prefix)[1])
                         count, value = prefix_cache[key]
-                        if count < rule.min_samples or value is None or not OPS[rule.operator](value, rule.threshold):
+                        if count < rule.min_samples or value is None:
+                            if rule.max_age_seconds is not None:
+                                missing.append(rule.metric + ':' + rule.rule_id + ':persistence_warmup')
+                            holds = False
+                            break
+                        if not OPS[rule.operator](value, rule.threshold):
                             holds = False
                             break
             if holds:
-                key = (rule.metric, rule.step_id)
+                key = (rule.metric, rule.step_id, rule.max_age_seconds)
                 if key not in evidence_cache:
                     evidence_cache[key] = tuple(event.event_id for event in samples[-self.config.max_evidence_refs:])
                 findings.append(RuleFinding(rule_id=rule.rule_id, metric=rule.metric,
@@ -230,6 +358,12 @@ class JourneyEngine:
                         evidence_event_ids=((event.event_id,) if successor is None else (event.event_id, successor.event_id))[-self.config.max_evidence_refs:],
                         evidence_truncated=successor is not None and self.config.max_evidence_refs < 2,
                         sample_count=1 if successor is None else 2))
+            if self.config.evaluation_scope == 'transaction':
+                if segments[0].step_id != self.config.entry_step_id:
+                    absent.append(self.config.entry_step_id)
+                # Before a terminal step, a trajectory is incomplete, not
+                # healthy. Existing deadline findings remain available.
+                absent.extend(self.steps[segments[-1].step_id].expected_next)
         # Known deviations remain evidence even when the overall result cannot assert full coverage.
         insufficient = state.context_loss_reason or not window or missing or absent or ambiguous
         status = 'insufficient_evidence' if insufficient else 'deviation' if findings else 'normal'

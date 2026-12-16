@@ -1,0 +1,1 @@
+{"policy_id":"card-channel-recovery","version":"1","confirmation_seconds":30,"relapse_seconds":300,"load_metric":"arrival_count","minimum_load":50,"progress_buckets":2,"progress_groups":2,"max_episodes":64,"tolerances":{}}

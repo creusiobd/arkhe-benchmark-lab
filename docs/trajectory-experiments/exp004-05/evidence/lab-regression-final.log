@@ -1,0 +1,17 @@
+test_all_scenarios_input_volume_and_conservation (test_lab.SimulationTests.test_all_scenarios_input_volume_and_conservation) ... ok
+test_baseline_thresholds (test_lab.SimulationTests.test_baseline_thresholds) ... ok
+test_business_decline_independent (test_lab.SimulationTests.test_business_decline_independent) ... ok
+test_channel_controls_and_degradation (test_lab.SimulationTests.test_channel_controls_and_degradation) ... ok
+test_nominal_and_peak_no_retry (test_lab.SimulationTests.test_nominal_and_peak_no_retry) ... ok
+test_partial_loss_signals_insufficiency_and_recovers (test_lab.SimulationTests.test_partial_loss_signals_insufficiency_and_recovers) ... ok
+test_reproducibility (test_lab.SimulationTests.test_reproducibility) ... ok
+test_retry_intervention_paired (test_lab.SimulationTests.test_retry_intervention_paired) ... ok
+test_sdk_business_terminal_vs_structural_integrity (test_lab.SimulationTests.test_sdk_business_terminal_vs_structural_integrity) ... ok
+test_true_peak_vs_constant_input (test_lab.SimulationTests.test_true_peak_vs_constant_input) ... ok
+test_undefined_denominators_not_zero (test_lab.SimulationTests.test_undefined_denominators_not_zero) ... ok
+test_window_accounting (test_lab.SimulationTests.test_window_accounting) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 5.991s
+
+OK

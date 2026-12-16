@@ -1,0 +1,10 @@
+{
+  "records": 384,
+  "runs": 24,
+  "exact": true,
+  "all_three_dimensions_unchanged": true,
+  "legacy_status_unchanged": true,
+  "journals_reopened": 24,
+  "ledger_tails_exact": true,
+  "sha256": "cc80fd95c188a4b8a6c6fdaf8a44fd7105a4fa8fad0270323f3a28e199db85f9"
+}

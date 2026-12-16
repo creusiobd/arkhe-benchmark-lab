@@ -1,6 +1,6 @@
 """Build the isolated SDK distribution without changing the benchmark package.
 
-Usage: python trajectory-sdk/build.py [--output .review-build/trajectory-0.2.0]
+Usage: python trajectory-sdk/build.py [--output .review-build/trajectory-0.3.0a5]
 The staging source is retained, including its standalone pyproject and README.
 """
 from __future__ import annotations
@@ -36,7 +36,7 @@ def build(output: Path) -> list[Path]:
         os.chdir(previous)
     artifacts = [output / wheel_name, output / sdist_name]
     manifest = {
-        "distribution": "arkhe-trajectory-sdk", "version": "0.2.0",
+        "distribution": "arkhe-trajectory-sdk", "version": "0.3.0a5",
         "staging": str(staging.relative_to(ROOT)),
         "sources": {str(p.relative_to(staging)): hashlib.sha256(p.read_bytes()).hexdigest()
                     for p in sorted((staging / "arkhe_trajectory").rglob("*")) if p.is_file() and p.suffix in (".py", ".json")},
@@ -48,7 +48,7 @@ def build(output: Path) -> list[Path]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=ROOT / ".review-build/trajectory-0.2.0")
+    parser.add_argument("--output", type=Path, default=ROOT / ".review-build/trajectory-0.3.0a5")
     args = parser.parse_args()
     for artifact in build(args.output):
         print(artifact)
