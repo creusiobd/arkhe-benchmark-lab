@@ -79,9 +79,44 @@ jobs:
           python -m pip install --upgrade pip
           pip install httpx websockets numpy scipy
 
-      - name: Build Docker Stack
+      # Never expose repository credentials to fork or Dependabot PRs.
+      - name: Authenticate to Docker Hub
+        id: dockerhub_login
+        if: github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        shell: bash
         run: |
-          docker compose build
+          set -euo pipefail
+          if [[ -z "$DOCKERHUB_USERNAME" || -z "$DOCKERHUB_TOKEN" ]]; then
+            echo "::error::Configure DOCKERHUB_USERNAME and DOCKERHUB_TOKEN repository secrets before building."
+            exit 1
+          fi
+          printf '%s' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+
+      - name: Build Docker Stack
+        shell: bash
+        run: |
+          set -euo pipefail
+          build_log="$(mktemp)"
+          trap 'rm -f "$build_log"' EXIT
+          for attempt in 1 2 3; do
+            if docker compose build 2>&1 | tee "$build_log"; then
+              exit 0
+            fi
+            # Do not retry blocked authentication or deterministic build failures.
+            if grep -qiE 'too many failed login attempts|unauthorized|incorrect username or password|invalid credentials' "$build_log"; then
+              echo "::error::Registry authentication rejected; stop retries."
+              exit 1
+            fi
+            if [[ "$attempt" -eq 3 ]] || ! grep -qiE '429 Too Many Requests|HTTP[^[:alnum:]]*429|status code[: ]+429' "$build_log"; then
+              exit 1
+            fi
+            delay=$((30 * attempt))
+            echo "::warning::Registry rate limit; retrying build in $delay seconds."
+            sleep "$delay"
+          done
 
       - name: Start ARKHÉ Cluster (Daemon Mode)
         run: |
@@ -131,3 +166,7 @@ jobs:
         if: always()
         run: |
           docker compose down -v
+
+      - name: Logout from Docker Hub
+        if: always() && steps.dockerhub_login.outcome == 'success'
+        run: docker logout
