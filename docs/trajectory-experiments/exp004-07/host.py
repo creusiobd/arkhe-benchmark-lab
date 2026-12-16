@@ -36,8 +36,8 @@ class Handler(BaseHTTPRequestHandler):
             if self.server.clock[0] is not None and t<self.server.clock[0]:return self.answer(400)
             self.server.clock[0]=t
             self.server.session.ingest_temporal(event(self.server.cfg,ch,t,m,t))
+        except JournalError:return self.answer(503)  # JournalError subclasses ValueError
         except (ValueError,TypeError,KeyError,OverflowError,RecursionError,EventRejectedError):return self.answer(400)
-        except JournalError:return self.answer(503)
         return self.answer(200)
 def serve(path,max_rows=100000):
     cfg,policy=config();clock=[None]
