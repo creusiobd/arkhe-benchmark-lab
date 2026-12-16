@@ -1,0 +1,14 @@
+test_deterministic_merging (__main__.HistogramTests.test_deterministic_merging) ... ok
+test_empty_and_overflow (__main__.HistogramTests.test_empty_and_overflow) ... ok
+test_exact_and_two_unit_conversion (__main__.HistogramTests.test_exact_and_two_unit_conversion) ... ok
+test_invalid_fields (__main__.HistogramTests.test_invalid_fields) ... ok
+test_json_bounds (__main__.HistogramTests.test_json_bounds) ... ok
+test_merge_not_average (__main__.HistogramTests.test_merge_not_average) ... ok
+test_nearest_rank_boundaries (__main__.HistogramTests.test_nearest_rank_boundaries) ... ok
+test_no_interpolation (__main__.HistogramTests.test_no_interpolation) ... ok
+test_shard_identity_and_coverage (__main__.HistogramTests.test_shard_identity_and_coverage) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.010s
+
+OK
