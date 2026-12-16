@@ -1,0 +1,4097 @@
+[
+  {
+    "kind": "des",
+    "case": "nominal",
+    "seed": 101,
+    "first_confirmed": null,
+    "first_absolute": null,
+    "first_extended": null,
+    "lead_absolute": null,
+    "lead_extended": null,
+    "first_recovered": null,
+    "statuses": {
+      "NOMINAL": 12
+    },
+    "tail_status": "UNKNOWN",
+    "journal_rows": 16,
+    "tail_sha": "6ac964b2053fcd0286d3e4a667f8650f099d6c595586a28fbedc61bc8d434a1e",
+    "sequence": [
+      {
+        "t": 10.0,
+        "receipt": 10.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20.0,
+        "receipt": 20.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 30.0,
+        "receipt": 30.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40.0,
+        "receipt": 40.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50.0,
+        "receipt": 50.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 60.0,
+        "receipt": 60.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 70.0,
+        "receipt": 70.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 80.0,
+        "receipt": 80.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 90.0,
+        "receipt": 90.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 100.0,
+        "receipt": 100.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110.0,
+        "receipt": 110.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120.0,
+        "receipt": 120.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 130.0,
+        "receipt": 130.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 140.0,
+        "receipt": 140.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 150.0,
+        "receipt": 150.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 160.0,
+        "receipt": 160.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      }
+    ],
+    "db_bytes": 143360
+  },
+  {
+    "kind": "des",
+    "case": "nominal",
+    "seed": 102,
+    "first_confirmed": null,
+    "first_absolute": null,
+    "first_extended": null,
+    "lead_absolute": null,
+    "lead_extended": null,
+    "first_recovered": null,
+    "statuses": {
+      "NOMINAL": 12
+    },
+    "tail_status": "UNKNOWN",
+    "journal_rows": 16,
+    "tail_sha": "8208f465ec8ec2800ae01ab81918008f9a94f57ed7ca75707c57f6d2b60864d6",
+    "sequence": [
+      {
+        "t": 10.0,
+        "receipt": 10.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20.0,
+        "receipt": 20.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 30.0,
+        "receipt": 30.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40.0,
+        "receipt": 40.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50.0,
+        "receipt": 50.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 60.0,
+        "receipt": 60.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 70.0,
+        "receipt": 70.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 80.0,
+        "receipt": 80.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 90.0,
+        "receipt": 90.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 100.0,
+        "receipt": 100.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110.0,
+        "receipt": 110.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120.0,
+        "receipt": 120.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 130.0,
+        "receipt": 130.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 140.0,
+        "receipt": 140.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 150.0,
+        "receipt": 150.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 160.0,
+        "receipt": 160.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      }
+    ],
+    "db_bytes": 143360
+  },
+  {
+    "kind": "des",
+    "case": "nominal",
+    "seed": 103,
+    "first_confirmed": null,
+    "first_absolute": null,
+    "first_extended": null,
+    "lead_absolute": null,
+    "lead_extended": null,
+    "first_recovered": null,
+    "statuses": {
+      "NOMINAL": 12
+    },
+    "tail_status": "UNKNOWN",
+    "journal_rows": 16,
+    "tail_sha": "5100700ab9721c1e884377834344764baec5f0f00894360107f84e0c84d73d92",
+    "sequence": [
+      {
+        "t": 10.0,
+        "receipt": 10.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20.0,
+        "receipt": 20.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 30.0,
+        "receipt": 30.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40.0,
+        "receipt": 40.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50.0,
+        "receipt": 50.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 60.0,
+        "receipt": 60.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 70.0,
+        "receipt": 70.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 80.0,
+        "receipt": 80.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 90.0,
+        "receipt": 90.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 100.0,
+        "receipt": 100.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110.0,
+        "receipt": 110.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120.0,
+        "receipt": 120.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 130.0,
+        "receipt": 130.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 140.0,
+        "receipt": 140.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 150.0,
+        "receipt": 150.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 160.0,
+        "receipt": 160.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      }
+    ],
+    "db_bytes": 143360
+  },
+  {
+    "kind": "des",
+    "case": "legitimate_peak",
+    "seed": 101,
+    "first_confirmed": null,
+    "first_absolute": null,
+    "first_extended": null,
+    "lead_absolute": null,
+    "lead_extended": null,
+    "first_recovered": null,
+    "statuses": {
+      "UNKNOWN": 3,
+      "NOMINAL": 9
+    },
+    "tail_status": "UNKNOWN",
+    "journal_rows": 16,
+    "tail_sha": "fc34b8d4f309f67280a4786cfe5d2f4a33b1acd9bf7386958fd3f89d47761f1f",
+    "sequence": [
+      {
+        "t": 10.0,
+        "receipt": 10.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 20.0,
+        "receipt": 20.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 30.0,
+        "receipt": 30.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 40.0,
+        "receipt": 40.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50.0,
+        "receipt": 50.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 60.0,
+        "receipt": 60.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 70.0,
+        "receipt": 70.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 80.0,
+        "receipt": 80.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 90.0,
+        "receipt": 90.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 100.0,
+        "receipt": 100.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110.0,
+        "receipt": 110.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120.0,
+        "receipt": 120.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 130.0,
+        "receipt": 130.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 140.0,
+        "receipt": 140.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 150.0,
+        "receipt": 150.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 160.0,
+        "receipt": 160.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      }
+    ],
+    "db_bytes": 147456
+  },
+  {
+    "kind": "des",
+    "case": "legitimate_peak",
+    "seed": 102,
+    "first_confirmed": null,
+    "first_absolute": null,
+    "first_extended": null,
+    "lead_absolute": null,
+    "lead_extended": null,
+    "first_recovered": null,
+    "statuses": {
+      "UNKNOWN": 2,
+      "NOMINAL": 10
+    },
+    "tail_status": "UNKNOWN",
+    "journal_rows": 16,
+    "tail_sha": "5c18f83bb39ce094f774a6a0076a365c3e9f1a50c036385c8f659767896f713c",
+    "sequence": [
+      {
+        "t": 10.0,
+        "receipt": 10.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 20.0,
+        "receipt": 20.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 30.0,
+        "receipt": 30.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40.0,
+        "receipt": 40.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50.0,
+        "receipt": 50.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 60.0,
+        "receipt": 60.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 70.0,
+        "receipt": 70.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 80.0,
+        "receipt": 80.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 90.0,
+        "receipt": 90.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 100.0,
+        "receipt": 100.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110.0,
+        "receipt": 110.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120.0,
+        "receipt": 120.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 130.0,
+        "receipt": 130.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 140.0,
+        "receipt": 140.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 150.0,
+        "receipt": 150.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 160.0,
+        "receipt": 160.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      }
+    ],
+    "db_bytes": 143360
+  },
+  {
+    "kind": "des",
+    "case": "legitimate_peak",
+    "seed": 103,
+    "first_confirmed": null,
+    "first_absolute": null,
+    "first_extended": null,
+    "lead_absolute": null,
+    "lead_extended": null,
+    "first_recovered": null,
+    "statuses": {
+      "UNKNOWN": 4,
+      "NOMINAL": 8
+    },
+    "tail_status": "UNKNOWN",
+    "journal_rows": 16,
+    "tail_sha": "3b02f8372b687e9df8277d7a8cfdc2ac765540acdeb60f7e8501ae26961a0563",
+    "sequence": [
+      {
+        "t": 10.0,
+        "receipt": 10.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 20.0,
+        "receipt": 20.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 30.0,
+        "receipt": 30.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40.0,
+        "receipt": 40.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 50.0,
+        "receipt": 50.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 60.0,
+        "receipt": 60.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 70.0,
+        "receipt": 70.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 80.0,
+        "receipt": 80.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 90.0,
+        "receipt": 90.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 100.0,
+        "receipt": 100.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110.0,
+        "receipt": 110.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120.0,
+        "receipt": 120.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 130.0,
+        "receipt": 130.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 140.0,
+        "receipt": 140.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 150.0,
+        "receipt": 150.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 160.0,
+        "receipt": 160.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      }
+    ],
+    "db_bytes": 147456
+  },
+  {
+    "kind": "des",
+    "case": "progressive",
+    "seed": 101,
+    "first_confirmed": 50.0,
+    "first_absolute": 50.0,
+    "first_extended": 50.0,
+    "lead_absolute": 0.0,
+    "lead_extended": 0.0,
+    "first_recovered": 110.0,
+    "statuses": {
+      "NOMINAL": 4,
+      "CRITICAL": 4,
+      "RECOVERY_IN_PROGRESS": 2,
+      "RECOVERED": 2
+    },
+    "tail_status": "UNKNOWN",
+    "journal_rows": 16,
+    "tail_sha": "f5909dc51e882de1283f7d37a065be11d4bdcda13a615711823fa977e0aa1b70",
+    "sequence": [
+      {
+        "t": 10.0,
+        "receipt": 10.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20.0,
+        "receipt": 20.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 30.0,
+        "receipt": 30.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40.0,
+        "receipt": 40.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50.0,
+        "receipt": 50.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 60.0,
+        "receipt": 60.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 70.0,
+        "receipt": 70.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 80.0,
+        "receipt": 80.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 90.0,
+        "receipt": 90.0,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 100.0,
+        "receipt": 100.0,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110.0,
+        "receipt": 110.0,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120.0,
+        "receipt": 120.0,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 130.0,
+        "receipt": 130.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 140.0,
+        "receipt": 140.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 150.0,
+        "receipt": 150.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 160.0,
+        "receipt": 160.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      }
+    ],
+    "db_bytes": 204800
+  },
+  {
+    "kind": "des",
+    "case": "progressive",
+    "seed": 102,
+    "first_confirmed": 50.0,
+    "first_absolute": 50.0,
+    "first_extended": 50.0,
+    "lead_absolute": 0.0,
+    "lead_extended": 0.0,
+    "first_recovered": 110.0,
+    "statuses": {
+      "NOMINAL": 4,
+      "CRITICAL": 4,
+      "RECOVERY_IN_PROGRESS": 2,
+      "RECOVERED": 2
+    },
+    "tail_status": "UNKNOWN",
+    "journal_rows": 16,
+    "tail_sha": "6864c89a2413240aeebbe63318db86305b88a2a01f936dd2ad5267d7c0f94696",
+    "sequence": [
+      {
+        "t": 10.0,
+        "receipt": 10.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20.0,
+        "receipt": 20.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 30.0,
+        "receipt": 30.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40.0,
+        "receipt": 40.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50.0,
+        "receipt": 50.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 60.0,
+        "receipt": 60.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 70.0,
+        "receipt": 70.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 80.0,
+        "receipt": 80.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 90.0,
+        "receipt": 90.0,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 100.0,
+        "receipt": 100.0,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110.0,
+        "receipt": 110.0,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120.0,
+        "receipt": 120.0,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 130.0,
+        "receipt": 130.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 140.0,
+        "receipt": 140.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 150.0,
+        "receipt": 150.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 160.0,
+        "receipt": 160.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      }
+    ],
+    "db_bytes": 204800
+  },
+  {
+    "kind": "des",
+    "case": "progressive",
+    "seed": 103,
+    "first_confirmed": 40.0,
+    "first_absolute": 40.0,
+    "first_extended": 40.0,
+    "lead_absolute": 0.0,
+    "lead_extended": 0.0,
+    "first_recovered": 110.0,
+    "statuses": {
+      "NOMINAL": 3,
+      "CRITICAL": 5,
+      "RECOVERY_IN_PROGRESS": 2,
+      "RECOVERED": 2
+    },
+    "tail_status": "UNKNOWN",
+    "journal_rows": 16,
+    "tail_sha": "102bc420459920fa3d458d470320b1abe9ea83adaee30ef938f0d574221bd317",
+    "sequence": [
+      {
+        "t": 10.0,
+        "receipt": 10.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20.0,
+        "receipt": 20.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 30.0,
+        "receipt": 30.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40.0,
+        "receipt": 40.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 50.0,
+        "receipt": 50.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 60.0,
+        "receipt": 60.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 70.0,
+        "receipt": 70.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 80.0,
+        "receipt": 80.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 90.0,
+        "receipt": 90.0,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 100.0,
+        "receipt": 100.0,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110.0,
+        "receipt": 110.0,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120.0,
+        "receipt": 120.0,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 130.0,
+        "receipt": 130.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 140.0,
+        "receipt": 140.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 150.0,
+        "receipt": 150.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 160.0,
+        "receipt": 160.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      }
+    ],
+    "db_bytes": 208896
+  },
+  {
+    "kind": "des",
+    "case": "abrupt",
+    "seed": 101,
+    "first_confirmed": 50.0,
+    "first_absolute": 50.0,
+    "first_extended": 50.0,
+    "lead_absolute": 0.0,
+    "lead_extended": 0.0,
+    "first_recovered": 100.0,
+    "statuses": {
+      "NOMINAL": 4,
+      "CRITICAL": 3,
+      "RECOVERY_IN_PROGRESS": 2,
+      "RECOVERED": 3
+    },
+    "tail_status": "UNKNOWN",
+    "journal_rows": 16,
+    "tail_sha": "ad1ff3e59d9a09c5b53a1b872497db6cde7eb98f6a77131fe85d1fdaa904d90f",
+    "sequence": [
+      {
+        "t": 10.0,
+        "receipt": 10.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20.0,
+        "receipt": 20.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 30.0,
+        "receipt": 30.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40.0,
+        "receipt": 40.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50.0,
+        "receipt": 50.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 60.0,
+        "receipt": 60.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 70.0,
+        "receipt": 70.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 80.0,
+        "receipt": 80.0,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 90.0,
+        "receipt": 90.0,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 100.0,
+        "receipt": 100.0,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110.0,
+        "receipt": 110.0,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120.0,
+        "receipt": 120.0,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 130.0,
+        "receipt": 130.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 140.0,
+        "receipt": 140.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 150.0,
+        "receipt": 150.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 160.0,
+        "receipt": 160.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      }
+    ],
+    "db_bytes": 204800
+  },
+  {
+    "kind": "des",
+    "case": "abrupt",
+    "seed": 102,
+    "first_confirmed": 50.0,
+    "first_absolute": 50.0,
+    "first_extended": 50.0,
+    "lead_absolute": 0.0,
+    "lead_extended": 0.0,
+    "first_recovered": 100.0,
+    "statuses": {
+      "NOMINAL": 4,
+      "CRITICAL": 3,
+      "RECOVERY_IN_PROGRESS": 2,
+      "RECOVERED": 3
+    },
+    "tail_status": "UNKNOWN",
+    "journal_rows": 16,
+    "tail_sha": "f912b4beba2a7d7622f7ad4645935eeb197c8830f1ad5e03d5f61ceddfb22cab",
+    "sequence": [
+      {
+        "t": 10.0,
+        "receipt": 10.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20.0,
+        "receipt": 20.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 30.0,
+        "receipt": 30.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40.0,
+        "receipt": 40.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50.0,
+        "receipt": 50.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 60.0,
+        "receipt": 60.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 70.0,
+        "receipt": 70.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 80.0,
+        "receipt": 80.0,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 90.0,
+        "receipt": 90.0,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 100.0,
+        "receipt": 100.0,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110.0,
+        "receipt": 110.0,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120.0,
+        "receipt": 120.0,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 130.0,
+        "receipt": 130.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 140.0,
+        "receipt": 140.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 150.0,
+        "receipt": 150.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 160.0,
+        "receipt": 160.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      }
+    ],
+    "db_bytes": 204800
+  },
+  {
+    "kind": "des",
+    "case": "abrupt",
+    "seed": 103,
+    "first_confirmed": 50.0,
+    "first_absolute": 50.0,
+    "first_extended": 50.0,
+    "lead_absolute": 0.0,
+    "lead_extended": 0.0,
+    "first_recovered": 100.0,
+    "statuses": {
+      "NOMINAL": 4,
+      "CRITICAL": 3,
+      "RECOVERY_IN_PROGRESS": 2,
+      "RECOVERED": 3
+    },
+    "tail_status": "UNKNOWN",
+    "journal_rows": 16,
+    "tail_sha": "bf21bd41ba68c0ac69eb20b828fb804f0e8283cea7348e80239b57ab78efb82f",
+    "sequence": [
+      {
+        "t": 10.0,
+        "receipt": 10.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20.0,
+        "receipt": 20.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 30.0,
+        "receipt": 30.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40.0,
+        "receipt": 40.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50.0,
+        "receipt": 50.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 60.0,
+        "receipt": 60.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 70.0,
+        "receipt": 70.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 80.0,
+        "receipt": 80.0,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 90.0,
+        "receipt": 90.0,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 100.0,
+        "receipt": 100.0,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110.0,
+        "receipt": 110.0,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120.0,
+        "receipt": 120.0,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 130.0,
+        "receipt": 130.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 140.0,
+        "receipt": 140.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 150.0,
+        "receipt": 150.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 160.0,
+        "receipt": 160.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      }
+    ],
+    "db_bytes": 204800
+  },
+  {
+    "kind": "des",
+    "case": "short_oscillation",
+    "seed": 101,
+    "first_confirmed": null,
+    "first_absolute": null,
+    "first_extended": null,
+    "lead_absolute": null,
+    "lead_extended": null,
+    "first_recovered": null,
+    "statuses": {
+      "NOMINAL": 12
+    },
+    "tail_status": "UNKNOWN",
+    "journal_rows": 16,
+    "tail_sha": "4da34d56aa8f7b16682d7f0b8fb920688b12a7b790d5af74168bfcd871e589c0",
+    "sequence": [
+      {
+        "t": 10.0,
+        "receipt": 10.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20.0,
+        "receipt": 20.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 30.0,
+        "receipt": 30.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40.0,
+        "receipt": 40.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50.0,
+        "receipt": 50.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 60.0,
+        "receipt": 60.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 70.0,
+        "receipt": 70.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 80.0,
+        "receipt": 80.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 90.0,
+        "receipt": 90.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 100.0,
+        "receipt": 100.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110.0,
+        "receipt": 110.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120.0,
+        "receipt": 120.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 130.0,
+        "receipt": 130.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 140.0,
+        "receipt": 140.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 150.0,
+        "receipt": 150.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 160.0,
+        "receipt": 160.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      }
+    ],
+    "db_bytes": 143360
+  },
+  {
+    "kind": "des",
+    "case": "short_oscillation",
+    "seed": 102,
+    "first_confirmed": null,
+    "first_absolute": null,
+    "first_extended": null,
+    "lead_absolute": null,
+    "lead_extended": null,
+    "first_recovered": null,
+    "statuses": {
+      "NOMINAL": 12
+    },
+    "tail_status": "UNKNOWN",
+    "journal_rows": 16,
+    "tail_sha": "70bc860dff639f96ed345a0d65885e22b747251880ae7d09da6ce8a13bbef31b",
+    "sequence": [
+      {
+        "t": 10.0,
+        "receipt": 10.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20.0,
+        "receipt": 20.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 30.0,
+        "receipt": 30.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40.0,
+        "receipt": 40.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50.0,
+        "receipt": 50.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 60.0,
+        "receipt": 60.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 70.0,
+        "receipt": 70.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 80.0,
+        "receipt": 80.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 90.0,
+        "receipt": 90.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 100.0,
+        "receipt": 100.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110.0,
+        "receipt": 110.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120.0,
+        "receipt": 120.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 130.0,
+        "receipt": 130.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 140.0,
+        "receipt": 140.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 150.0,
+        "receipt": 150.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 160.0,
+        "receipt": 160.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      }
+    ],
+    "db_bytes": 143360
+  },
+  {
+    "kind": "des",
+    "case": "short_oscillation",
+    "seed": 103,
+    "first_confirmed": null,
+    "first_absolute": null,
+    "first_extended": null,
+    "lead_absolute": null,
+    "lead_extended": null,
+    "first_recovered": null,
+    "statuses": {
+      "NOMINAL": 12
+    },
+    "tail_status": "UNKNOWN",
+    "journal_rows": 16,
+    "tail_sha": "973a260983ad49857f9cc560434a2e20a5c0aaf5d9dd263f7d9f00839657bcb0",
+    "sequence": [
+      {
+        "t": 10.0,
+        "receipt": 10.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20.0,
+        "receipt": 20.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 30.0,
+        "receipt": 30.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40.0,
+        "receipt": 40.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50.0,
+        "receipt": 50.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 60.0,
+        "receipt": 60.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 70.0,
+        "receipt": 70.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 80.0,
+        "receipt": 80.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 90.0,
+        "receipt": 90.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 100.0,
+        "receipt": 100.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110.0,
+        "receipt": 110.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120.0,
+        "receipt": 120.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 130.0,
+        "receipt": 130.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 140.0,
+        "receipt": 140.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 150.0,
+        "receipt": 150.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 160.0,
+        "receipt": 160.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      }
+    ],
+    "db_bytes": 143360
+  },
+  {
+    "kind": "des",
+    "case": "business_decline_shift",
+    "seed": 101,
+    "first_confirmed": null,
+    "first_absolute": null,
+    "first_extended": null,
+    "lead_absolute": null,
+    "lead_extended": null,
+    "first_recovered": null,
+    "statuses": {
+      "NOMINAL": 12
+    },
+    "tail_status": "UNKNOWN",
+    "journal_rows": 16,
+    "tail_sha": "6ac964b2053fcd0286d3e4a667f8650f099d6c595586a28fbedc61bc8d434a1e",
+    "sequence": [
+      {
+        "t": 10.0,
+        "receipt": 10.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20.0,
+        "receipt": 20.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 30.0,
+        "receipt": 30.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40.0,
+        "receipt": 40.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50.0,
+        "receipt": 50.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 60.0,
+        "receipt": 60.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 70.0,
+        "receipt": 70.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 80.0,
+        "receipt": 80.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 90.0,
+        "receipt": 90.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 100.0,
+        "receipt": 100.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110.0,
+        "receipt": 110.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120.0,
+        "receipt": 120.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 130.0,
+        "receipt": 130.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 140.0,
+        "receipt": 140.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 150.0,
+        "receipt": 150.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 160.0,
+        "receipt": 160.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      }
+    ],
+    "db_bytes": 143360
+  },
+  {
+    "kind": "des",
+    "case": "business_decline_shift",
+    "seed": 102,
+    "first_confirmed": null,
+    "first_absolute": null,
+    "first_extended": null,
+    "lead_absolute": null,
+    "lead_extended": null,
+    "first_recovered": null,
+    "statuses": {
+      "NOMINAL": 12
+    },
+    "tail_status": "UNKNOWN",
+    "journal_rows": 16,
+    "tail_sha": "8208f465ec8ec2800ae01ab81918008f9a94f57ed7ca75707c57f6d2b60864d6",
+    "sequence": [
+      {
+        "t": 10.0,
+        "receipt": 10.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20.0,
+        "receipt": 20.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 30.0,
+        "receipt": 30.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40.0,
+        "receipt": 40.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50.0,
+        "receipt": 50.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 60.0,
+        "receipt": 60.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 70.0,
+        "receipt": 70.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 80.0,
+        "receipt": 80.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 90.0,
+        "receipt": 90.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 100.0,
+        "receipt": 100.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110.0,
+        "receipt": 110.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120.0,
+        "receipt": 120.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 130.0,
+        "receipt": 130.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 140.0,
+        "receipt": 140.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 150.0,
+        "receipt": 150.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 160.0,
+        "receipt": 160.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      }
+    ],
+    "db_bytes": 143360
+  },
+  {
+    "kind": "des",
+    "case": "business_decline_shift",
+    "seed": 103,
+    "first_confirmed": null,
+    "first_absolute": null,
+    "first_extended": null,
+    "lead_absolute": null,
+    "lead_extended": null,
+    "first_recovered": null,
+    "statuses": {
+      "NOMINAL": 12
+    },
+    "tail_status": "UNKNOWN",
+    "journal_rows": 16,
+    "tail_sha": "5100700ab9721c1e884377834344764baec5f0f00894360107f84e0c84d73d92",
+    "sequence": [
+      {
+        "t": 10.0,
+        "receipt": 10.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20.0,
+        "receipt": 20.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 30.0,
+        "receipt": 30.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40.0,
+        "receipt": 40.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50.0,
+        "receipt": 50.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 60.0,
+        "receipt": 60.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 70.0,
+        "receipt": 70.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 80.0,
+        "receipt": 80.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 90.0,
+        "receipt": 90.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 100.0,
+        "receipt": 100.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110.0,
+        "receipt": 110.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120.0,
+        "receipt": 120.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 130.0,
+        "receipt": 130.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 140.0,
+        "receipt": 140.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 150.0,
+        "receipt": 150.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 160.0,
+        "receipt": 160.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      }
+    ],
+    "db_bytes": 143360
+  },
+  {
+    "kind": "des",
+    "case": "progressive_no_retry",
+    "seed": 101,
+    "first_confirmed": 50.0,
+    "first_absolute": 40.0,
+    "first_extended": 40.0,
+    "lead_absolute": -10.0,
+    "lead_extended": -10.0,
+    "first_recovered": 110.0,
+    "statuses": {
+      "NOMINAL": 3,
+      "MONITOR_ANOMALY": 1,
+      "CRITICAL": 4,
+      "RECOVERY_IN_PROGRESS": 2,
+      "RECOVERED": 2
+    },
+    "tail_status": "UNKNOWN",
+    "journal_rows": 16,
+    "tail_sha": "d653b4700ed58032ec3907e363e531aebd56c79a3ad186194181d3259d96b505",
+    "sequence": [
+      {
+        "t": 10.0,
+        "receipt": 10.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20.0,
+        "receipt": 20.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 30.0,
+        "receipt": 30.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40.0,
+        "receipt": 40.0,
+        "status": "MONITOR_ANOMALY",
+        "recovery": "NOT_APPLICABLE",
+        "present": "ANOMALOUS"
+      },
+      {
+        "t": 50.0,
+        "receipt": 50.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 60.0,
+        "receipt": 60.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 70.0,
+        "receipt": 70.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 80.0,
+        "receipt": 80.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 90.0,
+        "receipt": 90.0,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 100.0,
+        "receipt": 100.0,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110.0,
+        "receipt": 110.0,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120.0,
+        "receipt": 120.0,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 130.0,
+        "receipt": 130.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 140.0,
+        "receipt": 140.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 150.0,
+        "receipt": 150.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 160.0,
+        "receipt": 160.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      }
+    ],
+    "db_bytes": 196608
+  },
+  {
+    "kind": "des",
+    "case": "progressive_no_retry",
+    "seed": 102,
+    "first_confirmed": 50.0,
+    "first_absolute": 50.0,
+    "first_extended": 50.0,
+    "lead_absolute": 0.0,
+    "lead_extended": 0.0,
+    "first_recovered": 110.0,
+    "statuses": {
+      "NOMINAL": 4,
+      "CRITICAL": 4,
+      "RECOVERY_IN_PROGRESS": 2,
+      "RECOVERED": 2
+    },
+    "tail_status": "UNKNOWN",
+    "journal_rows": 16,
+    "tail_sha": "9e5327d1de6fcf81296ed9532a9fb10d04268f9418bd890048402d4dd5ee1082",
+    "sequence": [
+      {
+        "t": 10.0,
+        "receipt": 10.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20.0,
+        "receipt": 20.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 30.0,
+        "receipt": 30.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40.0,
+        "receipt": 40.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50.0,
+        "receipt": 50.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 60.0,
+        "receipt": 60.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 70.0,
+        "receipt": 70.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 80.0,
+        "receipt": 80.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 90.0,
+        "receipt": 90.0,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 100.0,
+        "receipt": 100.0,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110.0,
+        "receipt": 110.0,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120.0,
+        "receipt": 120.0,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 130.0,
+        "receipt": 130.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 140.0,
+        "receipt": 140.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 150.0,
+        "receipt": 150.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 160.0,
+        "receipt": 160.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      }
+    ],
+    "db_bytes": 196608
+  },
+  {
+    "kind": "des",
+    "case": "progressive_no_retry",
+    "seed": 103,
+    "first_confirmed": 40.0,
+    "first_absolute": 40.0,
+    "first_extended": 40.0,
+    "lead_absolute": 0.0,
+    "lead_extended": 0.0,
+    "first_recovered": 110.0,
+    "statuses": {
+      "NOMINAL": 3,
+      "CRITICAL": 5,
+      "RECOVERY_IN_PROGRESS": 2,
+      "RECOVERED": 2
+    },
+    "tail_status": "UNKNOWN",
+    "journal_rows": 16,
+    "tail_sha": "2d6ea4bdc540a6e95f9aae05024ece4804ba5ee1fd39a03f713559ae85944162",
+    "sequence": [
+      {
+        "t": 10.0,
+        "receipt": 10.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20.0,
+        "receipt": 20.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 30.0,
+        "receipt": 30.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40.0,
+        "receipt": 40.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 50.0,
+        "receipt": 50.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 60.0,
+        "receipt": 60.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 70.0,
+        "receipt": 70.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 80.0,
+        "receipt": 80.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 90.0,
+        "receipt": 90.0,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 100.0,
+        "receipt": 100.0,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110.0,
+        "receipt": 110.0,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120.0,
+        "receipt": 120.0,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 130.0,
+        "receipt": 130.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 140.0,
+        "receipt": 140.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 150.0,
+        "receipt": 150.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 160.0,
+        "receipt": 160.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      }
+    ],
+    "db_bytes": 196608
+  },
+  {
+    "kind": "des",
+    "case": "progressive-masked",
+    "seed": 101,
+    "first_confirmed": 50.0,
+    "first_absolute": 50.0,
+    "first_extended": 50.0,
+    "lead_absolute": 0.0,
+    "lead_extended": 0.0,
+    "first_recovered": 120.0,
+    "statuses": {
+      "NOMINAL": 4,
+      "CRITICAL": 3,
+      "MONITOR_ANOMALY": 1,
+      "UNKNOWN": 1,
+      "RECOVERY_IN_PROGRESS": 2,
+      "RECOVERED": 1
+    },
+    "tail_status": "UNKNOWN",
+    "journal_rows": 16,
+    "tail_sha": "350f71e5916f180e0cda127e2fa6fef7cf96a3dc5e654e0a678d18c9cd3030a1",
+    "sequence": [
+      {
+        "t": 10.0,
+        "receipt": 10.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20.0,
+        "receipt": 20.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 30.0,
+        "receipt": 30.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40.0,
+        "receipt": 40.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50.0,
+        "receipt": 50.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 60.0,
+        "receipt": 60.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 70.0,
+        "receipt": 70.0,
+        "status": "MONITOR_ANOMALY",
+        "recovery": "UNKNOWN",
+        "present": "ANOMALOUS"
+      },
+      {
+        "t": 80.0,
+        "receipt": 80.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 90.0,
+        "receipt": 90.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 100.0,
+        "receipt": 100.0,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110.0,
+        "receipt": 110.0,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120.0,
+        "receipt": 120.0,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 130.0,
+        "receipt": 130.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 140.0,
+        "receipt": 140.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 150.0,
+        "receipt": 150.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 160.0,
+        "receipt": 160.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      }
+    ],
+    "db_bytes": 192512
+  },
+  {
+    "kind": "des",
+    "case": "progressive-masked",
+    "seed": 102,
+    "first_confirmed": 50.0,
+    "first_absolute": 50.0,
+    "first_extended": 50.0,
+    "lead_absolute": 0.0,
+    "lead_extended": 0.0,
+    "first_recovered": 120.0,
+    "statuses": {
+      "NOMINAL": 4,
+      "CRITICAL": 3,
+      "MONITOR_ANOMALY": 1,
+      "UNKNOWN": 1,
+      "RECOVERY_IN_PROGRESS": 2,
+      "RECOVERED": 1
+    },
+    "tail_status": "UNKNOWN",
+    "journal_rows": 16,
+    "tail_sha": "10c6696cdb7ae36740c244bea1256cb154ad13cdea3a1ca258aaa40c85fb6b00",
+    "sequence": [
+      {
+        "t": 10.0,
+        "receipt": 10.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20.0,
+        "receipt": 20.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 30.0,
+        "receipt": 30.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40.0,
+        "receipt": 40.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50.0,
+        "receipt": 50.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 60.0,
+        "receipt": 60.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 70.0,
+        "receipt": 70.0,
+        "status": "MONITOR_ANOMALY",
+        "recovery": "UNKNOWN",
+        "present": "ANOMALOUS"
+      },
+      {
+        "t": 80.0,
+        "receipt": 80.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 90.0,
+        "receipt": 90.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 100.0,
+        "receipt": 100.0,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110.0,
+        "receipt": 110.0,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120.0,
+        "receipt": 120.0,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 130.0,
+        "receipt": 130.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 140.0,
+        "receipt": 140.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 150.0,
+        "receipt": 150.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 160.0,
+        "receipt": 160.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      }
+    ],
+    "db_bytes": 192512
+  },
+  {
+    "kind": "des",
+    "case": "progressive-masked",
+    "seed": 103,
+    "first_confirmed": 40.0,
+    "first_absolute": 40.0,
+    "first_extended": 40.0,
+    "lead_absolute": 0.0,
+    "lead_extended": 0.0,
+    "first_recovered": 120.0,
+    "statuses": {
+      "NOMINAL": 3,
+      "CRITICAL": 4,
+      "MONITOR_ANOMALY": 1,
+      "UNKNOWN": 1,
+      "RECOVERY_IN_PROGRESS": 2,
+      "RECOVERED": 1
+    },
+    "tail_status": "UNKNOWN",
+    "journal_rows": 16,
+    "tail_sha": "c3b4646dbffb22a4cd89d9cd9c3a1c3b5237ee75c2369e1acd9c49b538dc0b0d",
+    "sequence": [
+      {
+        "t": 10.0,
+        "receipt": 10.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20.0,
+        "receipt": 20.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 30.0,
+        "receipt": 30.0,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40.0,
+        "receipt": 40.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 50.0,
+        "receipt": 50.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 60.0,
+        "receipt": 60.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 70.0,
+        "receipt": 70.0,
+        "status": "MONITOR_ANOMALY",
+        "recovery": "UNKNOWN",
+        "present": "ANOMALOUS"
+      },
+      {
+        "t": 80.0,
+        "receipt": 80.0,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 90.0,
+        "receipt": 90.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 100.0,
+        "receipt": 100.0,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110.0,
+        "receipt": 110.0,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120.0,
+        "receipt": 120.0,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 130.0,
+        "receipt": 130.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 140.0,
+        "receipt": 140.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 150.0,
+        "receipt": 150.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 160.0,
+        "receipt": 160.0,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      }
+    ],
+    "db_bytes": 200704
+  },
+  {
+    "kind": "fixture",
+    "case": "slow",
+    "seed": null,
+    "first_confirmed": 20,
+    "first_absolute": 20,
+    "first_extended": 20,
+    "lead_absolute": 0,
+    "lead_extended": 0,
+    "first_recovered": 90,
+    "statuses": {
+      "NOMINAL": 1,
+      "CRITICAL": 1,
+      "DEGRADED": 3,
+      "RECOVERY_IN_PROGRESS": 3,
+      "RECOVERED": 1
+    },
+    "tail_status": "RECOVERED",
+    "journal_rows": 9,
+    "tail_sha": "7c634da2986867922375b044a32af72230e148a239b9e3a92e1ad9f2eb6e1843",
+    "sequence": [
+      {
+        "t": 10,
+        "receipt": 10,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20,
+        "receipt": 20,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 30,
+        "receipt": 30,
+        "status": "DEGRADED",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "DEGRADED"
+      },
+      {
+        "t": 40,
+        "receipt": 40,
+        "status": "DEGRADED",
+        "recovery": "DECELERATING",
+        "present": "DEGRADED"
+      },
+      {
+        "t": 50,
+        "receipt": 50,
+        "status": "DEGRADED",
+        "recovery": "DECELERATING",
+        "present": "DEGRADED"
+      },
+      {
+        "t": 60,
+        "receipt": 60,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "DECELERATING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 70,
+        "receipt": 70,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 80,
+        "receipt": 80,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 90,
+        "receipt": 90,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      }
+    ],
+    "db_bytes": 118784
+  },
+  {
+    "kind": "fixture",
+    "case": "flap",
+    "seed": null,
+    "first_confirmed": 20,
+    "first_absolute": 20,
+    "first_extended": 20,
+    "lead_absolute": 0,
+    "lead_extended": 0,
+    "first_recovered": 100,
+    "statuses": {
+      "NOMINAL": 1,
+      "CRITICAL": 3,
+      "RECOVERY_IN_PROGRESS": 5,
+      "RECOVERED": 1
+    },
+    "tail_status": "RECOVERED",
+    "journal_rows": 10,
+    "tail_sha": "c86e79c7cc650699ca3014d3fb5b78ac5a5e0e23b625c373cea20eba8d29a6f2",
+    "sequence": [
+      {
+        "t": 10,
+        "receipt": 10,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20,
+        "receipt": 20,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 30,
+        "receipt": 30,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40,
+        "receipt": 40,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50,
+        "receipt": 50,
+        "status": "CRITICAL",
+        "recovery": "RELAPSE",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 60,
+        "receipt": 60,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 70,
+        "receipt": 70,
+        "status": "CRITICAL",
+        "recovery": "RELAPSE",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 80,
+        "receipt": 80,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 90,
+        "receipt": 90,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 100,
+        "receipt": 100,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      }
+    ],
+    "db_bytes": 135168
+  },
+  {
+    "kind": "fixture",
+    "case": "demand-gap",
+    "seed": null,
+    "first_confirmed": 20,
+    "first_absolute": 20,
+    "first_extended": 20,
+    "lead_absolute": 0,
+    "lead_extended": 0,
+    "first_recovered": 80,
+    "statuses": {
+      "NOMINAL": 1,
+      "CRITICAL": 1,
+      "RECOVERY_IN_PROGRESS": 3,
+      "UNKNOWN": 2,
+      "RECOVERED": 1
+    },
+    "tail_status": "RECOVERED",
+    "journal_rows": 8,
+    "tail_sha": "33551902977c9c0c395af66ba0c44c314973674b05f842132cfcd1fe2aed5da4",
+    "sequence": [
+      {
+        "t": 10,
+        "receipt": 10,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20,
+        "receipt": 20,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 30,
+        "receipt": 30,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40,
+        "receipt": 40,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50,
+        "receipt": 50,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 60,
+        "receipt": 60,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 70,
+        "receipt": 70,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 80,
+        "receipt": 80,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      }
+    ],
+    "db_bytes": 106496
+  },
+  {
+    "kind": "fixture",
+    "case": "partial-loss",
+    "seed": null,
+    "first_confirmed": 20,
+    "first_absolute": 20,
+    "first_extended": 20,
+    "lead_absolute": 0,
+    "lead_extended": 0,
+    "first_recovered": 80,
+    "statuses": {
+      "NOMINAL": 1,
+      "CRITICAL": 1,
+      "RECOVERY_IN_PROGRESS": 3,
+      "UNKNOWN": 2,
+      "RECOVERED": 1
+    },
+    "tail_status": "RECOVERED",
+    "journal_rows": 8,
+    "tail_sha": "f1fc9ae531d2b76533e3bfb04bb07ec48911df6fef52349c95e60d018c3f4946",
+    "sequence": [
+      {
+        "t": 10,
+        "receipt": 10,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20,
+        "receipt": 20,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 30,
+        "receipt": 30,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40,
+        "receipt": 40,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 50,
+        "receipt": 50,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 60,
+        "receipt": 60,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 70,
+        "receipt": 70,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 80,
+        "receipt": 80,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      }
+    ],
+    "db_bytes": 106496
+  },
+  {
+    "kind": "fixture",
+    "case": "recurrence-within",
+    "seed": null,
+    "first_confirmed": 20,
+    "first_absolute": 20,
+    "first_extended": 20,
+    "lead_absolute": 0,
+    "lead_extended": 0,
+    "first_recovered": 50,
+    "statuses": {
+      "NOMINAL": 1,
+      "CRITICAL": 2,
+      "RECOVERY_IN_PROGRESS": 4,
+      "RECOVERED": 3
+    },
+    "tail_status": "RECOVERED",
+    "journal_rows": 10,
+    "tail_sha": "bcfcb78ffdcbe8a811d9887c6df59fb059bcacc0665bd519171ccc67b7e85ce1",
+    "sequence": [
+      {
+        "t": 10,
+        "receipt": 10,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20,
+        "receipt": 20,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 30,
+        "receipt": 30,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40,
+        "receipt": 40,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50,
+        "receipt": 50,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 60,
+        "receipt": 60,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 70,
+        "receipt": 70,
+        "status": "CRITICAL",
+        "recovery": "RELAPSE",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 80,
+        "receipt": 80,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 90,
+        "receipt": 90,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 100,
+        "receipt": 100,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      }
+    ],
+    "db_bytes": 135168
+  },
+  {
+    "kind": "fixture",
+    "case": "recurrence-beyond",
+    "seed": null,
+    "first_confirmed": 20,
+    "first_absolute": 20,
+    "first_extended": 20,
+    "lead_absolute": 0,
+    "lead_extended": 0,
+    "first_recovered": 50,
+    "statuses": {
+      "NOMINAL": 2,
+      "CRITICAL": 2,
+      "RECOVERY_IN_PROGRESS": 4,
+      "RECOVERED": 32
+    },
+    "tail_status": "RECOVERED",
+    "journal_rows": 40,
+    "tail_sha": "f33f85ea0c40c568cfdd3efb988cdb0001820b44516033e1f363bdd8b54abe20",
+    "sequence": [
+      {
+        "t": 10,
+        "receipt": 10,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20,
+        "receipt": 20,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 30,
+        "receipt": 30,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40,
+        "receipt": 40,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50,
+        "receipt": 50,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 60,
+        "receipt": 60,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 70,
+        "receipt": 70,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 80,
+        "receipt": 80,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 90,
+        "receipt": 90,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 100,
+        "receipt": 100,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 110,
+        "receipt": 110,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 120,
+        "receipt": 120,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 130,
+        "receipt": 130,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 140,
+        "receipt": 140,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 150,
+        "receipt": 150,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 160,
+        "receipt": 160,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 170,
+        "receipt": 170,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 180,
+        "receipt": 180,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 190,
+        "receipt": 190,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 200,
+        "receipt": 200,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 210,
+        "receipt": 210,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 220,
+        "receipt": 220,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 230,
+        "receipt": 230,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 240,
+        "receipt": 240,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 250,
+        "receipt": 250,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 260,
+        "receipt": 260,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 270,
+        "receipt": 270,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 280,
+        "receipt": 280,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 290,
+        "receipt": 290,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 300,
+        "receipt": 300,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 310,
+        "receipt": 310,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 320,
+        "receipt": 320,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 330,
+        "receipt": 330,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 340,
+        "receipt": 340,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 350,
+        "receipt": 350,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 360,
+        "receipt": 360,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 370,
+        "receipt": 370,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 380,
+        "receipt": 380,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 390,
+        "receipt": 390,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 400,
+        "receipt": 400,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      }
+    ],
+    "db_bytes": 503808
+  },
+  {
+    "kind": "fixture",
+    "case": "retention",
+    "seed": null,
+    "first_confirmed": 20,
+    "first_absolute": 20,
+    "first_extended": 20,
+    "lead_absolute": 0,
+    "lead_extended": 0,
+    "first_recovered": 50,
+    "statuses": {
+      "NOMINAL": 1,
+      "CRITICAL": 1,
+      "RECOVERY_IN_PROGRESS": 2,
+      "RECOVERED": 1
+    },
+    "tail_status": "RECOVERED",
+    "journal_rows": 6,
+    "tail_sha": "9ae9c0f10349e082fc35815e9cdcf7e78583b6abeced4abfc02195d3d3296bff",
+    "sequence": [
+      {
+        "t": 10,
+        "receipt": 10,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20,
+        "receipt": 20,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 30,
+        "receipt": 30,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40,
+        "receipt": 40,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50,
+        "receipt": 50,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      }
+    ],
+    "db_bytes": 73728
+  },
+  {
+    "kind": "fixture",
+    "case": "late-conflict",
+    "seed": null,
+    "first_confirmed": 20,
+    "first_absolute": 20,
+    "first_extended": 20,
+    "lead_absolute": 0,
+    "lead_extended": 0,
+    "first_recovered": 80,
+    "statuses": {
+      "NOMINAL": 1,
+      "CRITICAL": 1,
+      "RECOVERY_IN_PROGRESS": 4,
+      "UNKNOWN": 2,
+      "RECOVERED": 1
+    },
+    "tail_status": "RECOVERED",
+    "journal_rows": 9,
+    "tail_sha": "02126e5065b02c9edea7e6f693eca0069a6881597656711ed7ccd2400648cdb9",
+    "sequence": [
+      {
+        "t": 10,
+        "receipt": 10,
+        "status": "NOMINAL",
+        "recovery": "NOT_APPLICABLE",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 20,
+        "receipt": 20,
+        "status": "CRITICAL",
+        "recovery": "ACTIVE_DEGRADATION",
+        "present": "CRITICAL"
+      },
+      {
+        "t": 30,
+        "receipt": 30,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 40,
+        "receipt": 41,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50,
+        "receipt": 50,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 50,
+        "receipt": 50,
+        "status": "UNKNOWN",
+        "recovery": "UNKNOWN",
+        "present": "UNKNOWN"
+      },
+      {
+        "t": 60,
+        "receipt": 60,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 70,
+        "receipt": 70,
+        "status": "RECOVERY_IN_PROGRESS",
+        "recovery": "CONVERGING",
+        "present": "NOMINAL"
+      },
+      {
+        "t": 80,
+        "receipt": 80,
+        "status": "RECOVERED",
+        "recovery": "RECOVERED",
+        "present": "NOMINAL"
+      }
+    ],
+    "db_bytes": 122880
+  }
+]

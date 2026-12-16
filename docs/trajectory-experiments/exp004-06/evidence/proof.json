@@ -1,0 +1,414 @@
+{
+  "candidate": "0.3.0a5",
+  "policy_hash": "4bcba905d52fabf89c2cd93d821d21ad6148a1be8bfe6155a1a3092aa9f7bfb0",
+  "config_hash": "02dcd9e67cf6c04fcd9fd66250e6b703bc761f4d46fe43d9c3a9ef55fc60a21f",
+  "runs": 32,
+  "records": 484,
+  "deterministic": true,
+  "records_sha256": "1a4e625bb0462c4ba2abce7e6e2bb5e16d04b9353ea9433e2f07c6e05d326c97",
+  "gates": [
+    {
+      "gate": "nominal/101:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "nominal/101:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "nominal/101:healthy",
+      "pass_": true
+    },
+    {
+      "gate": "nominal/102:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "nominal/102:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "nominal/102:healthy",
+      "pass_": true
+    },
+    {
+      "gate": "nominal/103:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "nominal/103:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "nominal/103:healthy",
+      "pass_": true
+    },
+    {
+      "gate": "legitimate_peak/101:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "legitimate_peak/101:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "legitimate_peak/101:healthy",
+      "pass_": true
+    },
+    {
+      "gate": "legitimate_peak/102:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "legitimate_peak/102:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "legitimate_peak/102:healthy",
+      "pass_": true
+    },
+    {
+      "gate": "legitimate_peak/103:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "legitimate_peak/103:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "legitimate_peak/103:healthy",
+      "pass_": true
+    },
+    {
+      "gate": "progressive/101:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "progressive/101:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "progressive/101:detected",
+      "pass_": true
+    },
+    {
+      "gate": "progressive/102:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "progressive/102:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "progressive/102:detected",
+      "pass_": true
+    },
+    {
+      "gate": "progressive/103:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "progressive/103:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "progressive/103:detected",
+      "pass_": true
+    },
+    {
+      "gate": "abrupt/101:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "abrupt/101:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "abrupt/101:detected",
+      "pass_": true
+    },
+    {
+      "gate": "abrupt/102:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "abrupt/102:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "abrupt/102:detected",
+      "pass_": true
+    },
+    {
+      "gate": "abrupt/103:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "abrupt/103:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "abrupt/103:detected",
+      "pass_": true
+    },
+    {
+      "gate": "short_oscillation/101:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "short_oscillation/101:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "short_oscillation/101:healthy",
+      "pass_": true
+    },
+    {
+      "gate": "short_oscillation/102:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "short_oscillation/102:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "short_oscillation/102:healthy",
+      "pass_": true
+    },
+    {
+      "gate": "short_oscillation/103:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "short_oscillation/103:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "short_oscillation/103:healthy",
+      "pass_": true
+    },
+    {
+      "gate": "business_decline_shift/101:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "business_decline_shift/101:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "business_decline_shift/101:healthy",
+      "pass_": true
+    },
+    {
+      "gate": "business_decline_shift/102:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "business_decline_shift/102:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "business_decline_shift/102:healthy",
+      "pass_": true
+    },
+    {
+      "gate": "business_decline_shift/103:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "business_decline_shift/103:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "business_decline_shift/103:healthy",
+      "pass_": true
+    },
+    {
+      "gate": "progressive_no_retry/101:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "progressive_no_retry/101:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "progressive_no_retry/101:detected",
+      "pass_": true
+    },
+    {
+      "gate": "progressive_no_retry/102:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "progressive_no_retry/102:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "progressive_no_retry/102:detected",
+      "pass_": true
+    },
+    {
+      "gate": "progressive_no_retry/103:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "progressive_no_retry/103:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "progressive_no_retry/103:detected",
+      "pass_": true
+    },
+    {
+      "gate": "progressive-masked/101:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "progressive-masked/101:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "progressive-masked/101:no-recovery-during-loss",
+      "pass_": true
+    },
+    {
+      "gate": "progressive-masked/102:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "progressive-masked/102:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "progressive-masked/102:no-recovery-during-loss",
+      "pass_": true
+    },
+    {
+      "gate": "progressive-masked/103:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "progressive-masked/103:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "progressive-masked/103:no-recovery-during-loss",
+      "pass_": true
+    },
+    {
+      "gate": "slow/None:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "slow/None:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "slow:recovery",
+      "pass_": true
+    },
+    {
+      "gate": "slow:decelerating",
+      "pass_": true
+    },
+    {
+      "gate": "flap/None:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "flap/None:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "flap:recovery",
+      "pass_": true
+    },
+    {
+      "gate": "demand-gap/None:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "demand-gap/None:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "demand-gap:recovery",
+      "pass_": true
+    },
+    {
+      "gate": "demand-gap:unknown",
+      "pass_": true
+    },
+    {
+      "gate": "partial-loss/None:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "partial-loss/None:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "partial-loss:recovery",
+      "pass_": true
+    },
+    {
+      "gate": "partial-loss:unknown",
+      "pass_": true
+    },
+    {
+      "gate": "recurrence-within/None:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "recurrence-within/None:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "recurrence-within:lineage",
+      "pass_": true
+    },
+    {
+      "gate": "recurrence-beyond/None:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "recurrence-beyond/None:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "recurrence-beyond:lineage",
+      "pass_": true
+    },
+    {
+      "gate": "retention-archive",
+      "pass_": true
+    },
+    {
+      "gate": "retention/None:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "retention/None:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "late-conflict/None:reopen",
+      "pass_": true
+    },
+    {
+      "gate": "late-conflict/None:sqlite",
+      "pass_": true
+    },
+    {
+      "gate": "late-conflict:no-recovery",
+      "pass_": true
+    }
+  ],
+  "performance_local": {
+    "ingest_count": 483,
+    "ingest_p50_ms": 2.691174,
+    "ingest_p95_ms": 4.799009,
+    "reopen_p50_ms": 40.3176515,
+    "reopen_p95_ms": 49.867207
+  }
+}
