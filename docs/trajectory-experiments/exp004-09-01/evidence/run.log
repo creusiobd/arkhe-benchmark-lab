@@ -1,0 +1,100 @@
+{
+  "seed": 105,
+  "windows": 112,
+  "scenarios": [
+    {
+      "scenario": "nominal",
+      "quality": {
+        "COMPLETE": 12,
+        "PARTIAL": 4
+      },
+      "verdicts": {
+        "NOMINAL": 12,
+        "UNKNOWN": 4
+      },
+      "differences": 0
+    },
+    {
+      "scenario": "legitimate_peak",
+      "quality": {
+        "PARTIAL": 6,
+        "COMPLETE": 10
+      },
+      "verdicts": {
+        "UNKNOWN": 6,
+        "NOMINAL": 10
+      },
+      "differences": 0
+    },
+    {
+      "scenario": "progressive",
+      "quality": {
+        "COMPLETE": 12,
+        "PARTIAL": 4
+      },
+      "verdicts": {
+        "NOMINAL": 3,
+        "CRITICAL": 5,
+        "RECOVERY_IN_PROGRESS": 2,
+        "RECOVERED": 2,
+        "UNKNOWN": 4
+      },
+      "differences": 0
+    },
+    {
+      "scenario": "abrupt",
+      "quality": {
+        "COMPLETE": 12,
+        "PARTIAL": 4
+      },
+      "verdicts": {
+        "NOMINAL": 4,
+        "CRITICAL": 3,
+        "RECOVERY_IN_PROGRESS": 2,
+        "RECOVERED": 3,
+        "UNKNOWN": 4
+      },
+      "differences": 0
+    },
+    {
+      "scenario": "short_oscillation",
+      "quality": {
+        "COMPLETE": 12,
+        "PARTIAL": 4
+      },
+      "verdicts": {
+        "NOMINAL": 12,
+        "UNKNOWN": 4
+      },
+      "differences": 0
+    },
+    {
+      "scenario": "business_decline_shift",
+      "quality": {
+        "COMPLETE": 12,
+        "PARTIAL": 4
+      },
+      "verdicts": {
+        "NOMINAL": 12,
+        "UNKNOWN": 4
+      },
+      "differences": 0
+    },
+    {
+      "scenario": "progressive_no_retry",
+      "quality": {
+        "COMPLETE": 12,
+        "PARTIAL": 4
+      },
+      "verdicts": {
+        "NOMINAL": 3,
+        "CRITICAL": 5,
+        "RECOVERY_IN_PROGRESS": 2,
+        "RECOVERED": 2,
+        "UNKNOWN": 4
+      },
+      "differences": 0
+    }
+  ],
+  "passed": true
+}
