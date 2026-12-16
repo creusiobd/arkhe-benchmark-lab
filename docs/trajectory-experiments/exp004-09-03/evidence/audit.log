@@ -1,0 +1,20 @@
+test_first_contiguous_and_zero (__main__.CumulativeTests.test_first_contiguous_and_zero) ... ok
+test_gap_rebases_no_average (__main__.CumulativeTests.test_gap_rebases_no_average) ... ok
+test_histogram_delta_and_normalization (__main__.CumulativeTests.test_histogram_delta_and_normalization) ... ok
+test_histogram_impossible_delta_sum (__main__.CumulativeTests.test_histogram_impossible_delta_sum) ... ok
+test_histogram_regression_and_schema (__main__.CumulativeTests.test_histogram_regression_and_schema) ... ok
+test_isolation_and_restart (__main__.CumulativeTests.test_isolation_and_restart) ... ok
+test_partial_projection_no_invention (__main__.CumulativeTests.test_partial_projection_no_invention) ... ok
+test_regression_conflict_order_and_recovery (__main__.CumulativeTests.test_regression_conflict_order_and_recovery) ... ok
+test_reset_known_and_unknown (__main__.CumulativeTests.test_reset_known_and_unknown) ... ok
+test_wire_and_limits (__main__.CumulativeTests.test_wire_and_limits) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.004s
+
+OK
+{"passed":true,"records":224,"scenarios":[{"DELTA":48,"assessment_differences":0,"gate_failures":0,"profile":"clean","scenario":"nominal","verdict_differences":0,"windows":16},{"BASELINE":7,"DELTA":37,"MISSING":3,"REJECTED":1,"assessment_differences":12,"continuity_partial_windows":5,"gate_failures":0,"profile":"interrupted","scenario":"nominal","verdict_differences":4,"windows":16},{"DELTA":48,"assessment_differences":0,"gate_failures":0,"profile":"clean","scenario":"legitimate_peak","verdict_differences":0,"windows":16},{"BASELINE":7,"DELTA":37,"MISSING":3,"REJECTED":1,"assessment_differences":12,"continuity_partial_windows":5,"gate_failures":0,"profile":"interrupted","scenario":"legitimate_peak","verdict_differences":4,"windows":16},{"DELTA":48,"assessment_differences":0,"gate_failures":0,"profile":"clean","scenario":"progressive","verdict_differences":0,"windows":16},{"BASELINE":7,"DELTA":37,"MISSING":3,"REJECTED":1,"assessment_differences":12,"continuity_partial_windows":5,"gate_failures":0,"profile":"interrupted","scenario":"progressive","verdict_differences":5,"windows":16},{"DELTA":48,"assessment_differences":0,"gate_failures":0,"profile":"clean","scenario":"abrupt","verdict_differences":0,"windows":16},{"BASELINE":7,"DELTA":37,"MISSING":3,"REJECTED":1,"assessment_differences":12,"continuity_partial_windows":5,"gate_failures":0,"profile":"interrupted","scenario":"abrupt","verdict_differences":6,"windows":16},{"DELTA":48,"assessment_differences":0,"gate_failures":0,"profile":"clean","scenario":"short_oscillation","verdict_differences":0,"windows":16},{"BASELINE":7,"DELTA":37,"MISSING":3,"REJECTED":1,"assessment_differences":12,"continuity_partial_windows":5,"gate_failures":0,"profile":"interrupted","scenario":"short_oscillation","verdict_differences":4,"windows":16},{"DELTA":48,"assessment_differences":0,"gate_failures":0,"profile":"clean","scenario":"business_decline_shift","verdict_differences":0,"windows":16},{"BASELINE":7,"DELTA":37,"MISSING":3,"REJECTED":1,"assessment_differences":12,"continuity_partial_windows":5,"gate_failures":0,"profile":"interrupted","scenario":"business_decline_shift","verdict_differences":4,"windows":16},{"DELTA":48,"assessment_differences":0,"gate_failures":0,"profile":"clean","scenario":"progressive_no_retry","verdict_differences":0,"windows":16},{"BASELINE":7,"DELTA":37,"MISSING":3,"REJECTED":1,"assessment_differences":12,"continuity_partial_windows":5,"gate_failures":0,"profile":"interrupted","scenario":"progressive_no_retry","verdict_differences":5,"windows":16}],"seed":107,"windows_per_profile":112}
+----------------------------------------------------------------------
+Ran 2 tests in 12.897s
+
+OK

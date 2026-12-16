@@ -1,0 +1,15 @@
+test_first_contiguous_and_zero (__main__.CumulativeTests.test_first_contiguous_and_zero) ... ok
+test_gap_rebases_no_average (__main__.CumulativeTests.test_gap_rebases_no_average) ... ok
+test_histogram_delta_and_normalization (__main__.CumulativeTests.test_histogram_delta_and_normalization) ... ok
+test_histogram_impossible_delta_sum (__main__.CumulativeTests.test_histogram_impossible_delta_sum) ... ok
+test_histogram_regression_and_schema (__main__.CumulativeTests.test_histogram_regression_and_schema) ... ok
+test_isolation_and_restart (__main__.CumulativeTests.test_isolation_and_restart) ... ok
+test_partial_projection_no_invention (__main__.CumulativeTests.test_partial_projection_no_invention) ... ok
+test_regression_conflict_order_and_recovery (__main__.CumulativeTests.test_regression_conflict_order_and_recovery) ... ok
+test_reset_known_and_unknown (__main__.CumulativeTests.test_reset_known_and_unknown) ... ok
+test_wire_and_limits (__main__.CumulativeTests.test_wire_and_limits) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.006s
+
+OK
