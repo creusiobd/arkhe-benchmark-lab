@@ -1,0 +1,75 @@
+{
+  "checkpoint": "7e3e343a62dc25ed2a8e2d0dd414cad55e6c042e",
+  "files": [
+    {
+      "path": "docs/trajectory-experiments/exp004-06/evidence/proof.json",
+      "sha256": "7862080f86a6a0935259da901cfa11876ffcfe816617ac7933e4d1fa9d9fbadc",
+      "git_blob": "5b2d633d40da12fe7de05cc5a4c603ba356abb4b"
+    },
+    {
+      "path": "docs/trajectory-experiments/exp004-06/evidence/artifacts.sha256",
+      "sha256": "3dc792298374ff416420f3df703861c3e7fe431b7202ae38bfe0d329f13ea76d",
+      "git_blob": "4088b2fc51c75aa9f82cab8d1daf1f454f07eab4"
+    },
+    {
+      "path": "docs/trajectory-experiments/exp004-06/evidence/records.jsonl.gz",
+      "sha256": "0657d054a21f9d72b464896502918acce9db21974086e2db2b1de3ea8dba3a77",
+      "git_blob": "a793b9d6b50fbe1dc0cbe530adf6436cf6feb473"
+    },
+    {
+      "path": "docs/trajectory-experiments/exp004-06/evidence/arkhe_trajectory_sdk-0.3.0a5-py3-none-any.whl",
+      "sha256": "ba39a2a330fdcb852ca7668d2a2632275e756ec202722174341576c53296ae68",
+      "git_blob": "27e120e361a6137a82ba3a87817e25ca7aea9a83"
+    },
+    {
+      "path": "docs/trajectory-experiments/exp004-07/evidence/proof.json",
+      "sha256": "618f8a29e3d7f46cb2e76b6a3b53fe3ddc828da5ca02b999550752a54b9c8cab",
+      "git_blob": "ddda00d0be8ffb891dca85aaa42799ae4ebacfb8"
+    },
+    {
+      "path": "docs/trajectory-experiments/exp004-07/evidence/artifacts.sha256",
+      "sha256": "b6ec62e4d60d9036624b9dff72e479c677bdaa1018094eaee20e3af24c3162a5",
+      "git_blob": "7c67e7cf88155d993c29dc6ecb583cfc46fc9320"
+    },
+    {
+      "path": "docs/trajectory-experiments/exp004-07/evidence/records.jsonl.gz",
+      "sha256": "02ef325d89040c01df367f75ebdbed2832e722cf963f68f903b296d3f5842ce5",
+      "git_blob": "66e9934dcc32e174c8d9131012aac18d2b360986"
+    },
+    {
+      "path": "docs/trajectory-experiments/exp004-07/evidence/initial/proof.json",
+      "sha256": "42903fe5e6efa1eb74126acb71ae63749d7c21fd60ff9475d421c459ab28fb98",
+      "git_blob": "0ddb437d43de602ce55e049698652d00c8f43888"
+    },
+    {
+      "path": "docs/trajectory-experiments/exp004-07/evidence/initial/artifacts.sha256",
+      "sha256": "167e4f13dd8878c055b9a96964dcdec210c28d82929953911dda869e36228080",
+      "git_blob": "b5546835c4a7daa31361a9b941dad647de3f9d7e"
+    },
+    {
+      "path": "docs/trajectory-experiments/exp004-07/evidence/initial/records.jsonl.gz",
+      "sha256": "42c29acb0c38a21c6d6991bf64f2a5a489f9698abab9f56798cddec22376fa0e",
+      "git_blob": "3d44a3fa6dc36bc0228e2d2145df66db52235ca2"
+    },
+    {
+      "path": "docs/trajectory-experiments/exp004-08/evidence/proof.json",
+      "sha256": "d1b736337f027faa3e2d51ed005d90a9390e74dd19f5ad2e93b27865483aeded",
+      "git_blob": "e2ed3462048783f8afc01e16d7c4e37ded345201"
+    },
+    {
+      "path": "docs/trajectory-experiments/exp004-08/evidence/artifacts.sha256",
+      "sha256": "834bc2e05e99a1eb783e4d705c3804420155a6257b8090bd7f8c9db3bd2c6e78",
+      "git_blob": "f571f32d99732cea4c08176d3198677c45b1ff48"
+    },
+    {
+      "path": "docs/trajectory-experiments/exp004-08/evidence/context-records.jsonl.gz",
+      "sha256": "677ed86f8a555d2efba3de0c19d9dc4325b5380d4390c827dbfc035e13c37a3e",
+      "git_blob": "5588cded63a718645de59996a2611dfd604beb0c"
+    },
+    {
+      "path": "docs/trajectory-experiments/exp004-08/evidence/metric-records.jsonl.gz",
+      "sha256": "7e5788bae5475be454a11a3d9105ff6d9f5f6fe6f38e53848abb0386e9a2adf2",
+      "git_blob": "8fd2676d17ddc3d6becda3f4af48280dddc93e39"
+    }
+  ]
+}

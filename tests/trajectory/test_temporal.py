@@ -1,4 +1,5 @@
 import json,unittest,tempfile,sqlite3
+from contextlib import closing
 from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
@@ -118,7 +119,7 @@ class TemporalTests(unittest.TestCase):
         with self.assertRaises(JournalError):DurableJourneySession(self.cfg,self.db,clock=lambda:self.now)
     def test_chain_tamper_detected(self):
         with self.session() as s:s.ingest_temporal(self.event(10))
-        with sqlite3.connect(self.db) as db:db.execute("UPDATE ledger SET record='{}' WHERE seq=1")
+        with closing(sqlite3.connect(self.db)) as db, db:db.execute("UPDATE ledger SET record='{}' WHERE seq=1")
         with self.assertRaises(JournalError):self.session()
     def test_capacity_no_partial_append(self):
         with self.session(max_rows=1) as s:
@@ -175,7 +176,7 @@ class TemporalTests(unittest.TestCase):
     def test_replay_detects_forged_assessment_even_rehashed(self):
         from arkhe_trajectory.journal import encode,chain
         with self.session() as s:s.ingest_temporal(self.event(10))
-        with sqlite3.connect(self.db) as db:
+        with closing(sqlite3.connect(self.db)) as db, db:
             d=json.loads(db.execute('SELECT record FROM ledger WHERE seq=1').fetchone()[0])
             d['assessment']['temporal']['operational_verdict']['status']='CRITICAL'
             record=encode(d);digest=chain('0'*64,record)
@@ -184,7 +185,7 @@ class TemporalTests(unittest.TestCase):
         with self.assertRaises(JournalError):self.session()
     def test_missing_ledger_row_detected(self):
         with self.session() as s:s.ingest_temporal(self.event(10));s.ingest_temporal(self.event(20))
-        with sqlite3.connect(self.db) as db:db.execute('DELETE FROM ledger WHERE seq=2')
+        with closing(sqlite3.connect(self.db)) as db, db:db.execute('DELETE FROM ledger WHERE seq=2')
         with self.assertRaises(JournalError):self.session()
     def test_temporal_archive_after_eviction(self):
         raw=self.cfg.to_dict();raw['max_trajectories']=1;self.cfg=JourneyConfig.from_dict(raw)
