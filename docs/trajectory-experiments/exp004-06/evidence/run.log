@@ -1,0 +1,33 @@
+runs 32 records 484 exact True gates 99 / 99 performance {'ingest_count': 483, 'ingest_p50_ms': 2.691174, 'ingest_p95_ms': 4.799009, 'reopen_p50_ms': 40.3176515, 'reopen_p95_ms': 49.867207}
+nominal 101 None None None None {'NOMINAL': 12}
+nominal 102 None None None None {'NOMINAL': 12}
+nominal 103 None None None None {'NOMINAL': 12}
+legitimate_peak 101 None None None None {'UNKNOWN': 3, 'NOMINAL': 9}
+legitimate_peak 102 None None None None {'UNKNOWN': 2, 'NOMINAL': 10}
+legitimate_peak 103 None None None None {'UNKNOWN': 4, 'NOMINAL': 8}
+progressive 101 50.0 50.0 50.0 110.0 {'NOMINAL': 4, 'CRITICAL': 4, 'RECOVERY_IN_PROGRESS': 2, 'RECOVERED': 2}
+progressive 102 50.0 50.0 50.0 110.0 {'NOMINAL': 4, 'CRITICAL': 4, 'RECOVERY_IN_PROGRESS': 2, 'RECOVERED': 2}
+progressive 103 40.0 40.0 40.0 110.0 {'NOMINAL': 3, 'CRITICAL': 5, 'RECOVERY_IN_PROGRESS': 2, 'RECOVERED': 2}
+abrupt 101 50.0 50.0 50.0 100.0 {'NOMINAL': 4, 'CRITICAL': 3, 'RECOVERY_IN_PROGRESS': 2, 'RECOVERED': 3}
+abrupt 102 50.0 50.0 50.0 100.0 {'NOMINAL': 4, 'CRITICAL': 3, 'RECOVERY_IN_PROGRESS': 2, 'RECOVERED': 3}
+abrupt 103 50.0 50.0 50.0 100.0 {'NOMINAL': 4, 'CRITICAL': 3, 'RECOVERY_IN_PROGRESS': 2, 'RECOVERED': 3}
+short_oscillation 101 None None None None {'NOMINAL': 12}
+short_oscillation 102 None None None None {'NOMINAL': 12}
+short_oscillation 103 None None None None {'NOMINAL': 12}
+business_decline_shift 101 None None None None {'NOMINAL': 12}
+business_decline_shift 102 None None None None {'NOMINAL': 12}
+business_decline_shift 103 None None None None {'NOMINAL': 12}
+progressive_no_retry 101 50.0 40.0 40.0 110.0 {'NOMINAL': 3, 'MONITOR_ANOMALY': 1, 'CRITICAL': 4, 'RECOVERY_IN_PROGRESS': 2, 'RECOVERED': 2}
+progressive_no_retry 102 50.0 50.0 50.0 110.0 {'NOMINAL': 4, 'CRITICAL': 4, 'RECOVERY_IN_PROGRESS': 2, 'RECOVERED': 2}
+progressive_no_retry 103 40.0 40.0 40.0 110.0 {'NOMINAL': 3, 'CRITICAL': 5, 'RECOVERY_IN_PROGRESS': 2, 'RECOVERED': 2}
+progressive-masked 101 50.0 50.0 50.0 120.0 {'NOMINAL': 4, 'CRITICAL': 3, 'MONITOR_ANOMALY': 1, 'UNKNOWN': 1, 'RECOVERY_IN_PROGRESS': 2, 'RECOVERED': 1}
+progressive-masked 102 50.0 50.0 50.0 120.0 {'NOMINAL': 4, 'CRITICAL': 3, 'MONITOR_ANOMALY': 1, 'UNKNOWN': 1, 'RECOVERY_IN_PROGRESS': 2, 'RECOVERED': 1}
+progressive-masked 103 40.0 40.0 40.0 120.0 {'NOMINAL': 3, 'CRITICAL': 4, 'MONITOR_ANOMALY': 1, 'UNKNOWN': 1, 'RECOVERY_IN_PROGRESS': 2, 'RECOVERED': 1}
+slow None 20 20 20 90 {'NOMINAL': 1, 'CRITICAL': 1, 'DEGRADED': 3, 'RECOVERY_IN_PROGRESS': 3, 'RECOVERED': 1}
+flap None 20 20 20 100 {'NOMINAL': 1, 'CRITICAL': 3, 'RECOVERY_IN_PROGRESS': 5, 'RECOVERED': 1}
+demand-gap None 20 20 20 80 {'NOMINAL': 1, 'CRITICAL': 1, 'RECOVERY_IN_PROGRESS': 3, 'UNKNOWN': 2, 'RECOVERED': 1}
+partial-loss None 20 20 20 80 {'NOMINAL': 1, 'CRITICAL': 1, 'RECOVERY_IN_PROGRESS': 3, 'UNKNOWN': 2, 'RECOVERED': 1}
+recurrence-within None 20 20 20 50 {'NOMINAL': 1, 'CRITICAL': 2, 'RECOVERY_IN_PROGRESS': 4, 'RECOVERED': 3}
+recurrence-beyond None 20 20 20 50 {'NOMINAL': 2, 'CRITICAL': 2, 'RECOVERY_IN_PROGRESS': 4, 'RECOVERED': 32}
+retention None 20 20 20 50 {'NOMINAL': 1, 'CRITICAL': 1, 'RECOVERY_IN_PROGRESS': 2, 'RECOVERED': 1}
+late-conflict None 20 20 20 80 {'NOMINAL': 1, 'CRITICAL': 1, 'RECOVERY_IN_PROGRESS': 4, 'UNKNOWN': 2, 'RECOVERED': 1}

@@ -16,19 +16,22 @@ jobs:
       - run: python -m pip install "setuptools>=77" wheel "pydantic>=2.7,<3" pytest
       - run: python -m pytest tests/defense tests/trajectory tests/audit -q
       - run: python sdk/build.py
-      - run: python trajectory-sdk/build.py
+      - run: python trajectory-sdk/build.py --output .review-build/trajectory-ci
       - run: python scripts/verify_sdk_release.py --output .review-build/defense-0.3.0 --rebuild-sdist
-      - run: python scripts/verify_sdk_release.py --output .review-build/trajectory-0.2.0 --rebuild-sdist
+      - run: python scripts/verify_sdk_release.py --output .review-build/trajectory-ci --rebuild-sdist
+      - run: python scripts/verify_trajectory_evidence.py
       - name: Install and smoke test outside checkout
         shell: python
         run: |
           import pathlib, subprocess, sys, tempfile, venv
-          wheels = list(pathlib.Path('.review-build/defense-0.3.0').glob('*.whl')) + list(pathlib.Path('.review-build/trajectory-0.2.0').glob('*.whl'))
-          assert len(wheels) == 2
+          defense_wheels = list(pathlib.Path('.review-build/defense-0.3.0').glob('*.whl'))
+          trajectory_wheels = list(pathlib.Path('.review-build/trajectory-ci').glob('*.whl'))
+          assert len(defense_wheels) == len(trajectory_wheels) == 1
+          wheels = defense_wheels + trajectory_wheels
           with tempfile.TemporaryDirectory() as tmp:
               env = pathlib.Path(tmp) / 'venv'
               venv.EnvBuilder(with_pip=True).create(env)
               exe = env / ('Scripts/python.exe' if sys.platform == 'win32' else 'bin/python')
               subprocess.run([str(exe), '-m', 'pip', 'install', *[str(w.resolve()) for w in wheels]], check=True)
               subprocess.run([str(exe), '-m', 'pip', 'check'], check=True)
-              subprocess.run([str(exe), '-c', 'from arkhe_defense import DurableDefenseSession; from arkhe_trajectory import DurableJourneySession; print("installed SDK imports OK")'], cwd=tmp, check=True)
+              subprocess.run([str(exe), '-I', '-c', 'from arkhe_defense import DurableDefenseSession; from arkhe_trajectory import DurableJourneySession; print("installed SDK imports OK")'], cwd=tmp, check=True)

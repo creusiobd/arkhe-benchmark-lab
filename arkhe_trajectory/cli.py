@@ -19,9 +19,9 @@ def main(argv=None):
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('doctor')
     initialize = commands.add_parser('init')
-    initialize.add_argument('--preset', choices=('cards','infrastructure','fulfillment'), required=True)
+    initialize.add_argument('--preset', choices=('cards','cards-transaction','cards-channel','infrastructure','fulfillment'), required=True)
     initialize.add_argument('--tenant', required=True)
-    initialize.add_argument('--version', default='1')
+    initialize.add_argument('--version')
     initialize.add_argument('--output', required=True)
     validate = commands.add_parser('validate-config')
     validate.add_argument('config')
@@ -44,7 +44,9 @@ def main(argv=None):
         if args.command == 'init':
             template = resources.files('arkhe_trajectory').joinpath('presets', args.preset + '.json')
             values = json.loads(template.read_text(encoding='utf-8'))
-            values.update(tenant_id=args.tenant, version=args.version)
+            values['tenant_id'] = args.tenant
+            if args.version is not None:
+                values['version'] = args.version
             config = JourneyConfig.from_dict(values)
             with Path(args.output).open('x', encoding='utf-8') as file:
                 json.dump(config.to_dict(), file, indent=2, ensure_ascii=True)

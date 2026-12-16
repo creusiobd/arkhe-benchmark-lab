@@ -51,7 +51,7 @@ class DurableJourneySession:
             self._db.execute('PRAGMA synchronous=FULL')
             self._db.execute('CREATE TABLE IF NOT EXISTS metadata(id INTEGER PRIMARY KEY,value TEXT NOT NULL,tail TEXT NOT NULL,count INTEGER NOT NULL)')
             self._db.execute('CREATE TABLE IF NOT EXISTS ledger(seq INTEGER PRIMARY KEY,record TEXT NOT NULL,digest TEXT NOT NULL)')
-            binding=encode({'schema':1,'configuration_hash':self.config.configuration_hash,'max_rows':max_rows})
+            binding=self._binding()
             header=self._db.execute('SELECT value,tail,count FROM metadata WHERE id=1').fetchone()
             if header and header[0]!=binding:
                 raise JournalError('journal configuration binding mismatch')
@@ -70,6 +70,7 @@ class DurableJourneySession:
                 if row is None:
                     raise JournalError('journal sequence mismatch')
                 record,digest=row
+                self._validate_record(record)
                 if chain(self._tail,record)!=digest:
                     raise JournalError('journal chain mismatch')
                 data=json.loads(record)
@@ -88,6 +89,12 @@ class DurableJourneySession:
             self.close()
             if isinstance(exc,JournalError):raise
             raise JournalError('journal initialization/recovery failed') from exc
+
+    def _binding(self):
+        return encode({'schema':1,'configuration_hash':self.config.configuration_hash,'max_rows':self.max_rows})
+
+    def _validate_record(self,record):
+        pass
 
     def _apply(self,kind,payload):
         if kind=='ingest':return self.engine.ingest(TrajectoryEvent.from_dict(payload))
@@ -109,6 +116,7 @@ class DurableJourneySession:
             self._db.execute('BEGIN IMMEDIATE')
             assessment=self._apply(kind,payload)
             record=encode({'receipt':self._receipt.isoformat(),'kind':kind,'payload':payload,'assessment':assessment.to_dict()})
+            self._validate_record(record)
             digest=chain(self._tail,record)
             self._db.execute('INSERT INTO ledger VALUES(?,?,?)',(self._count+1,record,digest))
             self._db.execute('UPDATE metadata SET tail=?,count=? WHERE id=1',(digest,self._count+1))

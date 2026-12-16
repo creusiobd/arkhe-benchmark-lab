@@ -33,3 +33,32 @@ Build e compatibilidade:
 - Licença no pacote e workflow de validação independente dos SDKs.
 
 Essa versão foi preparada localmente. Publicação, execução remota de CI e validação com parceiro são etapas pendentes. A versão do benchmark permanece independente.
+
+## 0.3.0a2 (local candidate, EXP-004.02)
+- Add opt-in channel-only present assessment with explicit policy hash, six-state model,
+  evidence quality, count/ratio support, current and recent window separation, critical
+  path and distinct signal-family quorum.
+- Retain previous event, assessment, configuration and journal serialization.
+- No historical episode engine, recovery state machine or final composed verdict yet.
+
+## 0.3.0a3 (local candidate, EXP-004.03)
+- Add opt-in retrospective historical assessment with bounded scan, explicit
+  coverage, open episode identity, milestones, validated signal peaks and
+  weighted ratios, reported change markers, and late-evidence disclosure.
+- Keep present, legacy and transaction output unchanged. Recovery, durable
+  temporal journal and long-term episode persistence remain future work.
+
+## 0.3.0a4 (local candidate, EXP-004.04)
+- Add separate recovery trajectory and bounded episode lifecycle ledger;
+  representative load, hysteresis, contiguous time, multi-group progress,
+  renewed degradation and linked relapse, missing/late evidence protections.
+- Preserve present/history/legacy contracts. No durable temporal journal,
+  unified verdict or automatic action.
+
+## 0.3.0a5 (local candidate, EXP-004.05)
+- One-clock snapshot and versioned composite envelope, explicit precedence,
+  matching episode lifecycle and reasons/evidence references.
+- Opt-in schema-2 durable temporal SQLite journal with atomic ingest/evaluation,
+  replay/full-policy binding and paginated episode audit snapshots.
+- Preserve original schema-1 binding/records and all standalone temporal outputs.
+- Historical archive does not automatically resurrect expired live state.

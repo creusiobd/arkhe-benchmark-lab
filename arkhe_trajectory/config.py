@@ -52,6 +52,7 @@ class ThresholdRule:
     min_samples: int = 1
     persistence: int = 1
     reference: str = 'absolute'
+    max_age_seconds: float | None = None
 
     def __post_init__(self):
         identifier(self.rule_id,'rules.rule_id',ConfigurationError)
@@ -76,6 +77,8 @@ class ThresholdRule:
             raise ConfigurationError('rules.reference: slope uses absolute metric/second units')
         if self.step_id is not None:
             identifier(self.step_id,'rules.step_id',ConfigurationError)
+        if self.max_age_seconds is not None:
+            positive(self.max_age_seconds,'rules.max_age_seconds')
 
 @dataclass(frozen=True)
 class JourneyConfig:
@@ -94,16 +97,22 @@ class JourneyConfig:
     max_evidence_refs: int = 32
     max_findings: int = 128
     schema_version: str = '1'
+    evaluation_scope: str = 'legacy'
+    entry_step_id: str | None = None
 
     def __post_init__(self):
         if self.schema_version != '1':
             raise ConfigurationError('schema_version: only 1 supported')
         for name in ('tenant_id','journey_id','version'):
             identifier(getattr(self,name),name,ConfigurationError)
+        if self.evaluation_scope not in ('legacy','transaction','channel'):
+            raise ConfigurationError('evaluation_scope: expected legacy/transaction/channel')
         for name in ('steps','rules'):
             value = getattr(self,name)
             cls = JourneyStep if name == 'steps' else ThresholdRule
-            if not isinstance(value,(list,tuple)) or not value or not all(isinstance(x,cls) for x in value):
+            if (not isinstance(value,(list,tuple)) or
+                    (not value and not (name == 'rules' and self.evaluation_scope == 'transaction'))
+                    or not all(isinstance(x,cls) for x in value)):
                 raise ConfigurationError(f'{name}: nonempty typed array required')
             if len(value) > 128:
                 raise ConfigurationError(f'{name}: maximum 128 entries')
@@ -132,6 +141,29 @@ class JourneyConfig:
                 raise ConfigurationError('rules.persistence: exceeds max_events')
             if rule.step_id is not None and rule.step_id not in ids:
                 raise ConfigurationError(f'rules.{rule.rule_id}: unknown step_id')
+        if self.evaluation_scope == 'transaction':
+            if self.rules or self.baseline:
+                raise ConfigurationError('transaction scope: aggregate rules and baseline prohibited')
+            if self.entry_step_id not in ids:
+                raise ConfigurationError('transaction scope: configured entry_step_id required')
+            edges = {step.step_id: step.expected_next for step in self.steps}
+            terminal = {step for step, targets in edges.items() if not targets}
+            reachable = {self.entry_step_id}
+            can_finish = set(terminal)
+            for _ in ids:
+                reachable |= {target for step in reachable for target in edges[step]}
+                can_finish |= {step for step, targets in edges.items() if any(t in can_finish for t in targets)}
+            if reachable != set(ids) or can_finish != set(ids):
+                raise ConfigurationError('transaction scope: all steps must be reachable from entry and have a path to completion')
+            if any(step.expected_next and step.max_delay_seconds is None for step in self.steps):
+                raise ConfigurationError('transaction scope: every nonterminal step needs a deadline')
+        elif self.entry_step_id is not None:
+            raise ConfigurationError('entry_step_id: only valid for transaction scope')
+        if self.evaluation_scope == 'channel':
+            if len(self.steps) != 1 or self.steps[0].expected_next:
+                raise ConfigurationError('channel scope: exactly one terminal observation step required')
+            if any(rule.max_age_seconds is None or rule.step_id != self.steps[0].step_id for rule in self.rules):
+                raise ConfigurationError('channel scope: every rule needs freshness and observation step')
         object.__setattr__(self,'baseline',MappingProxyType(dict(self.baseline)))
         for name in ('window_seconds','ttl_seconds'):
             positive(getattr(self,name),name)
@@ -141,6 +173,8 @@ class JourneyConfig:
         for name in ('max_events','max_trajectories','max_payload_bytes','max_evidence_refs','max_findings'):
             if type(getattr(self,name)) is not int or getattr(self,name) < 1:
                 raise ConfigurationError(f'{name}: positive integer required')
+        if any(r.max_age_seconds is not None and r.max_age_seconds > self.window_seconds for r in self.rules):
+            raise ConfigurationError('rules.max_age_seconds: exceeds analysis window')
         if any(r.min_samples > self.max_events for r in self.rules):
             raise ConfigurationError('rules.min_samples: exceeds max_events')
 
@@ -161,6 +195,15 @@ class JourneyConfig:
         result['baseline'] = dict(self.baseline)
         for name in ('steps','rules'):
             result[name] = [{f.name:(list(getattr(x,f.name)) if isinstance(getattr(x,f.name),tuple) else getattr(x,f.name)) for f in fields(x)} for x in getattr(self,name)]
+        # Default additions are omitted to retain the exact v0.2.0
+        # serialization and configuration hash for legacy journals.
+        if self.evaluation_scope == 'legacy':
+            result.pop('evaluation_scope')
+        if self.entry_step_id is None:
+            result.pop('entry_step_id')
+        for rule in result['rules']:
+            if rule['max_age_seconds'] is None:
+                rule.pop('max_age_seconds')
         return result
 
     @property

@@ -1,0 +1,43 @@
+[
+  {
+    "name": "unknown_metric_name",
+    "status": 400,
+    "expected": 400,
+    "passed": true
+  },
+  {
+    "name": "sum_not_supported",
+    "status": 400,
+    "expected": 400,
+    "passed": true
+  },
+  {
+    "name": "no_recorded_value_flag",
+    "status": 400,
+    "expected": 400,
+    "passed": true
+  },
+  {
+    "name": "mixed_bucket_times",
+    "status": 400,
+    "expected": 400,
+    "passed": true
+  },
+  {
+    "name": "unadmitted_service",
+    "status": 400,
+    "expected": 400,
+    "passed": true
+  },
+  {
+    "name": "valid_after_rejections",
+    "status": 200,
+    "expected": 200,
+    "passed": true
+  },
+  {
+    "name": "rejections_no_rows",
+    "passed": true,
+    "rows": 1
+  }
+]

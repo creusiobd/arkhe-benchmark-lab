@@ -1,3 +1,13 @@
+# Candidato local 0.3.0a1 — EXP-002
+
+Correções de integridade, não release oficial. A documentação histórica 0.2.0 segue abaixo para referência; utilize o build em `.review-build/trajectory-0.3.0a1` neste candidato.
+
+- `arkhe-trajectory init --preset cards-transaction --tenant meu-banco --output transacao.json`
+- `arkhe-trajectory init --preset cards-channel --tenant meu-banco --output canal.json`
+- `cards` continua legado. Confira versão, identidade da jornada e configuração antes de enviar eventos.
+- Freshness por regra: `max_age_seconds` e reset de continuidade após lacuna, com estado insuficiente e motivo explícito; 20s no perfil de canal é ilustrativo. O host aciona `check` para ausência de eventos.
+- Leia [ADR-EXP002.md](ADR-EXP002.md) na árvore de código (a decisão e execução estão também no pacote de evidências).
+
 # ARKHÉ Trajectory SDK 0.2.0 alpha
 
 Núcleo observacional configurável para inteligência de trajetórias. Cartões é uma aplicação própria, com perfil específico; defesa de agentes permanece no pacote separado `arkhe-defense-sdk`. Distribuição local `arkhe-trajectory-sdk`, import `arkhe_trajectory`, sem dependências de execução além da biblioteca padrão Python 3.10+.
@@ -98,3 +108,84 @@ Exemplos e testes demonstram comportamento determinístico. Sinais de tendência
 `DurableJourneySession(config, db_path, clock=None, max_rows=100000)` oferece `ingest`, `check`, `close` e context manager. Um diário protegido por cliente registra ingestões e checks, inclusive duplicatas, e recupera estado por replay com horários originais. Configuração é imutável por diário; esgotamento do orçamento rejeita novos registros. Entrada recusada pelo motor (`EventRejectedError`: tenant, jornada ou versão diferentes, passo desconhecido, horário futuro, payload acima do limite, `event_id` reutilizado com outro conteúdo, `check` com tenant ou `as_of` inválidos) não altera estado, não é gravada e não encerra a sessão. Regressão do relógio do host e falha de gravação encerram a sessão.
 
 O diário SQLite é texto claro, serial e local. Hashes detectam corrupção acidental; não autenticam um arquivo controlado por adversário. Não há compactação automática nem coordenação distribuída. Consulte SECURITY.md e reports/team/durable-journals-2026-10-06.md.
+
+## EXP-004.02 candidate 0.3.0a2 — opt-in present assessment
+
+No behavior change to existing ingest/check, legacy/transaction or journal contracts.
+For a channel engine with a versioned profile, ingest aligned complete observations, then call
+`engine.assess_present(tenant_id, trajectory_id, policy)`, where `policy` is a validated
+`PresentPolicy.from_dict(...)`. An explicit example policy and channel configuration are
+in the source distribution bundle under configs/journeys/cards-present-policy.json and
+cards-channel-present.json. The new output is a separate immutable PresentAssessment
+with configuration_hash and policy_hash. The caller must not reinterpret NOMINAL as
+recovered, or replace the legacy status automatically. Present quality requires support
+counts and coverage for configured signals. Missing data stays explicit; critical valid
+evidence is preserved even under partial coverage. Same-bucket conflicting observations
+are not merged; current and recent trend use contiguous aligned buckets only.
+Bucket timestamps are UTC Unix-epoch aligned; bucket_duration_s and bucket_complete are
+trusted host assertions, not independent proof of coverage. For this experiment all
+rules share one freshness bound; per-rule freshness, durable temporal-output journaling,
+episode memory, recovery and composed operational verdict are future gates.
+
+## EXP-004.03 local candidate 0.3.0a3 — retrospective history
+
+An opt-in channel-only call, `engine.assess_history(tenant_id, trajectory_id,
+present_policy, historical_policy, as_of=None)`, reconstructs what could be
+observed at aligned bucket closes from retained raw evidence. Load
+`HistoricalPolicy.from_dict` from the explicit example
+`configs/journeys/cards-history-policy.json` in the bundle. No extra engine,
+persistent store or change to the prior assessment contract. Results include
+coverage, historical signal peaks and weighted ratios, milestones and an
+OPEN_UNCONFIRMED episode anchor. Only one episode can remain open in this
+stage: nominal observations do not close it. Recovery/relapse transitions
+are deferred to EXP-004.04. Retained late receipts are reported without
+backfilling past buckets. Reported change markers are not causal findings.
+The scan is bounded; full retention loss or truncated lineage cannot prove
+prior health. The 300s configured summary is not a 24-hour memory.
+
+## EXP-004.04 local candidate 0.3.0a4 — recovery trajectory
+
+Opt-in channel-only `engine.assess_recovery(tenant_id, trajectory_id,
+present_policy, historical_policy, recovery_policy, as_of=None)`, using
+`RecoveryPolicy.from_dict` and the host example under
+configs/journeys/cards-recovery-policy.json. Uses the same retained validated
+observations and explicit policies; no new engine or state store. All three
+previous API outputs remain unchanged. Recovery ledger is retrospective and
+bounded, with OPEN_UNCONFIRMED/CLOSED_CONFIRMED lifecycles in the new output
+only; the 0.3.0a3 history API still has its original semantics.
+Healthy confirmation requires complete on-time distinct contiguous buckets,
+all configured signals within exit thresholds, and representative load
+(host-provided unique-arrival count, at least 50/10s in example). Three full
+10s buckets prove 30s observation, not three calls to check. Late buckets
+cannot count. Positive adverse evidence can open/reopen an episode despite
+partial telemetry. Retrospective recomputation after retention loss can
+invalidate previously inferred closure; durable temporal journal and
+composition are EXP-004.05, not in this candidate. No real operations.
+
+## EXP-004.05 local candidate 0.3.0a5 — temporal composition and durable ledger
+
+`TemporalPolicy.from_dict` loads the explicit present/historical/recovery policy
+bundle (example source/configs/journeys/cards-temporal-policy.json in package).
+Use `JourneyEngine.assess_temporal(tenant_id, trajectory_id, policy)` for the
+immutable composite envelope; three independent assessments remain intact.
+Episode lifecycle is authoritative only in the recovery ledger within the
+composite; raw historical OPEN_UNCONFIRMED is retained as observed context.
+Positive current critical/degraded evidence has precedence. UNKNOWN prevents
+a misleading claim of current health when evidence or lineage is missing.
+
+For durable use, open a **new** local SQLite path with
+`DurableTemporalSession(config, policy, db_path, clock=...)` (schema 2).
+Call `ingest_temporal(event)` for atomic legacy ingest + composite output;
+`assess_temporal(tenant_id, trajectory_id, as_of=None)` appends a separate
+evaluation. The host must stamp ingested_at at receipt (exact still-retained
+retransmissions excepted). Header binds configuration, full policies, row and
+record-size limits. Reopens by replaying and comparing exact canonical
+outputs and chain. Schema-1 journals remain separate and unchanged.
+`read_episode_records(tenant_id, trajectory_id, episode_id=None, after_seq=0,
+limit=100)` returns detached committed audit snapshots (one item per matching
+ledger row, episodes includes all matched episodes; episode is last match).
+Page via next_after_seq and has_more. Archive preserves prior IDs/closures
+after TTL/eviction; does not restore active certainty or infer new links from
+expired context. No external exactly-once, authentication, encrypted storage,
+external trust anchor, compaction, concurrent writer guarantee or production
+claim. Archive scan is bounded by max_rows; journal fails closed on capacity.

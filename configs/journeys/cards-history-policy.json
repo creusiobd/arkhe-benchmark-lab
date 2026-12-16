@@ -1,0 +1,1 @@
+{"policy_id":"card-channel-history","version":"1","horizon_seconds":300,"max_scan_buckets":512,"max_milestones":64}

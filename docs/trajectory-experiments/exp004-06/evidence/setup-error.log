@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/76511e2105e6/trajectory_sdk_exp004_06/probe.py", line 6, in <module>
+    from simulator import Simulator,SCENARIOS,ONSETS,CONTROL
+ModuleNotFoundError: No module named 'simulator'

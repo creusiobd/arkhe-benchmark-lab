@@ -1,0 +1,242 @@
+{
+  "correlation": {
+    "channel": "channel-1",
+    "cutoff_seq": 5,
+    "span_count": 1,
+    "log_count": 3,
+    "links": [
+      {
+        "log_seq": 1,
+        "span_seq": 2,
+        "log_digest": "0acb30b949cb08420bd67208145cf94d45b89918c4964d533c4ec228f0b2b5c0",
+        "span_digest": "61b8f28ef60d34330787b16d78e6666ec9132893e67b4a12c7060ac1f63606c2"
+      }
+    ],
+    "unmatched_log_seq": [
+      4,
+      5
+    ],
+    "interpretation": "context_only_not_causal"
+  },
+  "sli": {
+    "short": {
+      "seconds": 60,
+      "terminal_count": 600,
+      "technical_failures": 12,
+      "target": 0.999,
+      "issues": [],
+      "status": "OBSERVED",
+      "technical_success": 0.98,
+      "burn_rate": 20.0,
+      "observed_allowed_failures": 0.6,
+      "observed_budget_fraction_consumed": 20.0
+    },
+    "long": {
+      "seconds": 300,
+      "terminal_count": 3000,
+      "technical_failures": 60,
+      "target": 0.999,
+      "issues": [],
+      "status": "OBSERVED",
+      "technical_success": 0.98,
+      "burn_rate": 20.0,
+      "observed_allowed_failures": 3.0,
+      "observed_budget_fraction_consumed": 20.0
+    },
+    "good": {
+      "seconds": 300,
+      "terminal_count": 3000,
+      "technical_failures": 0,
+      "target": 0.999,
+      "issues": [],
+      "status": "OBSERVED",
+      "technical_success": 1.0,
+      "burn_rate": 0.0,
+      "observed_allowed_failures": 3.0,
+      "observed_budget_fraction_consumed": 0.0
+    },
+    "advisory": "BURN_ADVISORY"
+  },
+  "ramp": [
+    {
+      "target_post_s": 12,
+      "requests": 120,
+      "seconds": 10.000286897000024,
+      "actual_post_s": 11.999655733476875,
+      "p50_ms": 3.328649,
+      "p95_ms": 10.917425,
+      "max_ms": 14.330572,
+      "codes": {
+        "200": 120
+      }
+    },
+    {
+      "target_post_s": 24,
+      "requests": 240,
+      "seconds": 10.00010565599996,
+      "actual_post_s": 23.999746428279234,
+      "p50_ms": 6.199268,
+      "p95_ms": 23.150943,
+      "max_ms": 31.189741,
+      "codes": {
+        "200": 240
+      }
+    },
+    {
+      "target_post_s": 48,
+      "requests": 480,
+      "seconds": 10.00014699999997,
+      "actual_post_s": 47.999294410372315,
+      "p50_ms": 12.0130605,
+      "p95_ms": 46.821499,
+      "max_ms": 73.900428,
+      "codes": {
+        "200": 480
+      }
+    }
+  ],
+  "gates": [
+    {
+      "name": "metric_ack",
+      "passed": true
+    },
+    {
+      "name": "log_before_span",
+      "passed": true
+    },
+    {
+      "name": "unmatched_before_span",
+      "passed": true
+    },
+    {
+      "name": "span_ack",
+      "passed": true
+    },
+    {
+      "name": "span_duplicate_ack",
+      "passed": true
+    },
+    {
+      "name": "log_duplicate_ack",
+      "passed": true
+    },
+    {
+      "name": "span_conflict_409",
+      "passed": true
+    },
+    {
+      "name": "cross_channel_log_ack",
+      "passed": true
+    },
+    {
+      "name": "other_span_log_ack",
+      "passed": true
+    },
+    {
+      "name": "outside_span_log_ack",
+      "passed": true
+    },
+    {
+      "name": "bounded_context_503",
+      "passed": true
+    },
+    {
+      "name": "invalid_id_rejected",
+      "passed": true
+    },
+    {
+      "name": "free_text_rejected",
+      "passed": true
+    },
+    {
+      "name": "metric_duplicate_ack",
+      "passed": true
+    },
+    {
+      "name": "dedup_and_capacity",
+      "passed": true
+    },
+    {
+      "name": "exact_join_only",
+      "passed": true
+    },
+    {
+      "name": "cross_channel_no_link",
+      "passed": true
+    },
+    {
+      "name": "cutoff_no_lookahead",
+      "passed": true
+    },
+    {
+      "name": "context_not_in_sdk_metric_dimensions",
+      "passed": true
+    },
+    {
+      "name": "no_context_write_added_to_metric_journal",
+      "passed": true
+    },
+    {
+      "name": "journal_replay",
+      "passed": true
+    },
+    {
+      "name": "weighted_technical_success",
+      "passed": true
+    },
+    {
+      "name": "burn_rate_20",
+      "passed": true
+    },
+    {
+      "name": "healthy_zero_burn",
+      "passed": true
+    },
+    {
+      "name": "missing_window_unknown",
+      "passed": true
+    },
+    {
+      "name": "conflict_unknown",
+      "passed": true
+    },
+    {
+      "name": "insufficient_volume_unknown",
+      "passed": true
+    },
+    {
+      "name": "unknown_no_advisory",
+      "passed": true
+    },
+    {
+      "name": "restart_duplicate_ack",
+      "passed": true
+    },
+    {
+      "name": "restart_context_unchanged",
+      "passed": true
+    },
+    {
+      "name": "ramp_all_840_ack",
+      "passed": true
+    },
+    {
+      "name": "ramp_280_metric_560_context",
+      "passed": true
+    },
+    {
+      "name": "ramp_isolation_nominal",
+      "passed": true
+    },
+    {
+      "name": "ramp_reopen",
+      "passed": true
+    }
+  ],
+  "passed": 34,
+  "total": 34,
+  "metric_rows": 342,
+  "context_rows": 565,
+  "policy_hash": "4bcba905d52fabf89c2cd93d821d21ad6148a1be8bfe6155a1a3092aa9f7bfb0",
+  "config_hash": "02dcd9e67cf6c04fcd9fd66250e6b703bc761f4d46fe43d9c3a9ef55fc60a21f"
+}

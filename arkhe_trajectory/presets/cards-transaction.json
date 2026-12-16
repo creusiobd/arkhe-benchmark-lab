@@ -1,0 +1,58 @@
+{
+  "tenant_id": "example-bank",
+  "journey_id": "card-authorization-transaction",
+  "version": "2",
+  "steps": [
+    {
+      "step_id": "receipt",
+      "expected_next": [
+        "validation"
+      ],
+      "max_delay_seconds": 1
+    },
+    {
+      "step_id": "validation",
+      "expected_next": [
+        "fraud_check"
+      ],
+      "max_delay_seconds": 1
+    },
+    {
+      "step_id": "fraud_check",
+      "expected_next": [
+        "limit_lookup"
+      ],
+      "max_delay_seconds": 1
+    },
+    {
+      "step_id": "limit_lookup",
+      "expected_next": [
+        "authorization"
+      ],
+      "max_delay_seconds": 2
+    },
+    {
+      "step_id": "authorization",
+      "expected_next": [
+        "response"
+      ],
+      "max_delay_seconds": 1
+    },
+    {
+      "step_id": "response",
+      "expected_next": [],
+      "max_delay_seconds": null
+    }
+  ],
+  "window_seconds": 300,
+  "baseline": {},
+  "rules": [],
+  "ttl_seconds": 7200,
+  "max_events": 500,
+  "max_trajectories": 1000,
+  "max_lateness_seconds": 5,
+  "max_payload_bytes": 65536,
+  "schema_version": "1",
+  "evaluation_scope": "transaction",
+  "entry_step_id": "receipt"
+}
