@@ -38,6 +38,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     def test_fail_closed(self):
         self.python("""import sys,tempfile,sqlite3,shutil
+from contextlib import closing
 from pathlib import Path
 sys.path.insert(0,sys.argv[1])
 from lifecycle import Lifecycle,LifecycleError
@@ -57,9 +58,15 @@ with tempfile.TemporaryDirectory() as tmp:
         path=root/name;shutil.copytree(base,path)
         if name=='missing':(path/'catalog.sqlite').unlink()
         elif name in ('tamper','truncated'):
-            with sqlite3.connect(path/'catalog.sqlite') as db:
-                if name=='tamper':db.execute("UPDATE entries SET digest=? WHERE seq=2",('0'*64,))
-                else:db.execute("DELETE FROM entries WHERE seq=3")
+            # Connection.__exit__ only commits/rolls back; it does not close.
+            # Close explicitly before reopening or deleting files on Windows.
+            with closing(sqlite3.connect(path/'catalog.sqlite')) as db:
+                with db:
+                    if name=='tamper':db.execute("UPDATE entries SET digest=? WHERE seq=2",('0'*64,))
+                    else:db.execute("DELETE FROM entries WHERE seq=3")
+            try:db.execute("SELECT 1")
+            except sqlite3.ProgrammingError:pass
+            else:raise AssertionError('fixture connection left open')
         elif name=='advanced':
             from lifecycle import DurableAdmission,invoke
             with DurableAdmission(path/'journal.sqlite',windows=16) as j:invoke(j,4,commands(1)[3][0])
