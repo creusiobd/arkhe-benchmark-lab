@@ -24,8 +24,10 @@ class DurableWatermarkAudit(unittest.TestCase):
             self.assertEqual(hashlib.sha256((evidence/name).read_bytes()).hexdigest(),digest,name)
         digest,name=(LAB/"diagnostic.sha256").read_text().split()
         self.assertEqual(hashlib.sha256((LAB/name).read_bytes()).hexdigest(),digest,name)
+        digest,name=(LAB/"ci-portability.sha256").read_text().split()
+        self.assertEqual(hashlib.sha256((LAB/name).read_bytes()).hexdigest(),digest,name)
         env=dict(os.environ,PYTHONPATH=str(ROOT))
-        subprocess.run([sys.executable,str(LAB/"test_watermark.py")],cwd=ROOT,env=env,check=True)
+        subprocess.run([sys.executable,str(LAB/"test_watermark_portable.py")],cwd=ROOT,env=env,check=True)
         with tempfile.TemporaryDirectory() as tmp:
             subprocess.run([sys.executable,str(LAB/"run_watermark.py"),"--output",tmp],cwd=ROOT,env=env,check=True)
             self.assertTrue(json.loads((Path(tmp)/"summary.json").read_text())["passed"])
