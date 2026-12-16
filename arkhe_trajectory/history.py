@@ -132,8 +132,10 @@ class _Summary:
 
 ADVERSE={'DEGRADING':1,'DEGRADED':2,'CRITICAL':3}
 
-def evaluate_history(present,policy,events,*,evaluated_at,context_loss,identity,max_evidence_refs):
+def evaluate_history(present,policy,events,*,evaluated_at,context_loss,identity,max_evidence_refs,close_delay_seconds=0):
     """Reconstruct observations known at each aligned bucket close.
+    Optional close delay is evaluated against actual receipt; default zero
+    preserves the original event-time close contract.
 
     Later receipts are disclosed, not backfilled into earlier classifications.
     Scan retained older buckets to preserve an unconfirmed episode anchor;
@@ -141,9 +143,14 @@ def evaluate_history(present,policy,events,*,evaluated_at,context_loss,identity,
     """
     if policy.horizon_seconds%present.bucket_seconds:
         raise ConfigurationError('historical horizon must be whole buckets')
+    if type(close_delay_seconds) is not int or not 0<=close_delay_seconds<present.bucket_seconds:
+        raise ConfigurationError('invalid bucket close delay')
+    close_delay=timedelta(seconds=close_delay_seconds)
     step=timedelta(seconds=present.bucket_seconds)
     epoch=datetime(1970,1,1,tzinfo=timezone.utc)
     end=_minus(evaluated_at,(evaluated_at-epoch)%step)
+    if close_delay_seconds and evaluated_at!=end+close_delay:
+        raise ConfigurationError('evaluation must occur at bucket close deadline')
     horizon_start=_minus(end,timedelta(seconds=policy.horizon_seconds))
     expected=policy.horizon_seconds//present.bucket_seconds
     first=_minus(end,(expected-1)*step)
@@ -154,7 +161,7 @@ def evaluate_history(present,policy,events,*,evaluated_at,context_loss,identity,
         if (e.event_time-epoch)%step:
             unaligned+=1;continue
         if e.event_time>end:continue
-        if e.ingested_at>e.event_time:late.setdefault(e.event_time,[]).append(e)
+        if e.ingested_at>e.event_time+close_delay:late.setdefault(e.event_time,[]).append(e)
         else:by_time.setdefault(e.event_time,[]).append(e)
     aligned=set(by_time)|set(late)
     wanted=min([first,*aligned])
@@ -184,7 +191,7 @@ def evaluate_history(present,policy,events,*,evaluated_at,context_loss,identity,
             if ep:ep['coverage_interrupted']=True;ep['nominal_since']=None
             prev='UNKNOWN';continue
         prefix.extend(es)
-        a=evaluate_present(present,prefix,evaluated_at=t,context_loss=None,identity=identity,max_evidence_refs=max_evidence_refs)
+        a=evaluate_present(present,prefix,evaluated_at=min(t+close_delay,evaluated_at),context_loss=None,identity=identity,max_evidence_refs=max_evidence_refs)
         current=es[0]
         if not a.signals:
             if inside:counters['invalid']+=1

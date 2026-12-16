@@ -107,19 +107,24 @@ def _progress(before,after,present,policy):
     return (sum(yes and not no for yes,no in groups.values())>=policy.progress_groups and
             not critical_worse and rank(after)<=rank(before)),(worsened or rank(after)>rank(before))
 
-def evaluate_recovery(present,historical,policy,events,*,evaluated_at,context_loss,identity,max_evidence_refs):
+def evaluate_recovery(present,historical,policy,events,*,evaluated_at,context_loss,identity,max_evidence_refs,close_delay_seconds=0):
     cadence=present.bucket_seconds
     if historical.horizon_seconds%cadence or policy.confirmation_seconds%cadence:
         raise ConfigurationError('recovery confirmation and history must be whole buckets')
     if policy.progress_groups>len({r.group for r in present.rules}) or set(policy.tolerances)-{r.metric for r in present.rules}:
         raise ConfigurationError('recovery progress groups/tolerances incompatible with present policy')
+    if type(close_delay_seconds) is not int or not 0<=close_delay_seconds<present.bucket_seconds:
+        raise ConfigurationError('invalid bucket close delay')
+    close_delay=timedelta(seconds=close_delay_seconds)
     step=timedelta(seconds=cadence);epoch=datetime(1970,1,1,tzinfo=timezone.utc)
     end=_minus(evaluated_at,(evaluated_at-epoch)%step)
+    if close_delay_seconds and evaluated_at!=end+close_delay:
+        raise ConfigurationError('evaluation must occur at bucket close deadline')
     visible=sorted((e for e in events if e.event_time<=end and e.ingested_at<=evaluated_at),key=lambda e:(e.event_time,e.event_id))
     slots={};late=set();unaligned=False
     for e in visible:
         if (e.event_time-epoch)%step:unaligned=True;continue
-        if e.ingested_at>e.event_time:late.add(e.event_time)
+        if e.ingested_at>e.event_time+close_delay:late.add(e.event_time)
         else:slots.setdefault(e.event_time,[]).append(e)
     # At minimum inspect newest bucket; do not invent missing observations before first retained datum.
     wanted=min([end,*slots,*late]);limit=_minus(end,(historical.max_scan_buckets-1)*step)
@@ -150,7 +155,7 @@ def evaluate_recovery(present,historical,policy,events,*,evaluated_at,context_lo
             reasons.append('late_only_bucket' if t in late else 'missing_bucket')
             continue
         prefix.extend(es)
-        a=evaluate_present(present,prefix,evaluated_at=t,context_loss=None,identity=identity,max_evidence_refs=max_evidence_refs)
+        a=evaluate_present(present,prefix,evaluated_at=min(t+close_delay,evaluated_at),context_loss=None,identity=identity,max_evidence_refs=max_evidence_refs)
         last_a=a;refs=list(a.evidence_event_ids);ref_truncated=a.evidence_truncated
         ev=es[0];count=ev.metrics.get(policy.load_metric)
         load=bool(finite(count) and count>=policy.minimum_load and count==int(count)) if count is not None else None
