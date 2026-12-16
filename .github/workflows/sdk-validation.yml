@@ -24,10 +24,10 @@ jobs:
         shell: python
         run: |
           import pathlib, subprocess, sys, tempfile, venv
-          wheels = list(pathlib.Path('.review-build/defense-0.3.0').glob('*.whl')) + list(pathlib.Path('.review-build/trajectory-ci').glob('*.whl'))
-          assert len(wheels) == 2
-          for directory in ('.review-build/defense-0.3.0', '.review-build/trajectory-ci'):
-              assert len(list(pathlib.Path(directory).glob('*.whl'))) == 1, directory
+          defense_wheels = list(pathlib.Path('.review-build/defense-0.3.0').glob('*.whl'))
+          trajectory_wheels = list(pathlib.Path('.review-build/trajectory-ci').glob('*.whl'))
+          assert len(defense_wheels) == len(trajectory_wheels) == 1
+          wheels = defense_wheels + trajectory_wheels
           with tempfile.TemporaryDirectory() as tmp:
               env = pathlib.Path(tmp) / 'venv'
               venv.EnvBuilder(with_pip=True).create(env)

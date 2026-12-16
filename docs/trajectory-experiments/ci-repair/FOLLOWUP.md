@@ -1,0 +1,2 @@
+# Follow-up to repair run 49833484554
+Initial repair run caught an existing Defensive SDK release audit invariant: it expects exactly two literal references to its versioned build folder. The added wheel-count check had introduced a third reference. Keep the invariant unchanged by assigning separate wheel lists and checking each length; no tests removed. Explicit -text rules preserve archived evidence byte-for-byte on Windows and Linux; the existing dataset rule remains unchanged. New matrix run required; do not assume success.
