@@ -70,8 +70,14 @@ def window_check(row,slots,groups,ref,tick_ns):
     i=row['index'];s=row['seal']['result'];c=s['counts'];attempts=row['attempts']
     assert row['phase']==phase(i) and len(row['ticks'])==6
     assert [a['id'] for a in attempts]==[k for g in groups[i*6:i*6+6] for k in g]
-    assert len(attempts)==c['offered']==c['accepted']+c.get('rejected',0)
-    assert c['accepted']==c.get('forwarded',0)+c.get('expired',0) and c['pending']==c['pending_bytes']==0
+    # Canonical Counter snapshots omit zero-valued keys (including accepted).
+    # Keep the accounting strict by checking independent durable receipt outcomes.
+    accepted=c.get('accepted',0);rejected=c.get('rejected',0)
+    assert len(attempts)==c['offered']==accepted+rejected
+    assert accepted==c.get('forwarded',0)+c.get('expired',0) and c['pending']==c['pending_bytes']==0
+    assert sum(a['receipt']['result']=='ACCEPTED' for a in attempts)==accepted
+    assert sum(a['receipt']['result']!='ACCEPTED' for a in attempts)==rejected
+    assert len({a['receipt']['request_id'] for a in attempts})==len(attempts)
     for a in attempts:
         tick,j,due,p=slots[a['id']]
         assert a['tick']==tick and a['due_ns']==due and a['payload_sha256']==sha(p[2])
