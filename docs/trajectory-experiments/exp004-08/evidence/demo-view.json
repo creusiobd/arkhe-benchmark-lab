@@ -1,0 +1,93 @@
+{
+  "nominal_analysis_before_span": {
+    "channel": "channel-1",
+    "metric_event_id": "otlp-0b4a4db170091f810ece541fc2bb03b5d91a064f29b29357c35e6bb04951c41e",
+    "event_time": "2026-12-16T00:00:10+00:00",
+    "verdict": "NOMINAL",
+    "verdict_evidence_ids": [
+      "otlp-0b4a4db170091f810ece541fc2bb03b5d91a064f29b29357c35e6bb04951c41e"
+    ],
+    "context": {
+      "channel": "channel-1",
+      "cutoff_seq": 1,
+      "span_count": 0,
+      "log_count": 1,
+      "links": [],
+      "unmatched_log_seq": [
+        1
+      ],
+      "interpretation": "context_only_not_causal"
+    },
+    "relation": "same_channel_and_window_context_not_causal",
+    "authority": "read_only"
+  },
+  "nominal_analysis_after_span": {
+    "channel": "channel-1",
+    "metric_event_id": "otlp-0b4a4db170091f810ece541fc2bb03b5d91a064f29b29357c35e6bb04951c41e",
+    "event_time": "2026-12-16T00:00:10+00:00",
+    "verdict": "NOMINAL",
+    "verdict_evidence_ids": [
+      "otlp-0b4a4db170091f810ece541fc2bb03b5d91a064f29b29357c35e6bb04951c41e"
+    ],
+    "context": {
+      "channel": "channel-1",
+      "cutoff_seq": 5,
+      "span_count": 1,
+      "log_count": 3,
+      "links": [
+        {
+          "log_seq": 1,
+          "span_seq": 2,
+          "log_digest": "0acb30b949cb08420bd67208145cf94d45b89918c4964d533c4ec228f0b2b5c0",
+          "span_digest": "61b8f28ef60d34330787b16d78e6666ec9132893e67b4a12c7060ac1f63606c2"
+        }
+      ],
+      "unmatched_log_seq": [
+        4,
+        5
+      ],
+      "interpretation": "context_only_not_causal"
+    },
+    "relation": "same_channel_and_window_context_not_causal",
+    "authority": "read_only"
+  },
+  "technical_reliability": {
+    "short": {
+      "seconds": 60,
+      "terminal_count": 600,
+      "technical_failures": 12,
+      "target": 0.999,
+      "issues": [],
+      "status": "OBSERVED",
+      "technical_success": 0.98,
+      "burn_rate": 20.0,
+      "observed_allowed_failures": 0.6,
+      "observed_budget_fraction_consumed": 20.0
+    },
+    "long": {
+      "seconds": 300,
+      "terminal_count": 3000,
+      "technical_failures": 60,
+      "target": 0.999,
+      "issues": [],
+      "status": "OBSERVED",
+      "technical_success": 0.98,
+      "burn_rate": 20.0,
+      "observed_allowed_failures": 3.0,
+      "observed_budget_fraction_consumed": 20.0
+    },
+    "good": {
+      "seconds": 300,
+      "terminal_count": 3000,
+      "technical_failures": 0,
+      "target": 0.999,
+      "issues": [],
+      "status": "OBSERVED",
+      "technical_success": 1.0,
+      "burn_rate": 0.0,
+      "observed_allowed_failures": 3.0,
+      "observed_budget_fraction_consumed": 0.0
+    },
+    "advisory": "BURN_ADVISORY"
+  }
+}

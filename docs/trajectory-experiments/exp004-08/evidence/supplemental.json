@@ -1,0 +1,26 @@
+[
+  {
+    "name": "context_changes_not_verdict",
+    "passed": true
+  },
+  {
+    "name": "metric_id_in_original_verdict_evidence",
+    "passed": true
+  },
+  {
+    "name": "weighted_unequal_denominator",
+    "passed": true
+  },
+  {
+    "name": "incomplete_bucket_unknown",
+    "passed": true
+  },
+  {
+    "name": "invalid_count_unknown",
+    "passed": true
+  },
+  {
+    "name": "zero_volume_unknown",
+    "passed": true
+  }
+]
