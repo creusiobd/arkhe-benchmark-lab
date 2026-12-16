@@ -10,6 +10,22 @@ from bounded_ingress import BoundedIngress,SealedJournal,MAX_PACKETS,MAX_PENDING
 from sealed_journal import WindowProjection,JourneyEngine,CHANNEL,START,GRACE,HISTORY,MAX_WINDOWS,MAX_COMMANDS,canonical,sha,require,JournalError
 from durable_watermark import b64,unb64,COUNTER_SOURCE,SHARDS
 MAX_RECORD_BYTES=1024*1024
+CONTROL_PER_WINDOW=1+2*(GRACE+1)
+
+def behavior_manifest():
+    """Bind every local behavior source, with platform-independent line endings."""
+    import arkhe_trajectory,adapter,contract,histogram_contract,cumulative_contract,durable_watermark,sealed_temporal,sealed_journal,bounded_ingress
+    sdk=Path(arkhe_trajectory.__file__).resolve().parent
+    paths=[Path(m.__file__).resolve() for m in (adapter,contract,histogram_contract,cumulative_contract,durable_watermark,sealed_temporal,sealed_journal,bounded_ingress)]
+    files={f'lab/{p.name}':p for p in [*paths,Path(__file__).resolve()]}
+    files.update({f'sdk/{p.relative_to(sdk).as_posix()}':p for p in sdk.rglob('*.py')})
+    return {k:sha(p.read_bytes().replace(b'\r\n',b'\n')) for k,p in sorted(files.items())}
+
+def normalize_anchor(anchor):
+    if anchor is None:return None
+    require(type(anchor) in (tuple,list) and len(anchor)==2 and type(anchor[0]) is int and 0<=anchor[0]<=MAX_COMMANDS
+            and type(anchor[1]) is str and len(anchor[1])==64 and all(c in '0123456789abcdef' for c in anchor[1]),'invalid_anchor')
+    return tuple(anchor)
 
 class _TransactionPort:
     """Private port applies frozen v2 transitions in the enclosing v3 transaction."""
@@ -30,15 +46,16 @@ class _TransactionPort:
 class DurableAdmission(SealedJournal):
     def __init__(self,path,windows=16,*,expected_anchor=None,max_packets=MAX_PACKETS,max_pending_bytes=MAX_PENDING_BYTES):
         require(type(windows) is int and 1<=windows<=MAX_WINDOWS,'invalid_schedule')
+        expected_anchor=normalize_anchor(expected_anchor)
+        self.offer_limit=(MAX_COMMANDS-1)//windows-CONTROL_PER_WINDOW
+        require(self.offer_limit>=2,'control_capacity')
         self.windows=windows;self.proj=WindowProjection();core=self.proj.histogram.core;cfg=core.cfg
         require(cfg.max_lateness_seconds==GRACE and core.policy.historical.horizon_seconds==HISTORY and core.policy.present.bucket_seconds==10
                 and cfg.max_events>=windows and cfg.ttl_seconds>10*windows+GRACE+60,'policy_drift')
-        self.binding=canonical(dict(schema=3,semantics='atomic-admission-v1',channel=CHANNEL,start=START.isoformat(),windows=windows,grace=GRACE,
+        self.binding=canonical(dict(schema=3,semantics='atomic-admission-v2',channel=CHANNEL,start=START.isoformat(),windows=windows,grace=GRACE,
             history=HISTORY,config_sha256=core.config_sha,policy_sha256=core.policy_sha,max_commands=MAX_COMMANDS,max_record_bytes=MAX_RECORD_BYTES,
             max_packets=max_packets,max_pending_bytes=max_pending_bytes,service=MAX_SERVICE_PER_TICK,
-            ingress_sha256=sha((ROOT.parent/'exp004-09-05'/'bounded_ingress.py').read_bytes()),
-            seal_sha256=sha((ROOT.parent/'exp004-09-04b'/'sealed_journal.py').read_bytes()),
-            candidate_sha256=sha((ROOT.parent/'exp004-09-04a'/'sealed_temporal.py').read_bytes()))).decode()
+            offer_limit=self.offer_limit,behavior_sha256=behavior_manifest())).decode()
         self.clock=[START];self.engine=JourneyEngine(cfg,clock=lambda:self.clock[0]);self.slots={};self.now=0;self.watermark=0
         self.last_loss=None;self.last_critical=None;self.booted=False;self.seq=0;self.tail=sha(self.binding.encode())
         self.poisoned=False;self.closed=False;self._frames=[];self._envelopes=[];self._requests={}
@@ -58,31 +75,46 @@ class DurableAdmission(SealedJournal):
                 require(seq==self.seq+1 and seq<=MAX_COMMANDS and len(record.encode())<=MAX_RECORD_BYTES,'journal_sequence_or_size')
                 require(digest==sha(canonical([self.tail,record])),'journal_digest');r=json.loads(record)
                 require(canonical(r).decode()==record and r['request_id']==seq,'journal_encoding')
-                result=self._apply(r['command']);require(canonical(result)==canonical(r['result']),'replay_divergence')
-                self.seq=seq;self.tail=digest;self._remember(seq,r['command'],result,digest)
+                fingerprint=r['request_sha256']
+                require(type(fingerprint) is str and len(fingerprint)==64 and all(c in '0123456789abcdef' for c in fingerprint),'request_digest')
+                cmd=r['command']
+                if cmd['kind']!='offer_capacity' and not (cmd['kind']=='offer' and cmd['source'] is None):
+                    require(fingerprint==sha(canonical(cmd)),'request_digest')
+                result=self._apply(cmd);require(canonical(result)==canonical(r['result']),'replay_divergence')
+                self.seq=seq;self.tail=digest;self._remember(seq,r['request_sha256'],r['command'],result,digest)
             if expected_anchor is not None:require(expected_anchor==(self.seq,self.tail),'anchor_mismatch')
             self.db.commit()
         except BaseException:
             self.db.rollback();self.db.close();raise
     def _guard(self):require(not self.closed and not self.poisoned,'reopen_required')
-    def _remember(self,seq,cmd,result,digest):
+    def _remember(self,seq,request_sha,cmd,result,digest):
         receipt=dict(request_id=seq,commit_anchor=[seq,digest],result=result)
-        self._requests[seq]=(sha(canonical(cmd)),json.loads(canonical(receipt)))
+        self._requests[seq]=(request_sha,json.loads(canonical(receipt)))
         if cmd['kind']=='finish_tick' and result is not None:self._envelopes.append(json.loads(canonical(receipt)))
     def _record(self,cmd,*,request_id,fail_before_commit=False):
         self._guard();require(type(request_id) is int and 1<=request_id<=MAX_COMMANDS,'request_id_bound')
+        request_sha=sha(canonical(cmd))
         if request_id in self._requests:
-            digest,receipt=self._requests[request_id];require(digest==sha(canonical(cmd)),'request_conflict');return json.loads(canonical(receipt))
+            digest,receipt=self._requests[request_id];require(digest==request_sha,'request_conflict');return json.loads(canonical(receipt))
         require(request_id==self.seq+1,'request_sequence')
+        if cmd['kind']=='offer':
+            q=self._ingress
+            require(q.active and q.tick_open,'offer_outside_tick')
+            require(q.count['offered']<self.offer_limit,'offer_capacity_exhausted')
+            if q.count['offered']==self.offer_limit-1:
+                # Last offer slot durably records visibility loss, leaving all control slots reserved.
+                cmd=dict(kind='offer_capacity')
+            elif cmd['end']!=q.end:
+                cmd=dict(kind='offer',source=None,end=None,raw='',epoch=None)
         self.db.execute('BEGIN IMMEDIATE')
         try:
             tail=self.db.execute('SELECT seq,digest FROM journal ORDER BY seq DESC LIMIT 1').fetchone()
             require(tail==((self.seq,self.tail) if self.seq else None),'stale_owner')
-            result=self._apply(cmd);record=canonical(dict(request_id=request_id,command=cmd,result=result)).decode()
+            result=self._apply(cmd);record=canonical(dict(request_id=request_id,request_sha256=request_sha,command=cmd,result=result)).decode()
             require(len(record.encode())<=MAX_RECORD_BYTES,'record_capacity');digest=sha(canonical([self.tail,record]))
             self.db.execute('INSERT INTO journal VALUES(?,?,?)',(request_id,record,digest))
             if fail_before_commit:raise JournalError('injected_before_commit')
-            self.db.commit();self.seq=request_id;self.tail=digest;self._remember(request_id,cmd,result,digest)
+            self.db.commit();self.seq=request_id;self.tail=digest;self._remember(request_id,request_sha,cmd,result,digest)
             return json.loads(canonical(self._requests[request_id][1]))
         except BaseException:
             self.db.rollback();self.poisoned=True;raise
@@ -92,7 +124,15 @@ class DurableAdmission(SealedJournal):
         require(self.booted,'bootstrap_required')
         if k=='begin':q.begin(cmd['end']);return None
         if k=='open_tick':q.open_tick(cmd['now']);return None
-        if k=='offer':return q.offer(cmd['source'],cmd['end'],unb64(cmd['raw']),epoch=cmd['epoch'])
+        if k=='offer_capacity':
+            require(q.active and q.tick_open and q.count['offered']==self.offer_limit-1,'offer_capacity_marker')
+            status='BACKPRESSURE_COMMANDS'
+            q.count['offered']+=1;q.count['rejected']+=1;q.count['reject_'+status]+=1
+            q._trace(dict(kind='offer',tick=q.now,source=None,sha256=None,status=status));q._check()
+            return status
+        if k=='offer':
+            require(q.count['offered']<self.offer_limit-1,'offer_capacity')
+            return q.offer(cmd['source'],cmd['end'],unb64(cmd['raw']),epoch=cmd['epoch'])
         require(k=='finish_tick','command_type');r=q.finish_tick(cmd['budget'])
         if r is not None:
             # A commit cannot contain its own hash. Prior anchor is explicit; receipt binds final result to its actual committed record.

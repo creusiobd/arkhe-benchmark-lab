@@ -1,5 +1,5 @@
 import json,os,sqlite3,subprocess,sys,tempfile,unittest
-from contextlib import closing
+from contextlib import closing,ExitStack
 from pathlib import Path
 from durable_admission import DurableAdmission,SealedJournal,JournalError,canonical,sha
 from test_watermark import inputs,GAUGE
@@ -99,6 +99,59 @@ class DurableAdmissionTests(unittest.TestCase):
         with DurableAdmission(self.path) as j:
             self.boot(j);r=call(j,'offer','unbounded-producer',10,b'secret'*100000);self.assertEqual(r['result'],'INVALID')
             rec=j.db.execute('SELECT record FROM journal WHERE seq=?',(r['request_id'],)).fetchone()[0];self.assertNotIn('unbounded-producer',rec);self.assertEqual(json.loads(rec)['command']['raw'],'')
+    def test_wrong_window_redacted_and_protocol_error_nonpoisoning(self):
+        with DurableAdmission(self.path) as j:
+            self.boot(j);r=call(j,'offer','gauge',20,b'private-payload');a=j.anchor()
+            self.assertEqual(r['result'],'INVALID')
+            record=json.loads(j.db.execute('SELECT record FROM journal WHERE seq=?',(r['request_id'],)).fetchone()[0])
+            self.assertEqual(record['command']['raw'],'');self.assertIsNone(record['command']['end'])
+            self.assertEqual(j.offer('gauge',20,b'private-payload',request_id=r['request_id']),r)
+            with self.assertRaisesRegex(JournalError,'request_conflict'):j.offer('gauge',20,b'other',request_id=r['request_id'])
+            call(j,'finish_tick');a=j.anchor()
+            with self.assertRaisesRegex(JournalError,'offer_outside_tick'):call(j,'offer','gauge',10,b'{}')
+            self.assertEqual(j.anchor(),a);call(j,'open_tick',11)
+            self.assertEqual(call(j,'offer','gauge',10,canonical(GAUGE))['result'],'ACCEPTED')
+    def test_capacity_reserves_all_control_commands(self):
+        from durable_admission import MAX_COMMANDS,CONTROL_PER_WINDOW
+        with ExitStack() as stack:
+            j=stack.enter_context(DurableAdmission(self.path,windows=64))
+            call(j,'bootstrap',inputs(0,0))
+            for i in range(1,65):
+                end=i*10;open_window(j,end)
+                for n in range(j.offer_limit-1):call(j,'offer','gauge',end,b'{}')
+                cap=call(j,'offer','gauge',end,b'overflow')
+                self.assertEqual(cap['result'],'BACKPRESSURE_COMMANDS')
+                self.assertEqual(j.offer('gauge',end,b'overflow',request_id=cap['request_id']),cap)
+                anchor=j.anchor()
+                with self.assertRaisesRegex(JournalError,'offer_capacity_exhausted'):call(j,'offer','gauge',end,b'{}')
+                self.assertEqual(j.anchor(),anchor)
+                if i==1:
+                    j.close()
+                    with DurableAdmission(self.path,windows=64,expected_anchor=cap['commit_anchor']) as restored:
+                        self.assertEqual(restored.anchor(),anchor)
+                        self.assertEqual(restored.offer('gauge',end,b'overflow',request_id=cap['request_id']),cap)
+                        with self.assertRaisesRegex(JournalError,'offer_capacity_exhausted'):call(restored,'offer','gauge',end,b'{}')
+                    j=stack.enter_context(DurableAdmission(self.path,windows=64,expected_anchor=anchor))
+                r=finish(j,end)
+                self.assertEqual(r['result']['counts']['reject_BACKPRESSURE_COMMANDS'],1)
+                self.assertEqual(r['result']['visibility'],'DEGRADED')
+                self.assertNotIn(r['result']['delivery_verdict'],{'NOMINAL','RECOVERED','RECOVERY_IN_PROGRESS'})
+            self.assertLessEqual(j.seq,MAX_COMMANDS)
+            self.assertEqual(j.seq,1+64*(CONTROL_PER_WINDOW+j.offer_limit))
+            self.assertEqual(len(j.envelopes()),64);j.close()
+    def test_receipt_anchor_and_behavior_binding(self):
+        from unittest.mock import patch
+        from durable_admission import behavior_manifest
+        with DurableAdmission(self.path) as j:
+            self.boot(j);r=call(j,'offer','gauge',10,b'{}')
+            manifest=json.loads(j.binding)['behavior_sha256']
+            self.assertIn('lab/durable_watermark.py',manifest);self.assertIn('lab/durable_admission.py',manifest)
+            self.assertIn('sdk/engine.py',manifest);self.assertIn('sdk/temporal.py',manifest)
+        with DurableAdmission(self.path,expected_anchor=r['commit_anchor']) as j:self.assertEqual(list(j.anchor()),r['commit_anchor'])
+        with self.assertRaisesRegex(JournalError,'invalid_anchor'):DurableAdmission(self.path,expected_anchor=[True,r['commit_anchor'][1]])
+        changed=behavior_manifest();changed['lab/durable_watermark.py']='0'*64
+        with patch('durable_admission.behavior_manifest',return_value=changed):
+            with self.assertRaisesRegex(JournalError,'binding_mismatch'):DurableAdmission(self.path)
     def test_tamper_and_rehashed_result(self):
         with DurableAdmission(self.path) as j:self.boot(j);call(j,'offer','gauge',10,canonical(GAUGE))
         with closing(sqlite3.connect(self.path)) as db:

@@ -41,7 +41,8 @@ def replay(scenario,profile,path,prior):
                 if offset<5:assert receipt['result'] is None
             r=receipt['result'];expected=prior[scenario,profile,end];assert offers_seen==expected['attempts']
             compare=dict(r);compare.pop('previous_commit_anchor');compare['delivery_verdict']=compare.pop('candidate_delivery_verdict');compare['reasons']=[x for x in compare['reasons'] if x!='historical_visibility_guard']
-            assert all(expected[k]==v for k,v in compare.items()),(scenario,profile,end)
+            baseline={k:v for k,v in expected.items() if k not in {'attempts','journal_anchor','hash_parity','reference_verdict','scenario','profile'}}
+            assert compare==baseline,(scenario,profile,end,set(compare)^set(baseline))
             assert r['source_frame_sha256']==sha(canonical(j.frames()[-1])) and receipt['commit_anchor']==list(j.anchor())
             assert j.envelopes()[-1]==receipt and j.pending()['packets']==0 and j.pending()['bytes']==0
             if r['visibility']=='DEGRADED':assert r['delivery_verdict'] not in HEALTHY
