@@ -1,0 +1,16 @@
+test_amplification_not_fraction (__main__.ContractTests.test_amplification_not_fraction) ... ok
+test_complete_and_provenance (__main__.ContractTests.test_complete_and_provenance) ... ok
+test_deterministic_identity (__main__.ContractTests.test_deterministic_identity) ... ok
+test_invalid_semantics (__main__.ContractTests.test_invalid_semantics) ... ok
+test_json_boundaries (__main__.ContractTests.test_json_boundaries) ... ok
+test_partial_core_does_not_claim_nominal (__main__.ContractTests.test_partial_core_does_not_claim_nominal) ... ok
+test_partial_never_imputes (__main__.ContractTests.test_partial_never_imputes) ... ok
+test_partial_support_and_coverage (__main__.ContractTests.test_partial_support_and_coverage) ... ok
+test_quality_not_verdict (__main__.ContractTests.test_quality_not_verdict) ... ok
+test_time_and_binding (__main__.ContractTests.test_time_and_binding) ... ok
+test_wire_boundaries (__main__.ContractTests.test_wire_boundaries) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.008s
+
+OK
