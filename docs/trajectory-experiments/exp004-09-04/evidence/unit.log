@@ -1,0 +1,13 @@
+test_conflict_and_partial (__main__.WatermarkTests.test_conflict_and_partial) ... ok
+test_deadline_and_idempotence (__main__.WatermarkTests.test_deadline_and_idempotence) ... ok
+test_history_guard_duration (__main__.WatermarkTests.test_history_guard_duration) ... ok
+test_invalid_gauge_and_unbound (__main__.WatermarkTests.test_invalid_gauge_and_unbound) ... ok
+test_late_and_missed_deadline (__main__.WatermarkTests.test_late_and_missed_deadline) ... ok
+test_restart_and_rollback (__main__.WatermarkTests.test_restart_and_rollback) ... ok
+test_stale_writer_and_binding (__main__.WatermarkTests.test_stale_writer_and_binding) ... ok
+test_tamper_detected (__main__.WatermarkTests.test_tamper_detected) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.083s
+
+OK
