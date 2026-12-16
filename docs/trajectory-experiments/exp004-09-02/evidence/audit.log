@@ -1,0 +1,19 @@
+test_deterministic_merging (__main__.HistogramTests.test_deterministic_merging) ... ok
+test_empty_and_overflow (__main__.HistogramTests.test_empty_and_overflow) ... ok
+test_exact_and_two_unit_conversion (__main__.HistogramTests.test_exact_and_two_unit_conversion) ... ok
+test_invalid_fields (__main__.HistogramTests.test_invalid_fields) ... ok
+test_json_bounds (__main__.HistogramTests.test_json_bounds) ... ok
+test_merge_not_average (__main__.HistogramTests.test_merge_not_average) ... ok
+test_nearest_rank_boundaries (__main__.HistogramTests.test_nearest_rank_boundaries) ... ok
+test_no_interpolation (__main__.HistogramTests.test_no_interpolation) ... ok
+test_shard_identity_and_coverage (__main__.HistogramTests.test_shard_identity_and_coverage) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.007s
+
+OK
+{"passed":true,"records":224,"scenarios":[{"COMPLETE":12,"PARTIAL":4,"assessment_differences":0,"empty":3,"exact_p95":13,"gate_failures":0,"profile":"fine","scenario":"nominal","verdict_differences":0,"windows":16},{"PARTIAL":16,"ambiguous_p95":13,"assessment_differences":16,"empty":3,"gate_failures":0,"profile":"coarse","scenario":"nominal","verdict_differences":12,"windows":16},{"COMPLETE":10,"PARTIAL":6,"assessment_differences":0,"empty":3,"exact_p95":13,"gate_failures":0,"profile":"fine","scenario":"legitimate_peak","verdict_differences":0,"windows":16},{"PARTIAL":16,"ambiguous_p95":13,"assessment_differences":16,"empty":3,"gate_failures":0,"profile":"coarse","scenario":"legitimate_peak","verdict_differences":10,"windows":16},{"COMPLETE":12,"PARTIAL":4,"assessment_differences":0,"empty":3,"exact_p95":13,"gate_failures":0,"profile":"fine","scenario":"progressive","verdict_differences":0,"windows":16},{"PARTIAL":16,"ambiguous_p95":13,"assessment_differences":16,"empty":3,"gate_failures":0,"profile":"coarse","scenario":"progressive","verdict_differences":7,"windows":16},{"COMPLETE":12,"PARTIAL":4,"assessment_differences":0,"empty":3,"exact_p95":13,"gate_failures":0,"profile":"fine","scenario":"abrupt","verdict_differences":0,"windows":16},{"PARTIAL":16,"ambiguous_p95":13,"assessment_differences":16,"empty":3,"gate_failures":0,"profile":"coarse","scenario":"abrupt","verdict_differences":9,"windows":16},{"COMPLETE":12,"PARTIAL":4,"assessment_differences":0,"empty":3,"exact_p95":13,"gate_failures":0,"profile":"fine","scenario":"short_oscillation","verdict_differences":0,"windows":16},{"PARTIAL":16,"ambiguous_p95":13,"assessment_differences":16,"empty":3,"gate_failures":0,"profile":"coarse","scenario":"short_oscillation","verdict_differences":12,"windows":16},{"COMPLETE":12,"PARTIAL":4,"assessment_differences":0,"empty":3,"exact_p95":13,"gate_failures":0,"profile":"fine","scenario":"business_decline_shift","verdict_differences":0,"windows":16},{"PARTIAL":16,"ambiguous_p95":13,"assessment_differences":16,"empty":3,"gate_failures":0,"profile":"coarse","scenario":"business_decline_shift","verdict_differences":12,"windows":16},{"COMPLETE":12,"PARTIAL":4,"assessment_differences":0,"empty":3,"exact_p95":13,"gate_failures":0,"profile":"fine","scenario":"progressive_no_retry","verdict_differences":0,"windows":16},{"PARTIAL":16,"ambiguous_p95":13,"assessment_differences":16,"empty":3,"gate_failures":0,"profile":"coarse","scenario":"progressive_no_retry","verdict_differences":7,"windows":16}],"seed":106,"windows_per_profile":112}
+----------------------------------------------------------------------
+Ran 2 tests in 2.846s
+
+OK
