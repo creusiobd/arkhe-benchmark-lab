@@ -1,0 +1,41 @@
+name: ARKHÉ Paired Resilience Pilot (6 pairs)
+on:
+  push:
+    branches: [experiment/pr46-paired-resilience]
+permissions:
+  contents: read
+jobs:
+  paired-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1d4a661a073b0a6efc0de394414d3534cf2f8cc9
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 72a8089a1568c90768b7906eaf52bffc35dc8614
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install common runtime dependencies
+        run: |
+          python -m pip install -r candidate/requirements.txt
+          python -m pip check
+      - name: Execute preregistered 6 pairs (12 fresh processes)
+        run: python ci/paired_resilience_trial.py
+      - name: Preserve raw pilot evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr46-paired-resilience-evidence
+          path: paired-evidence/
+          if-no-files-found: error
+          retention-days: 14
