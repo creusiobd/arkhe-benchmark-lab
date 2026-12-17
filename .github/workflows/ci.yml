@@ -163,10 +163,8 @@ jobs:
         run: |
           python test_autonomous_mitigation.py
 
-      - name: Restore Continuous Load for Statistical Audit
-        run: |
-          docker compose start load-generator
-
+      # Round-owned load is started only after a verified reset, and drained
+      # before the next reset. Do not restore the external continuous generator.
       - name: Run Headless Benchmark Runner (Statistical Audit)
         run: |
           docker compose --profile benchmark run --rm benchmark-runner

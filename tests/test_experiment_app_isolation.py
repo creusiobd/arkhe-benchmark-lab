@@ -33,6 +33,25 @@ class TestExperimentAppIsolation(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(final["active"], 0)
             self.assertEqual((await client.post("/admin/chaos/reset")).status_code, 200)
 
+    async def test_reset_refuses_occupied_pool_without_open_attempt(self):
+        await lab.reset_simulation(seed=40101)
+        lease = await lab.antifraud_pool.acquire()
+        try:
+            before = await lab.experiment_evidence()
+            self.assertEqual(before["active"], 0)
+            self.assertEqual(before["pool_available"], before["pool_capacity"] - 1)
+            for reset in (lab.reset_simulation, lambda: lab.trigger_scenario("recover")):
+                with self.assertRaises(HTTPException) as denied:
+                    await reset()
+                self.assertEqual(denied.exception.status_code, 409)
+                self.assertEqual(await lab.experiment_evidence(), before)
+        finally:
+            lab.antifraud_pool.release(lease)
+        await lab.reset_simulation()
+        final = await lab.experiment_evidence()
+        self.assertEqual(final["pool_available"], final["pool_capacity"])
+        self.assertEqual(final["generation"], before["generation"] + 1)
+
     async def test_http_500_is_counted_and_classified(self):
         await lab.reset_simulation(seed=40101)
         async def failed(*args):

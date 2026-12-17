@@ -4,6 +4,8 @@ import os
 import sys
 import time
 from typing import List
+from contextlib import asynccontextmanager
+from ci.resilience_load import ManagedLoad
 
 if hasattr(sys.stdout, "reconfigure"):
     try:
@@ -47,16 +49,70 @@ class BenchmarkOrchestrator:
             await asyncio.sleep(1.0)
         raise RuntimeError(f"Serviço {LAB_HOST} indisponível.")
 
+    @asynccontextmanager
+    async def managed_round(self, client, round_num):
+        """Own the load lifecycle and fail closed if a round cannot be isolated."""
+        await self.wait_for_service(client)
+        deadline = time.monotonic() + 10.0
+        while True:
+            initial = (await client.get(f"{LAB_HOST}/admin/experiment/evidence")).raise_for_status().json()
+            if (initial["active"] == initial["pool_waiters"] == 0
+                    and initial["pool_available"] == initial["pool_capacity"]):
+                break
+            if time.monotonic() >= deadline:
+                raise RuntimeError("benchmark_pre_reset_not_drained")
+            await asyncio.sleep(0.1)
+
+        # Do not proceed or report a successful reset if the server refuses it.
+        (await client.post(f"{CHAOS_URL}/reset")).raise_for_status()
+        baseline = (await client.get(f"{LAB_HOST}/admin/experiment/evidence")).raise_for_status().json()
+        if baseline["admitted"] or baseline["active"]:
+            raise RuntimeError("benchmark_reset_not_isolated")
+        config = (await client.get(f"{LAB_HOST}/admin/load/config")).raise_for_status().json()
+        if not config["stochastic_mode"]:
+            raise RuntimeError("benchmark_requires_stochastic_load")
+        # Seed only arrivals/payloads; the benchmark retains its original stochastic service model.
+        seed = 40200 + round_num
+        load = ManagedLoad(LAB_HOST, seed, config["target_tps"])
+        producer = asyncio.create_task(load.run())
+        try:
+            await asyncio.wait_for(load.ready.wait(), timeout=5)
+            print("[✓] Ambiente resetado para estado nominal (45ms).")
+            print(f"[*] Gerador isolado: {config['target_tps']} TPS, seed={seed}.")
+            yield
+        finally:
+            load.stop.set()
+            await asyncio.wait_for(producer, timeout=12)
+            report = load.report()
+            final = (await client.get(f"{LAB_HOST}/admin/experiment/evidence")).raise_for_status().json()
+            counts = report["counts"]
+            print("BENCHMARK_ROUND_EVIDENCE " + json.dumps({
+                "round": round_num, "baseline": baseline, "final": final, "load": report
+            }, ensure_ascii=False, sort_keys=True), flush=True)
+            if (not report["drained"] or final["generation"] != baseline["generation"]
+                    or final["pool_generation"] != baseline["pool_generation"]
+                    or final["active"] or final["pool_waiters"]
+                    or final["pool_available"] != final["pool_capacity"]
+                    or final["admitted"] != final["terminal"]
+                    or final["admitted"] != final["attempts_total"]
+                    or final["admitted"] <= 0
+                    or final["admitted"] != counts.get("attempts", 0)
+                    or counts.get("offered", 0) != counts.get("finished_transactions", -1)
+                    or final["outcomes"]["unknown"] or final["error_records_dropped"]
+                    or any(counts.get(k, 0) for k in
+                           ("transport_unknown", "client_error", "cancelled_tasks", "undrained"))
+                    or sum(v for k, v in counts.items() if k.startswith("http_")) != final["terminal"]
+                    or sum(v for k, v in counts.items() if k.startswith(("http_4", "http_5")))
+                       != final["outcomes"]["technical_error"]):
+                raise RuntimeError("benchmark_round_evidence_not_reconciled")
+
     async def run_single_round(self, round_num: int) -> dict:
         print(f"\n{'='*25} BATERIA {round_num}/{self.target_rounds} {'='*25}")
         
         arkhe_engine = ArkheTrajectoryEngine()
         traditional_monitor = TraditionalSREMonitor(sustained_checks_required=2)
         
-        async with httpx.AsyncClient(timeout=3.0) as client:
-            await self.wait_for_service(client)
-            await client.post(f"{CHAOS_URL}/reset")
-            print("[✓] Ambiente resetado para estado nominal (45ms).")
+        async with httpx.AsyncClient(timeout=3.0) as client, self.managed_round(client, round_num):
             print("[*] Estabilizando tráfego nominal de baseline (3s)...")
             await asyncio.sleep(3.0)
 
@@ -84,12 +140,12 @@ class BenchmarkOrchestrator:
                 
                 # Injeção de anomalia de acordo com a cronologia
                 if elapsed >= t_drift_start and not drift_injected:
-                    await client.post(f"{CHAOS_URL}/set_drift?antifraud_latency_ms=255.0&jitter_ms=20.0")
+                    (await client.post(f"{CHAOS_URL}/set_drift?antifraud_latency_ms=255.0&jitter_ms=20.0")).raise_for_status()
                     drift_injected = True
                     print(f"\n[⚡ CAOS] Injeção de Drift aos {elapsed:.1f}s: Latência base subiu para 255ms (Pool esperado ~68%)")
 
                 if elapsed >= t_rupture_start and not rupture_injected:
-                    await client.post(f"{CHAOS_URL}/set_drift?antifraud_latency_ms=420.0&jitter_ms=30.0")
+                    (await client.post(f"{CHAOS_URL}/set_drift?antifraud_latency_ms=420.0&jitter_ms=30.0")).raise_for_status()
                     rupture_injected = True
                     print(f"\n[🔥 CAOS] Injeção de Ruptura aos {elapsed:.1f}s: Latência base subiu para 420ms (Demanda > Capacidade 30 slots)")
 
