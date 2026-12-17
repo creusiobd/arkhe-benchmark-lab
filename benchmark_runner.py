@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import time
+from pathlib import Path
 from typing import List
 from contextlib import asynccontextmanager
 from ci.resilience_load import ManagedLoad
@@ -27,6 +28,32 @@ LAB_HOST = os.getenv("LAB_HOST", "http://localhost:8080")
 TELEMETRY_URL = f"{LAB_HOST}/telemetry/as_of"
 CHAOS_URL = f"{LAB_HOST}/admin/chaos"
 
+def round_reconciliation_failures(baseline, final, report):
+    """Independent observer and server accounting; unknowns always block."""
+    counts = report["counts"]
+    checks = {
+        "producer_not_drained": not report["drained"],
+        "generation_changed": final["generation"] != baseline["generation"],
+        "pool_generation_changed": final["pool_generation"] != baseline["pool_generation"],
+        "active_attempts": bool(final["active"]),
+        "pool_waiters": bool(final["pool_waiters"]),
+        "pool_not_drained": final["pool_available"] != final["pool_capacity"],
+        "nonterminal_admissions": final["admitted"] != final["terminal"],
+        "server_attempt_count_mismatch": final["admitted"] != final["attempts_total"],
+        "empty_cohort": final["admitted"] <= 0,
+        "client_attempt_count_mismatch": final["admitted"] != counts.get("attempts", 0),
+        "unfinished_offers": counts.get("offered", 0) != counts.get("finished_transactions", -1),
+        "server_unknown": bool(final["outcomes"]["unknown"]),
+        "server_error_records_dropped": bool(final["error_records_dropped"]),
+        "http_response_count_mismatch": sum(v for k, v in counts.items() if k.startswith("http_")) != final["terminal"],
+        "http_error_count_mismatch": sum(v for k, v in counts.items() if k.startswith(("http_4", "http_5"))) != final["outcomes"]["technical_error"],
+        "transport_error_records_dropped": bool(report.get("transport_errors_dropped", 0)),
+    }
+    checks.update({k: bool(counts.get(k, 0)) for k in
+                   ("transport_unknown", "client_error", "cancelled_tasks", "undrained")})
+    return [name for name, failed in checks.items() if failed]
+
+
 class BenchmarkOrchestrator:
     def __init__(self, time_scale: float = 10.0, target_rounds: int = 5):
         """
@@ -37,6 +64,7 @@ class BenchmarkOrchestrator:
         self.time_scale = time_scale
         self.target_rounds = target_rounds
         self.coi_engine = COIEngine()
+        self.round_evidence_path = None
 
     async def wait_for_service(self, client: httpx.AsyncClient, max_retries: int = 15):
         for _ in range(max_retries):
@@ -73,7 +101,13 @@ class BenchmarkOrchestrator:
             raise RuntimeError("benchmark_requires_stochastic_load")
         # Seed only arrivals/payloads; the benchmark retains its original stochastic service model.
         seed = 40200 + round_num
-        load = ManagedLoad(LAB_HOST, seed, config["target_tps"])
+        # Passive statistical observer, not the transactional gateway. A bounded
+        # 4s collection window leaves 2.5s for transport/scheduling after the
+        # unchanged 1.5s gateway deadline. Late delivery remains visible.
+        # 3 x 4s + 0.45s retry backoff < 15s drain; unknowns still fail closed.
+        load = ManagedLoad(LAB_HOST, seed, config["target_tps"],
+                           observer_timeout=4.0, absolute_attempt_timeout=True,
+                           drain_timeout=15.0)
         producer = asyncio.create_task(load.run())
         try:
             await asyncio.wait_for(load.ready.wait(), timeout=5)
@@ -82,29 +116,31 @@ class BenchmarkOrchestrator:
             yield
         finally:
             load.stop.set()
-            await asyncio.wait_for(producer, timeout=12)
+            collection_errors = {}
+            try:
+                await asyncio.wait_for(producer, timeout=17)
+            except Exception as exc:
+                collection_errors["producer_drain"] = type(exc).__name__
             report = load.report()
-            final = (await client.get(f"{LAB_HOST}/admin/experiment/evidence")).raise_for_status().json()
-            counts = report["counts"]
-            print("BENCHMARK_ROUND_EVIDENCE " + json.dumps({
-                "round": round_num, "baseline": baseline, "final": final, "load": report
-            }, ensure_ascii=False, sort_keys=True), flush=True)
-            if (not report["drained"] or final["generation"] != baseline["generation"]
-                    or final["pool_generation"] != baseline["pool_generation"]
-                    or final["active"] or final["pool_waiters"]
-                    or final["pool_available"] != final["pool_capacity"]
-                    or final["admitted"] != final["terminal"]
-                    or final["admitted"] != final["attempts_total"]
-                    or final["admitted"] <= 0
-                    or final["admitted"] != counts.get("attempts", 0)
-                    or counts.get("offered", 0) != counts.get("finished_transactions", -1)
-                    or final["outcomes"]["unknown"] or final["error_records_dropped"]
-                    or any(counts.get(k, 0) for k in
-                           ("transport_unknown", "client_error", "cancelled_tasks", "undrained"))
-                    or sum(v for k, v in counts.items() if k.startswith("http_")) != final["terminal"]
-                    or sum(v for k, v in counts.items() if k.startswith(("http_4", "http_5")))
-                       != final["outcomes"]["technical_error"]):
-                raise RuntimeError("benchmark_round_evidence_not_reconciled")
+            final = None
+            try:
+                final = (await client.get(f"{LAB_HOST}/admin/experiment/evidence")).raise_for_status().json()
+            except Exception as exc:
+                collection_errors["server_snapshot"] = type(exc).__name__
+            failures = list(collection_errors)
+            if final is not None:
+                failures.extend(round_reconciliation_failures(baseline, final, report))
+            evidence = {"round": round_num, "baseline": baseline, "final": final,
+                        "load": report, "reconciliation_failures": failures,
+                        "collection_errors": collection_errors}
+            if self.round_evidence_path is not None:
+                with self.round_evidence_path.open("a", encoding="utf-8") as f:
+                    f.write(json.dumps(evidence, ensure_ascii=False, sort_keys=True) + "\n")
+                    f.flush()
+                    os.fsync(f.fileno())
+            print("BENCHMARK_ROUND_EVIDENCE " + json.dumps(evidence, ensure_ascii=False, sort_keys=True), flush=True)
+            if failures:
+                raise RuntimeError("benchmark_round_evidence_not_reconciled: " + ",".join(failures))
 
     async def run_single_round(self, round_num: int) -> dict:
         print(f"\n{'='*25} BATERIA {round_num}/{self.target_rounds} {'='*25}")
@@ -238,6 +274,8 @@ class BenchmarkOrchestrator:
         print(f"================================================================")
         print(f"Parâmetros: {self.target_rounds} baterias | Aceleração temporal: {self.time_scale}x")
         
+        self.round_evidence_path = Path("artifacts" if os.path.isdir("artifacts") else ".") / "benchmark_round_evidence.jsonl"
+        self.round_evidence_path.write_text("", encoding="utf-8")
         results = []
         for r in range(1, self.target_rounds + 1):
             res = await self.run_single_round(r)

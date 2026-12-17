@@ -16,7 +16,7 @@ def snapshot(generation, n=0):
 
 
 class FakeLoad:
-    def __init__(self, *_):
+    def __init__(self, *_, **__):
         self.ready = asyncio.Event()
         self.stop = asyncio.Event()
 
@@ -60,3 +60,28 @@ class TestBenchmarkRoundIsolation(unittest.IsolatedAsyncioTestCase):
         await run(1)
         with self.assertRaisesRegex(RuntimeError, "benchmark_round_evidence_not_reconciled"):
             await run(2)
+
+    async def test_failed_round_persists_evidence_before_raise(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        snapshots = iter((snapshot(1), snapshot(2), snapshot(2, 2)))
+
+        def handle(request):
+            if request.url.path.endswith("/evidence"):
+                return httpx.Response(200, json=next(snapshots))
+            if request.url.path.endswith("/config"):
+                return httpx.Response(200, json={"stochastic_mode": True, "target_tps": 120})
+            return httpx.Response(200, json={})
+
+        with tempfile.TemporaryDirectory() as directory:
+            benchmark = BenchmarkOrchestrator()
+            benchmark.round_evidence_path = Path(directory) / "benchmark_round_evidence.jsonl"
+            async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
+                with patch("benchmark_runner.ManagedLoad", FakeLoad):
+                    with self.assertRaisesRegex(RuntimeError, "client_attempt_count_mismatch"):
+                        async with benchmark.managed_round(client, 1):
+                            pass
+            evidence = json.loads(benchmark.round_evidence_path.read_text())
+            self.assertIn("client_attempt_count_mismatch", evidence["reconciliation_failures"])
+            self.assertEqual(evidence["final"]["admitted"], 2)

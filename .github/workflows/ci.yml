@@ -175,6 +175,7 @@ jobs:
         with:
           name: arkhe-audit-dossier
           path: |
+            benchmark_round_evidence.jsonl
             benchmark_results.json
             arkhe_benchmark_report.html
           retention-days: 14

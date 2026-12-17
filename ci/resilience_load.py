@@ -9,7 +9,8 @@ import httpx
 
 
 class ManagedLoad:
-    def __init__(self, base_http, seed, tps=120.0):
+    def __init__(self, base_http, seed, tps=120.0, *, observer_timeout=2.0,
+                 absolute_attempt_timeout=False, drain_timeout=10.0):
         self.url = base_http.rstrip("/") + "/v1/charge"
         self.seed, self.tps = seed, tps
         self.stop, self.ready = asyncio.Event(), asyncio.Event()
@@ -19,20 +20,51 @@ class ManagedLoad:
         self.peak_pending = 0
         self.started_ns = self.stopped_ns = None
         self.drained = False
+        self.observer_timeout = observer_timeout
+        self.absolute_attempt_timeout = absolute_attempt_timeout
+        self.drain_timeout = drain_timeout
+        self.transport_errors = []
+        self.transport_errors_dropped = 0
+
+    def record_transport_error(self, attempt_id, exc, started_ns):
+        self.counts["transport_unknown"] += 1
+        if len(self.transport_errors) < 4096:
+            self.transport_errors.append({
+                "attempt_digest": hashlib.sha256(attempt_id.encode()).hexdigest(),
+                "exception_type": type(exc).__name__,
+                "elapsed_ms": round((monotonic_ns() - started_ns) / 1e6, 3),
+            })
+        else:
+            self.transport_errors_dropped += 1
 
     async def charge(self, client, index, payload):
         try:
             for attempt in range(1, 4):
                 self.counts["attempts"] += 1
                 tx = f"gate_{self.seed}_{index}"
+                attempt_id = f"{tx}_{attempt}"
+                started_ns = monotonic_ns()
+                headers = {"x-transaction-id": tx, "x-attempt-id": attempt_id}
                 try:
-                    response = await client.post(self.url, json=payload, headers={
-                        "x-transaction-id": tx, "x-attempt-id": f"{tx}_{attempt}"})
+                    if self.absolute_attempt_timeout:
+                        async with asyncio.timeout(self.observer_timeout):
+                            response = await client.post(self.url, json=payload, headers=headers)
+                    else:
+                        response = await client.post(self.url, json=payload, headers=headers)
                     self.counts[f"http_{response.status_code}"] += 1
+                    # Preserve observer delivery latency independently of server SLA.
+                    elapsed_ms = (monotonic_ns() - started_ns) / 1e6
+                    if elapsed_ms > 1500:
+                        self.counts["response_over_1500ms"] += 1
+                    if elapsed_ms > 2000:
+                        self.counts["response_over_2000ms"] += 1
                     retry = response.status_code in (503, 504)
-                except (httpx.TimeoutException, httpx.NetworkError):
-                    self.counts["transport_unknown"] += 1
+                except (TimeoutError, httpx.TimeoutException, httpx.NetworkError) as exc:
+                    self.record_transport_error(attempt_id, exc, started_ns)
                     retry = True
+                except httpx.TransportError as exc:
+                    self.record_transport_error(attempt_id, exc, started_ns)
+                    return  # preserve prior no-retry behavior for other transport faults
                 except Exception:
                     self.counts["client_error"] += 1
                     return
@@ -55,7 +87,7 @@ class ManagedLoad:
 
     async def run(self):
         limits = httpx.Limits(max_keepalive_connections=400, max_connections=1000)
-        async with httpx.AsyncClient(limits=limits, timeout=2.0, trust_env=False) as client:
+        async with httpx.AsyncClient(limits=limits, timeout=self.observer_timeout, trust_env=False) as client:
             self.started_ns = monotonic_ns()
             self.ready.set()
             try:
@@ -74,7 +106,7 @@ class ManagedLoad:
             finally:
                 self.stopped_ns = monotonic_ns()
                 if self.tasks:
-                    _, pending = await asyncio.wait(tuple(self.tasks), timeout=10)
+                    _, pending = await asyncio.wait(tuple(self.tasks), timeout=self.drain_timeout)
                     if pending:
                         self.counts["undrained"] += len(pending)
                         for task in pending:
@@ -88,4 +120,9 @@ class ManagedLoad:
         return dict(seed=self.seed, target_tps=self.tps, schedule_sha256=self.schedule.hexdigest(),
                     emission_seconds=seconds, observed_offers_per_second=(
                         self.counts["offered"]/seconds if seconds else None),
-                    counts=dict(self.counts), peak_pending=self.peak_pending, drained=self.drained)
+                    counts=dict(self.counts), peak_pending=self.peak_pending, drained=self.drained,
+                    observer_timeout_sec=self.observer_timeout,
+                    absolute_attempt_timeout=self.absolute_attempt_timeout,
+                    drain_timeout_sec=self.drain_timeout,
+                    transport_errors=list(self.transport_errors),
+                    transport_errors_dropped=self.transport_errors_dropped)
