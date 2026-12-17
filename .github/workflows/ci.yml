@@ -140,7 +140,7 @@ jobs:
             exit 1
           fi
 
-      - name: Test WebSocket Streaming (10 FPS @ <15ms)
+      - name: Test WebSocket Streaming (20 FPS)
         run: |
           python test_websocket_stream.py
 
@@ -165,9 +165,34 @@ jobs:
 
       # Round-owned load is started only after a verified reset, and drained
       # before the next reset. Do not restore the external continuous generator.
+      - name: Provision Dedicated Evidence Directory
+        env:
+          BENCHMARK_ARTIFACT_DIR_HOST: ${{ runner.temp }}/arkhe-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          mkdir "$BENCHMARK_ARTIFACT_DIR_HOST"
+          sudo chown 10001:10001 "$BENCHMARK_ARTIFACT_DIR_HOST"
+          sudo chmod 0755 "$BENCHMARK_ARTIFACT_DIR_HOST"
+          echo "BENCHMARK_ARTIFACT_DIR_HOST=$BENCHMARK_ARTIFACT_DIR_HOST" >> "$GITHUB_ENV"
+          echo "BENCHMARK_REVISION=${{ github.sha }}" >> "$GITHUB_ENV"
+          stat -c 'Evidence mount uid=%u gid=%g mode=%a' "$BENCHMARK_ARTIFACT_DIR_HOST"
+
       - name: Run Headless Benchmark Runner (Statistical Audit)
         run: |
-          docker compose --profile benchmark run --rm benchmark-runner
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/arkhe-e2e-diagnostics"
+          docker compose --profile benchmark run --rm benchmark-runner 2>&1 | tee "$RUNNER_TEMP/arkhe-e2e-diagnostics/benchmark-runner.log"
+
+      - name: Verify Sealed Evidence on Host
+        run: python experiment_evidence.py "$BENCHMARK_ARTIFACT_DIR_HOST"
+
+      - name: Preserve Diagnostic Evidence Before Teardown
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/arkhe-e2e-diagnostics"
+          docker compose ps -a > "$RUNNER_TEMP/arkhe-e2e-diagnostics/compose-status.txt" 2>&1 || true
+          docker compose logs --no-color > "$RUNNER_TEMP/arkhe-e2e-diagnostics/compose.log" 2>&1 || true
+          curl --fail --silent --show-error --max-time 5 http://localhost:8080/admin/experiment/evidence > "$RUNNER_TEMP/arkhe-e2e-diagnostics/final-state.json" 2> "$RUNNER_TEMP/arkhe-e2e-diagnostics/final-state-error.txt" || true
 
       - name: Upload Scientific Benchmark Artifacts
         if: always()
@@ -175,9 +200,9 @@ jobs:
         with:
           name: arkhe-audit-dossier
           path: |
-            benchmark_round_evidence.jsonl
-            benchmark_results.json
-            arkhe_benchmark_report.html
+            ${{ runner.temp }}/arkhe-evidence-${{ github.run_id }}-${{ github.run_attempt }}/
+            ${{ runner.temp }}/arkhe-e2e-diagnostics/
+          if-no-files-found: error
           retention-days: 14
 
       - name: Teardown Docker Cluster

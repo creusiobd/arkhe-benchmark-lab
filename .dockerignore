@@ -18,3 +18,5 @@ live_sentinel_state.json
 sentinel_rca_report.md
 arkhe_benchmark_report.html
 .system_generated/
+
+artifacts/benchmark/

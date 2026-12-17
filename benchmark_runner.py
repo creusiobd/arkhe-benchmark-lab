@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import List
 from contextlib import asynccontextmanager
 from ci.resilience_load import ManagedLoad
+from experiment_evidence import ExperimentEvidenceWriter, round_reconciliation_failures
 
 if hasattr(sys.stdout, "reconfigure"):
     try:
@@ -28,32 +29,6 @@ LAB_HOST = os.getenv("LAB_HOST", "http://localhost:8080")
 TELEMETRY_URL = f"{LAB_HOST}/telemetry/as_of"
 CHAOS_URL = f"{LAB_HOST}/admin/chaos"
 
-def round_reconciliation_failures(baseline, final, report):
-    """Independent observer and server accounting; unknowns always block."""
-    counts = report["counts"]
-    checks = {
-        "producer_not_drained": not report["drained"],
-        "generation_changed": final["generation"] != baseline["generation"],
-        "pool_generation_changed": final["pool_generation"] != baseline["pool_generation"],
-        "active_attempts": bool(final["active"]),
-        "pool_waiters": bool(final["pool_waiters"]),
-        "pool_not_drained": final["pool_available"] != final["pool_capacity"],
-        "nonterminal_admissions": final["admitted"] != final["terminal"],
-        "server_attempt_count_mismatch": final["admitted"] != final["attempts_total"],
-        "empty_cohort": final["admitted"] <= 0,
-        "client_attempt_count_mismatch": final["admitted"] != counts.get("attempts", 0),
-        "unfinished_offers": counts.get("offered", 0) != counts.get("finished_transactions", -1),
-        "server_unknown": bool(final["outcomes"]["unknown"]),
-        "server_error_records_dropped": bool(final["error_records_dropped"]),
-        "http_response_count_mismatch": sum(v for k, v in counts.items() if k.startswith("http_")) != final["terminal"],
-        "http_error_count_mismatch": sum(v for k, v in counts.items() if k.startswith(("http_4", "http_5"))) != final["outcomes"]["technical_error"],
-        "transport_error_records_dropped": bool(report.get("transport_errors_dropped", 0)),
-    }
-    checks.update({k: bool(counts.get(k, 0)) for k in
-                   ("transport_unknown", "client_error", "cancelled_tasks", "undrained")})
-    return [name for name, failed in checks.items() if failed]
-
-
 class BenchmarkOrchestrator:
     def __init__(self, time_scale: float = 10.0, target_rounds: int = 5):
         """
@@ -64,7 +39,11 @@ class BenchmarkOrchestrator:
         self.time_scale = time_scale
         self.target_rounds = target_rounds
         self.coi_engine = COIEngine()
-        self.round_evidence_path = None
+        self.evidence_writer: ExperimentEvidenceWriter | None = None
+
+    def _event(self, event: str, payload: dict):
+        if self.evidence_writer is not None:
+            self.evidence_writer.append(event, payload)
 
     async def wait_for_service(self, client: httpx.AsyncClient, max_retries: int = 15):
         for _ in range(max_retries):
@@ -80,6 +59,7 @@ class BenchmarkOrchestrator:
     @asynccontextmanager
     async def managed_round(self, client, round_num):
         """Own the load lifecycle and fail closed if a round cannot be isolated."""
+        self._event("ROUND_STARTED", {"round": round_num})
         await self.wait_for_service(client)
         deadline = time.monotonic() + 10.0
         while True:
@@ -108,39 +88,78 @@ class BenchmarkOrchestrator:
         load = ManagedLoad(LAB_HOST, seed, config["target_tps"],
                            observer_timeout=4.0, absolute_attempt_timeout=True,
                            drain_timeout=15.0)
+        self._event("COHORT_ISOLATED", {"round": round_num, "baseline": baseline,
+                                        "target_tps": config["target_tps"], "seed": seed})
         producer = asyncio.create_task(load.run())
+        primary = None
         try:
             await asyncio.wait_for(load.ready.wait(), timeout=5)
             print("[✓] Ambiente resetado para estado nominal (45ms).")
             print(f"[*] Gerador isolado: {config['target_tps']} TPS, seed={seed}.")
+            self._event("RUNNING", {"round": round_num})
             yield
+        except BaseException as error:
+            primary = error
+            raise
         finally:
             load.stop.set()
             collection_errors = {}
+            evidence_error = None
+            # Even when the sink is unavailable, stop and drain the producer.
+            try:
+                self._event("DRAINING", {"round": round_num})
+            except Exception as error:
+                evidence_error = error
+                collection_errors["evidence_storage"] = type(error).__name__
             try:
                 await asyncio.wait_for(producer, timeout=17)
+            except asyncio.CancelledError:
+                if not producer.cancelled() or asyncio.current_task().cancelling() > (1 if isinstance(primary, asyncio.CancelledError) else 0):
+                    raise
+                collection_errors["producer_drain"] = "CancelledError"
             except Exception as exc:
                 collection_errors["producer_drain"] = type(exc).__name__
-            report = load.report()
+            try:
+                report = load.report()
+            except Exception as error:
+                report = None
+                collection_errors["load_report"] = type(error).__name__
             final = None
             try:
                 final = (await client.get(f"{LAB_HOST}/admin/experiment/evidence")).raise_for_status().json()
             except Exception as exc:
                 collection_errors["server_snapshot"] = type(exc).__name__
             failures = list(collection_errors)
-            if final is not None:
-                failures.extend(round_reconciliation_failures(baseline, final, report))
+            if final is not None and report is not None:
+                try:
+                    failures.extend(round_reconciliation_failures(baseline, final, report))
+                except Exception as error:
+                    collection_errors["reconciliation"] = type(error).__name__
+                    failures.append("reconciliation")
             evidence = {"round": round_num, "baseline": baseline, "final": final,
                         "load": report, "reconciliation_failures": failures,
                         "collection_errors": collection_errors}
-            if self.round_evidence_path is not None:
-                with self.round_evidence_path.open("a", encoding="utf-8") as f:
-                    f.write(json.dumps(evidence, ensure_ascii=False, sort_keys=True) + "\n")
-                    f.flush()
-                    os.fsync(f.fileno())
+            # Emit an independent fallback before touching the filesystem.
             print("BENCHMARK_ROUND_EVIDENCE " + json.dumps(evidence, ensure_ascii=False, sort_keys=True), flush=True)
+            try:
+                self._event("ROUND_EVIDENCE", evidence)
+            except Exception as error:
+                if evidence_error is None:
+                    evidence_error = error
+            if evidence_error is not None:
+                print(f"EVIDENCE_STORAGE_UNAVAILABLE {type(evidence_error).__name__}", flush=True)
+                if primary is not None:
+                    primary.add_note(f"Evidence failure: {type(evidence_error).__name__}")
+                else:
+                    raise evidence_error
             if failures:
-                raise RuntimeError("benchmark_round_evidence_not_reconciled: " + ",".join(failures))
+                message = "benchmark_round_evidence_not_reconciled: " + ",".join(failures)
+                if primary is not None:
+                    primary.add_note(message)
+                else:
+                    raise RuntimeError(message)
+            if primary is None and evidence_error is None and not failures:
+                self._event("RECONCILED", {"round": round_num})
 
     async def run_single_round(self, round_num: int) -> dict:
         print(f"\n{'='*25} BATERIA {round_num}/{self.target_rounds} {'='*25}")
@@ -269,13 +288,26 @@ class BenchmarkOrchestrator:
             }
 
     async def execute_all(self):
+        root = Path(os.environ.get("BENCHMARK_ARTIFACT_DIR", "artifacts/benchmark"))
+        self.evidence_writer = ExperimentEvidenceWriter(root, self.target_rounds)
+        try:
+            self.evidence_writer.start({"time_scale": self.time_scale,
+                                        "revision": os.getenv("BENCHMARK_REVISION", "unknown")})
+            await self._execute_benchmark()
+        except BaseException as primary:
+            print(f"EXPERIMENT_INCONCLUSIVE {type(primary).__name__}: {primary}", flush=True)
+            try:
+                self.evidence_writer.fail(primary)
+            except Exception as error:
+                primary.add_note(f"Unable to persist final failure: {type(error).__name__}")
+            raise
+
+    async def _execute_benchmark(self):
         print(f"================================================================")
         print(f"   ARKHÉ VALIDATION PROTOCOL: BENCHMARK CEGO vs SRE BASELINE    ")
         print(f"================================================================")
         print(f"Parâmetros: {self.target_rounds} baterias | Aceleração temporal: {self.time_scale}x")
         
-        self.round_evidence_path = Path("artifacts" if os.path.isdir("artifacts") else ".") / "benchmark_round_evidence.jsonl"
-        self.round_evidence_path.write_text("", encoding="utf-8")
         results = []
         for r in range(1, self.target_rounds + 1):
             res = await self.run_single_round(r)
@@ -329,22 +361,8 @@ class BenchmarkOrchestrator:
             ]
         }
 
-        # Write to both working dir and artifacts dir if mounted in Docker
-        target_dirs = ["."]
-        if os.path.isdir("artifacts"):
-            target_dirs.append("artifacts")
-
-        for tdir in target_dirs:
-            out_json = os.path.join(tdir, "benchmark_results.json")
-            out_html = os.path.join(tdir, "arkhe_benchmark_report.html")
-            try:
-                with open(out_json, "w", encoding="utf-8") as f:
-                    json.dump(summary_payload, f, indent=2, ensure_ascii=False)
-                print(f"\n[✓] Relatório salvo com sucesso em '{out_json}'")
-                generate_html_report(out_json, out_html)
-                print(f"[✓] Dossiê HTML interativo gerado em '{out_html}'")
-            except Exception as e:
-                print(f"[!] Erro ao salvar artefatos em '{tdir}': {e}")
+        dossier = self.evidence_writer.seal(summary_payload, generate_html_report)
+        print(f"EVIDENCE_SEALED {dossier}", flush=True)
 
 if __name__ == "__main__":
     scale = float(os.getenv("BENCHMARK_SCALE", sys.argv[1] if len(sys.argv) > 1 else 8.0))

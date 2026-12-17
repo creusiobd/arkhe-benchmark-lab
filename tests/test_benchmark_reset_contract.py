@@ -65,6 +65,7 @@ class TestBenchmarkRoundIsolation(unittest.IsolatedAsyncioTestCase):
         import json
         import tempfile
         from pathlib import Path
+        from experiment_evidence import ExperimentEvidenceWriter, JOURNAL
         snapshots = iter((snapshot(1), snapshot(2), snapshot(2, 2)))
 
         def handle(request):
@@ -76,12 +77,14 @@ class TestBenchmarkRoundIsolation(unittest.IsolatedAsyncioTestCase):
 
         with tempfile.TemporaryDirectory() as directory:
             benchmark = BenchmarkOrchestrator()
-            benchmark.round_evidence_path = Path(directory) / "benchmark_round_evidence.jsonl"
+            benchmark.evidence_writer = ExperimentEvidenceWriter(Path(directory), 1)
+            benchmark.evidence_writer.start({})
             async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
                 with patch("benchmark_runner.ManagedLoad", FakeLoad):
                     with self.assertRaisesRegex(RuntimeError, "client_attempt_count_mismatch"):
                         async with benchmark.managed_round(client, 1):
                             pass
-            evidence = json.loads(benchmark.round_evidence_path.read_text())
+            records = [json.loads(line) for line in (benchmark.evidence_writer.path / JOURNAL).read_text().splitlines()]
+            evidence = next(r["payload"] for r in records if r["event"] == "ROUND_EVIDENCE")
             self.assertIn("client_attempt_count_mismatch", evidence["reconciliation_failures"])
             self.assertEqual(evidence["final"]["admitted"], 2)
