@@ -49,6 +49,8 @@ def record_observation(label, res):
     print("E2E_EVIDENCE "+json.dumps(dict(label=label, traffic=obs["traffic"],
           outcomes=obs["outcomes"], resources=obs["resources"], runtime=obs["runtime"],
           mitigation=res["mitigation"], governance=sre,
+          sentinel={k:res.get("sentinel", {}).get(k) for k in ("triggered","trigger_reason","vector")},
+          recent_event_logs=res.get("event_logs", [])[:10],
           recent_failure_sample=failures), ensure_ascii=True, sort_keys=True), flush=True)
 
 
@@ -101,6 +103,9 @@ def test_closed_loop():
             record_observation("nominal_baseline",baseline)
             assert baseline["telemetry"]["traffic"]["unique_transactions_total"] >= 50, "Carga nominal insuficiente"
             assert not baseline["mitigation"]["active"], "Mitigação ativa antes do drift"
+            assert baseline["mitigation"]["pool_capacity"] == 30, "Pool alterado antes do drift"
+            assert not baseline["mitigation"]["fast_path_active"], "Bypass ativo antes do drift"
+            assert not baseline["mitigation"]["actions"], "Atuação registrada antes do drift"
 
             # 3. Injetar Drift Silencioso no Antifraude
             print("\n3. Injetando Caos: 2. Drift Silencioso (255ms, Demanda > Pool 30)...", flush=True)
@@ -146,6 +151,13 @@ def test_closed_loop():
             print("=" * 70, flush=True)
 
             validate_final(final_res,baseline)
+            for action_name in ("PREDICTIVE_HPA", "FAST_PATH_BYPASS"):
+                action = next(a for a in final_mit["actions"] if a["action"] == action_name)
+                evidence = action["evidence"]
+                confirmation = evidence["confirmation"]
+                assert evidence["trigger_reason"], "Atuação sem razão diagnóstica"
+                assert confirmation["confirmed"], "Atuação sem confirmação temporal"
+                assert confirmation["observed_persistence_ms"] >= 200, "Persistência insuficiente"
             print("\n✅ SUCESSO: Fechamento de ciclo comprovado matematicamente e operacionalmente!", flush=True)
 
 if __name__ == "__main__":
