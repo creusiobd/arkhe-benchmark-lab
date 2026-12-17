@@ -16,12 +16,54 @@ import time
 from typing import Dict, List, Optional
 import httpx
 import websockets
+try:
+    from .resilience_load import ManagedLoad
+except ImportError:
+    from resilience_load import ManagedLoad
 
 if sys.platform == "win32":
     try:
         sys.stdout.reconfigure(encoding="utf-8")
     except Exception:
         pass
+
+def reconcile(evidence, last_frame_errors):
+    try:
+        phases = evidence["phases"]
+        final = phases["drained"]
+        load = evidence["load"]
+        lc = load["counts"]
+        errors = final["outcomes"]["technical_error"]
+        attempts = final["admitted"]
+        return (
+            not any(k.endswith("_error") for k in evidence)
+            and set(phases) == {"reset", "before_drift", "last_frame", "drained"}
+            and len({s["generation"] for s in phases.values()}) == 1
+            and all(s["seed"] == evidence["seed"] for s in phases.values())
+            and len({s["pool_generation"] for s in phases.values()}) == 1
+            and all(s["admitted"] == s["terminal"] + s["active"] == s["attempts_total"]
+                    and s["terminal"] == sum(s["outcomes"].values()) for s in phases.values())
+            and phases["reset"]["admitted"] == 0
+            and 0 < phases["before_drift"]["admitted"] <= phases["last_frame"]["admitted"] <= attempts
+            and final["active"] == final["pool_waiters"] == 0
+            and final["pool_available"] == final["pool_capacity"]
+            and attempts == final["terminal"] == final["attempts_total"] == lc.get("attempts", 0)
+            and attempts > 0 and final["outcomes"]["unknown"] == 0
+            and final["error_records_dropped"] == 0 and errors >= last_frame_errors
+            and len(final["errors"]) == errors and load["drained"]
+            and len({e["ordinal"] for e in final["errors"]}) == errors
+            and all(e["generation"] == final["generation"] and e["reason"] and e["outcome"] == "technical_error" for e in final["errors"])
+            and lc.get("offered", 0) == lc.get("finished_transactions", -1)
+            and all(lc.get(k, 0) == 0 for k in ("transport_unknown", "client_error", "cancelled_tasks", "undrained"))
+            and sum(v for k, v in lc.items() if k.startswith("http_")) == attempts
+            and sum(v for k, v in lc.items() if k.startswith(("http_4", "http_5"))) == errors
+            and final["legacy_errors"] <= errors
+            and all(s["pool_available"] <= s["pool_capacity"] and s["pool_waiters"] >= 0
+                    for s in phases.values())
+        )
+    except (KeyError, TypeError, ValueError):
+        return False
+
 
 class ResilienceGateEvaluator:
     def __init__(
@@ -32,7 +74,8 @@ class ResilienceGateEvaluator:
         max_wq_ws: float = 0.25,
         max_p95_ms: float = 1500.0,
         min_lead_time_sec: float = 0.0,
-        sample_frames: int = 80
+        sample_frames: int = 80,
+        seed: int = 40101
     ):
         self.base_http = base_http
         self.base_ws = base_ws
@@ -41,6 +84,7 @@ class ResilienceGateEvaluator:
         self.max_p95_ms = max_p95_ms
         self.min_lead_time_sec = min_lead_time_sec
         self.sample_frames = sample_frames
+        self.seed = seed
 
     async def execute_gate(self) -> Dict:
         print("=" * 75)
@@ -51,42 +95,82 @@ class ResilienceGateEvaluator:
         print(f"Limites de Aceitação: max_rho <= {self.max_rho} | max_wq_ws <= {self.max_wq_ws} | max_p95 <= {self.max_p95_ms}ms")
         print("-" * 75)
 
-        async with httpx.AsyncClient(base_url=self.base_http, timeout=10.0) as client:
-            # 1. Reset para fábrica
-            print("[1/4] Resetando ambiente para estado nominal...")
-            try:
-                res = await client.post("/admin/chaos/reset")
-                print(f"      Status: {res.json().get('message')}")
-            except Exception as e:
-                print(f"❌ Falha ao conectar ao servidor ARKHÉ: {e}")
-                return {"passed": False, "error": f"Falha de conexão com o cluster: {e}"}
-
-            # 2. Ativar Mitigação Fechada para avaliar se a auto-cura está operacional no novo build
-            print("[2/4] Verificando se a auto-mitigação closed-loop está habilitada...")
-            live = (await client.get("/telemetry/live")).json()
-            if not live.get("mitigation", {}).get("enabled"):
-                await client.post("/admin/mitigation/toggle")
-            
-            # Estabiliza sob carga nominal
-            await client.post("/admin/chaos/scenario/nominal")
-            await asyncio.sleep(2.0)
-
-            # Injeta perturbação controlada de concorrência
-            print("[3/4] Injetando perturbação estocástica controlada (Drift/Ruptura)...")
-            await client.post("/admin/chaos/scenario/drift")
-
-        # 3. Amostragem em Alta Frequência via WebSocket
-        print(f"[4/4] Coletando {self.sample_frames} frames via WebSocket para cálculo de Lyapunov...")
         collected_frames = []
-        async with websockets.connect(self.base_ws) as ws:
-            for _ in range(self.sample_frames):
-                raw = await asyncio.wait_for(ws.recv(), timeout=5.0)
-                frame = json.loads(raw)
-                collected_frames.append(frame)
-
-        # Restaura ambiente
-        async with httpx.AsyncClient(base_url=self.base_http, timeout=5.0) as client:
-            await client.post("/admin/chaos/scenario/recover")
+        load = ManagedLoad(self.base_http, self.seed, 120.0)
+        producer = None
+        phases = {}
+        evidence = {"seed": self.seed, "target_tps": 120.0, "stochastic": True,
+                    "protocol": {"version": 1, "nominal_seconds": 2, "frames": self.sample_frames,
+                                 "max_rho": self.max_rho, "max_wq_ws": self.max_wq_ws,
+                                 "max_p95_ms": self.max_p95_ms, "zero_errors": True},
+                    "revision": os.getenv("GITHUB_SHA"), "python": sys.version.split()[0]}
+        async with httpx.AsyncClient(base_url=self.base_http, timeout=10.0,
+                                     trust_env=False) as client:
+            async def snapshot():
+                return (await client.get("/admin/experiment/evidence")).raise_for_status().json()
+            try:
+                print("[1/4] Verificando drenagem antes do reset...")
+                before = await snapshot()
+                if before["active"] or before["pool_waiters"] or before["pool_available"] != before["pool_capacity"]:
+                    raise RuntimeError("pre_reset_not_drained")
+                (await client.post("/admin/chaos/reset", params={"seed": self.seed})).raise_for_status()
+                phases["reset"] = await snapshot()
+                if phases["reset"]["admitted"] or phases["reset"]["active"]:
+                    raise RuntimeError("reset_not_isolated")
+                config = (await client.get("/admin/load/config")).raise_for_status().json()
+                if config["target_tps"] != 120.0 or not config["stochastic_mode"]:
+                    raise RuntimeError("unexpected_load_profile")
+                print("[2/4] Habilitando a mitigação sintética existente...")
+                live = (await client.get("/telemetry/live")).raise_for_status().json()
+                if not live.get("mitigation", {}).get("enabled"):
+                    (await client.post("/admin/mitigation/toggle")).raise_for_status()
+                (await client.post("/admin/chaos/scenario/nominal")).raise_for_status()
+                producer = asyncio.create_task(load.run())
+                await asyncio.wait_for(load.ready.wait(), timeout=5)
+                await asyncio.sleep(2.0)
+                phases["before_drift"] = await snapshot()
+                evidence["offers_before_drift"] = load.counts["offered"]
+                nominal = (await client.get("/telemetry/live")).raise_for_status().json()
+                if nominal["mitigation"]["active"]:
+                    raise RuntimeError("premature_mitigation")
+                if phases["before_drift"]["admitted"] < 50:
+                    raise RuntimeError("insufficient_nominal_load")
+                print("[3/4] Injetando drift...")
+                (await client.post("/admin/chaos/scenario/drift")).raise_for_status()
+                print(f"[4/4] Coletando {self.sample_frames} frames...")
+                async with websockets.connect(self.base_ws, open_timeout=5) as ws:
+                    for _ in range(self.sample_frames):
+                        frame = json.loads(await asyncio.wait_for(ws.recv(), timeout=5.0))
+                        if "telemetry" not in frame:
+                            raise RuntimeError("invalid_telemetry_frame")
+                        collected_frames.append(frame)
+                phases["last_frame"] = await snapshot()
+            except Exception as exc:
+                evidence["execution_error"] = type(exc).__name__ + ": " + str(exc)
+            finally:
+                load.stop.set()
+                if producer is not None:
+                    try:
+                        await asyncio.wait_for(producer, timeout=12)
+                    except Exception as exc:
+                        evidence["drain_error"] = type(exc).__name__
+                try:
+                    phases["drained"] = await snapshot()
+                except Exception as exc:
+                    evidence["snapshot_error"] = type(exc).__name__
+                evidence["load"] = load.report()
+                evidence["phases"] = phases
+                final = phases.get("drained")
+                if (final and not final["active"] and not final["pool_waiters"]
+                        and final["pool_available"] == final["pool_capacity"] and "reset" in phases
+                        and (producer is None or load.drained) and "drain_error" not in evidence):
+                    try:
+                        (await client.post("/admin/chaos/scenario/recover")).raise_for_status()
+                    except Exception as exc:
+                        evidence["cleanup_error"] = type(exc).__name__
+        if len(collected_frames) != self.sample_frames or not phases.get("drained"):
+            return {"passed": False, "error": "incomplete_experiment", "evidence": evidence,
+                    "checks": {"evidence_integrity": False}}
 
         # 4. Avaliação das Regras de Aceite do Gate
         latest = collected_frames[-1]
@@ -102,9 +186,12 @@ class ResilienceGateEvaluator:
         avg_wq_ws = sum(wq_ws_ratios) / len(wq_ws_ratios)
         max_p95 = max(p95_lats)
         final_p95 = p95_lats[-1]
-        total_errors = err_counts[-1]
-        sli_avail = latest["sre_governance"]["current_sli_availability_pct"]
-        budget_rem = latest["sre_governance"]["error_budget_remaining_pct"]
+        final = phases["drained"]
+        total_errors = final["outcomes"]["technical_error"]
+        attempts = final["admitted"]
+        sli_avail = max(0.0, round((1.0 - total_errors / max(1, attempts)) * 100, 3))
+        budget_rem = round(max(0.0, 100.0-min(100.0, total_errors/max(1.0, attempts*0.001)*100)), 1)
+        integrity = reconcile(evidence, err_counts[-1])
 
         # Critérios Estritos do Portão de Resiliência:
         check_errors = (total_errors == 0)
@@ -115,10 +202,11 @@ class ResilienceGateEvaluator:
         # O pool final deve estar estabilizado abaixo do limiar graças à mitigação
         check_rho = (final_rho <= self.max_rho or latest["mitigation"]["active"])
 
-        all_passed = all([check_errors, check_p95, check_sli, check_budget, check_wq_ws, check_rho])
+        all_passed = all([check_errors, check_p95, check_sli, check_budget, check_wq_ws, check_rho, integrity])
 
         result = {
             "passed": all_passed,
+            "evidence": evidence,
             "metrics": {
                 "total_frames": len(collected_frames),
                 "final_rho": round(final_rho, 4),
@@ -132,6 +220,7 @@ class ResilienceGateEvaluator:
                 "mitigation_active": latest["mitigation"]["active"]
             },
             "checks": {
+                "evidence_integrity": integrity,
                 "zero_technical_errors": check_errors,
                 "latency_p95_sla_compliant": check_p95,
                 "sli_availability_above_threshold": check_sli,
@@ -164,7 +253,8 @@ class ResilienceGateEvaluator:
 
 | Critério de Engenharia | Métrica Observada | Limiar / Restrição | Resultado |
 | :--- | :---: | :---: | :---: |
-| **Erros Técnicos HTTP 5xx** | **`{m.get('technical_errors', 0)}` falhas** | Tolerância Zero (`0`) | {"✅ PASS" if c.get('zero_technical_errors') else "❌ FAIL"} |
+| **Integridade da evidência** | Coorte drenada e reconciliada | Sem lacunas | {"✅ PASS" if c.get("evidence_integrity") else "❌ FAIL"} |
+| **Erros Técnicos HTTP** | **`{m.get('technical_errors', 0)}` falhas** | Tolerância Zero (`0`) | {"✅ PASS" if c.get('zero_technical_errors') else "❌ FAIL"} |
 | **Latência P95 (Cauda)** | **`{m.get('final_p95_ms', 0)} ms`** (Pico: `{m.get('max_p95_ms', 0)} ms`) | Máximo Admissível: `< 1500 ms` | {"✅ PASS" if c.get('latency_p95_sla_compliant') else "❌ FAIL"} |
 | **SLI de Disponibilidade** | **`{m.get('sli_availability_pct', 0):.3f}%`** | Meta Contratual: `≥ 99.90%` | {"✅ PASS" if c.get('sli_availability_above_threshold') else "❌ FAIL"} |
 | **Error Budget Preservado** | **`{m.get('error_budget_remaining_pct', 0):.1f}%`** | Mínimo Restante: `≥ 95.0%` | {"✅ PASS" if c.get('error_budget_preserved') else "❌ FAIL"} |
@@ -175,7 +265,7 @@ class ResilienceGateEvaluator:
 
 ### 🧠 Diagnóstico de Engenharia
 
-{"🎉 **Nenhuma regressão de resiliência detectada.** O novo build demonstrou comportamento estável na Bacia de Lyapunov sob estresse estocástico e está homologado para promoção de ambiente." if passed else "🚨 **Regressão de resiliência detectada!** O código do Pull Request causou inflação de filas ou estouro do Error Budget sob carga. O deploy foi bloqueado para proteger os contratos de SLA de produção."}
+{"🎉 **Nenhuma regressão de resiliência detectada.** O novo build demonstrou comportamento estável na Bacia de Lyapunov sob estresse estocástico e está homologado para promoção de ambiente." if passed else "🚨 **Regressão de resiliência detectada!** Os critérios experimentais não foram satisfeitos; a causa exige comparação e evidência. O deploy foi bloqueado para proteger os contratos de SLA de produção."}
 
 ---
 *Relatório gerado automaticamente pelo ARKHÉ CI/CD Resilience Gate.*
@@ -190,6 +280,7 @@ async def main_async():
     parser.add_argument("--max-wq-ws", type=float, default=0.25)
     parser.add_argument("--max-p95-ms", type=float, default=1500.0)
     parser.add_argument("--frames", type=int, default=80)
+    parser.add_argument("--seed", type=int, default=40101)
     parser.add_argument("--output-markdown", default=os.getenv("GITHUB_STEP_SUMMARY"))
     parser.add_argument("--output-json", default="resilience_gate_report.json")
 
@@ -201,10 +292,15 @@ async def main_async():
         max_rho=args.max_rho,
         max_wq_ws=args.max_wq_ws,
         max_p95_ms=args.max_p95_ms,
-        sample_frames=args.frames
+        sample_frames=args.frames,
+        seed=args.seed
     )
 
-    result = await evaluator.execute_gate()
+    try:
+        result = await evaluator.execute_gate()
+    except Exception as exc:
+        result = {"passed": False, "error": "gate_execution_error",
+                  "detail": type(exc).__name__, "checks": {"evidence_integrity": False}}
     md_report = evaluator.generate_markdown_report(result)
 
     # Imprime no console
@@ -215,7 +311,7 @@ async def main_async():
     else:
         print("❌ ARKHÉ RESILIENCE GATE: REPROVADO! (Deploy Bloqueado)")
     print("=" * 75)
-    print(f"Erros: {result['metrics']['technical_errors']} | P95: {result['metrics']['final_p95_ms']}ms | SLI: {result['metrics']['sli_availability_pct']}% | Budget: {result['metrics']['error_budget_remaining_pct']}%")
+    print("GATE_EVIDENCE "+json.dumps(result, ensure_ascii=False, sort_keys=True))
 
     # Salva relatório JSON
     if args.output_json:

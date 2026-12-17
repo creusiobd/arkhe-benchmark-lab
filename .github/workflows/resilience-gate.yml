@@ -44,21 +44,14 @@ jobs:
           
           # Aguarda inicialização do servidor
           for i in {1..20}; do
-            if curl -s http://127.0.0.1:8080/telemetry/live > /dev/null; then
+            if curl --fail --silent http://127.0.0.1:8080/admin/experiment/evidence > /dev/null; then
               echo "✓ Servidor ARKHÉ online e saudável!"
               break
             fi
             echo "Aguardando servidor subir (tentativa $i)..."
             sleep 1
           done
-
-      - name: Start Continuous Synthetic Load Generator (120 TPS)
-        run: |
-          export TARGET_URL="http://127.0.0.1:8080/v1/charge"
-          export TARGET_TPS="120.0"
-          python load_gen.py &
-          echo "LOADGEN_PID=$!" >> $GITHUB_ENV
-          sleep 2
+          curl --fail --silent http://127.0.0.1:8080/admin/experiment/evidence > /dev/null
 
       - name: Execute ARKHÉ Resilience Gate
         run: |
@@ -69,6 +62,7 @@ jobs:
             --max-wq-ws 0.25 \
             --max-p95-ms 1500.0 \
             --frames 100 \
+            --seed 40101 \
             --output-markdown "$GITHUB_STEP_SUMMARY" \
             --output-json "resilience_gate_report.json"
 
@@ -86,4 +80,3 @@ jobs:
         if: always()
         run: |
           kill -9 $SERVER_PID 2>/dev/null || true
-          kill -9 $LOADGEN_PID 2>/dev/null || true
