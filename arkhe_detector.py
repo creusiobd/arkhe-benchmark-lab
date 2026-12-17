@@ -127,3 +127,48 @@ class ArkheTrajectoryEngine:
             rules_violated_count=0,
             heuristic_severity_score=0.0
         )
+
+class MitigationConfirmation:
+    """Temporal authorization gate for the lab actuator, not an alert filter.
+
+    Use monotonic observation times. A transient candidate or a gap in
+    observations cannot authorize an autonomous intervention.
+    """
+    MIN_PERSISTENCE_NS = 200_000_000
+    MAX_OBSERVATION_GAP_NS = 150_000_000
+
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self._first_ns: Optional[int] = None
+        self._last_ns: Optional[int] = None
+        self.confirmed = False
+
+    @property
+    def duration_ms(self) -> float:
+        if self._first_ns is None or self._last_ns is None:
+            return 0.0
+        return (self._last_ns - self._first_ns) / 1_000_000
+
+    def observe(self, triggered: bool, now_ns: int) -> bool:
+        if not triggered:
+            self.reset()
+            return False
+        if self._last_ns is not None:
+            gap = now_ns - self._last_ns
+            if gap < 0 or gap > self.MAX_OBSERVATION_GAP_NS:
+                self.reset()
+        if self._first_ns is None:
+            self._first_ns = now_ns
+        self._last_ns = now_ns
+        self.confirmed = now_ns - self._first_ns >= self.MIN_PERSISTENCE_NS
+        return self.confirmed
+
+    def evidence(self) -> dict:
+        return {
+            "confirmed": self.confirmed,
+            "observed_persistence_ms": round(self.duration_ms, 3),
+            "required_persistence_ms": self.MIN_PERSISTENCE_NS / 1_000_000,
+            "max_observation_gap_ms": self.MAX_OBSERVATION_GAP_NS / 1_000_000,
+        }

@@ -29,7 +29,7 @@ from opentelemetry.sdk.trace.export import BatchSpanProcessor, ConsoleSpanExport
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from opentelemetry.trace import Status, StatusCode
 
-from arkhe_detector import ArkheTrajectoryEngine
+from arkhe_detector import ArkheTrajectoryEngine, MitigationConfirmation
 from traditional_monitor import TraditionalSREMonitor
 
 # --- INSTRUMENTAÇÃO OPENTELEMETRY ---
@@ -204,6 +204,7 @@ class SimulationEnvironment:
         self.add_log("Sistema iniciado em modo nominal (45ms).")
 
         # --- CONTROLE DA MITIGAÇÃO AUTÔNOMA (CLOSED-LOOP SELF-HEALING) ---
+        self.mitigation_confirmation = MitigationConfirmation()
         self.mitigation_enabled: bool = False
         self.mitigation_active: bool = False
         self.mitigation_fast_path_active: bool = False
@@ -676,8 +677,15 @@ async def build_telemetry_payload() -> dict:
         sim_env.add_log(f"SRE TRADICIONAL: Alarme violado! {trad_res.trigger_rule}", "danger")
 
     # 3. FECHAMENTO DE CICLO (CLOSED-LOOP AUTONOMOUS REMEDIATION)
-    if sim_env.mitigation_enabled and arkhe_res.triggered:
-        if not sim_env.mitigation_active:
+    # Advisory detection stays immediate; autonomous action needs consecutive
+    # positive observations over real elapsed monotonic time.
+    if sim_env.mitigation_enabled and not sim_env.mitigation_active:
+        if sim_env.mitigation_confirmation.observe(arkhe_res.triggered, time.monotonic_ns()):
+            decision_evidence = {
+                "trigger_reason": arkhe_res.trigger_reason,
+                "vector": dict(arkhe_res.vector),
+                "confirmation": sim_env.mitigation_confirmation.evidence(),
+            }
             sim_env.mitigation_active = True
             sim_env.mitigation_fast_path_active = True
             antifraud_pool.scale_to(60)
@@ -686,12 +694,14 @@ async def build_telemetry_payload() -> dict:
             sim_env.mitigation_actions.appendleft({
                 "timestamp": time.strftime("%H:%M:%S"),
                 "action": "PREDICTIVE_HPA",
-                "detail": "Capacidade expandida para 60 slots antes da exaustão"
+                "detail": "Capacidade expandida para 60 slots antes da exaustão",
+                "evidence": decision_evidence,
             })
             sim_env.mitigation_actions.appendleft({
                 "timestamp": time.strftime("%H:%M:%S"),
                 "action": "FAST_PATH_BYPASS",
-                "detail": "70% do tráfego roteado para cache inteligente (12ms)"
+                "detail": "70% do tráfego roteado para cache inteligente (12ms)",
+                "evidence": decision_evidence,
             })
 
     # 4. Calcula antecedência operacional (Lead Time)
@@ -1032,6 +1042,7 @@ async def build_telemetry_payload() -> dict:
             "traditional_alert_triggered": trad_res.triggered
         },
         "mitigation": {
+            "confirmation": sim_env.mitigation_confirmation.evidence(),
             "enabled": sim_env.mitigation_enabled,
             "active": sim_env.mitigation_active,
             "fast_path_active": sim_env.mitigation_fast_path_active,
@@ -1164,6 +1175,7 @@ async def toggle_stochastic_mode():
 
 @app.post("/admin/mitigation/toggle")
 async def toggle_mitigation():
+    sim_env.mitigation_confirmation.reset()
     sim_env.mitigation_enabled = not sim_env.mitigation_enabled
     if not sim_env.mitigation_enabled:
         sim_env.mitigation_active = False
@@ -1184,6 +1196,7 @@ async def trigger_scenario(scenario_name: str):
     # Reset alert timestamps e histórico para isolamento temporal limpo entre cenários
     sim_env.t_sentinel_alert = None
     sim_env.t_sre_alert = None
+    sim_env.mitigation_confirmation.reset()
     sim_env.arkhe_engine = ArkheTrajectoryEngine()
     sim_env.traditional_monitor = TraditionalSREMonitor(sustained_checks_required=2)
     
@@ -1298,6 +1311,7 @@ async def reset_simulation():
     sim_env.recent_latencies.clear()
     sim_env.recent_journeys.clear()
     sim_env.mitigation_actions.clear()
+    sim_env.mitigation_confirmation.reset()
     sim_env.arkhe_engine = ArkheTrajectoryEngine()
     sim_env.traditional_monitor = TraditionalSREMonitor(sustained_checks_required=2)
     sim_env.add_log("Reset geral executado com sucesso.", "info")
