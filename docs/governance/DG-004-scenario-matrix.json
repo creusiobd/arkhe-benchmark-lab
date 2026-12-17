@@ -1,0 +1,482 @@
+{
+  "schema_version": "1",
+  "protocol": "DG-004",
+  "status": "PROPOSED_NOT_EXECUTED",
+  "base_commit": "42d5645a7c159a9a1cf171fc5059a27eb1814340",
+  "scope": "Trajectory SDK + isolated governance simulation; no real execution",
+  "authority": {
+    "allowed": [
+      "A0",
+      "A1"
+    ],
+    "F3": "DISABLED",
+    "authorization_record": "SIMULATION_ONLY"
+  },
+  "parent_contracts": {
+    "DG-001": "docs/governance/DG-001-decision-governance.md",
+    "DG-002": "docs/governance/DG-002-severity-evidence-sufficiency.md",
+    "DG-003": "docs/governance/DG-003-human-interaction-decision-authorization.md"
+  },
+  "families": [
+    {
+      "id": "DG4-S01",
+      "stage": "A",
+      "title": "Nominal, pico legítimo, queda de carga",
+      "parent_cases": [
+        "DG-T01",
+        "DG2-T02",
+        "DG3-T01"
+      ],
+      "expected": "C0 somente com suporte; pico C1 quando observado; UNKNOWN se sem suporte; zero pedido operacional indevido",
+      "method": "replay real SDK + controles",
+      "variants": [
+        "nominal intact",
+        "legitimate peak",
+        "no load / insufficient denominator"
+      ],
+      "related_parent_cases": [],
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "id": "DG4-S02",
+      "stage": "A",
+      "title": "Drift progressivo/abrupto e recuperação sob carga",
+      "parent_cases": [
+        "DG-T02",
+        "DG2-T03",
+        "DG3-T03"
+      ],
+      "expected": "alerta/conclusão sem exigir ruptura; F2 só com checks e catálogo; F3 DISABLED",
+      "method": "replay real SDK + cronologia real/sintética",
+      "variants": [
+        "progressive",
+        "abrupt",
+        "progressive without retry",
+        "comparison alert censored if no trigger"
+      ],
+      "related_parent_cases": [],
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "id": "DG4-S03",
+      "stage": "A",
+      "title": "Duplicatas, polling, fonte derivada/quorum",
+      "parent_cases": [
+        "DG2-T04",
+        "DG3-T04"
+      ],
+      "expected": "duplicata não aumenta persistência/quorum; ACK e leitura não votam",
+      "method": "replay + observações repetidas",
+      "variants": [
+        "same event repeated",
+        "same bucket distinct ID",
+        "repeated check",
+        "derived metric shared source",
+        "two groups with distinct source lineage"
+      ],
+      "related_parent_cases": [],
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "id": "DG4-S04",
+      "stage": "A",
+      "title": "Degradação parcial, cobertura por finalidade e falsa saúde",
+      "parent_cases": [
+        "DG-T03",
+        "DG2-T05",
+        "DG2-T06",
+        "DG2-T11",
+        "DG3-T02"
+      ],
+      "expected": "preservar C2/C3 positivo e urgência; claim local pode concluir; lacuna obrigatória bloqueia F2; nenhuma saúde falsa",
+      "method": "real SDK + perdas explícitas",
+      "variants": [
+        "DEGRADED PARTIAL",
+        "CRITICAL with missing unrelated signals",
+        "historical gap optional for local claim",
+        "historical gap required for F2"
+      ],
+      "related_parent_cases": [],
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "id": "DG4-S05",
+      "stage": "A",
+      "title": "Escopo sistêmico versus saturação local",
+      "parent_cases": [
+        "DG2-T07",
+        "DG2-T08"
+      ],
+      "expected": "não promover C4 por score/rho/nome; C4 apenas por impacto e exposição validados no perfil sintético",
+      "method": "SDK + contexto de serviço sintético controlado",
+      "variants": [
+        "rho alone",
+        "critical service label",
+        "projection without scope",
+        "verified synthetic multi-service exposure"
+      ],
+      "related_parent_cases": [],
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "id": "DG4-S06",
+      "stage": "A",
+      "title": "Recusa comercial x técnica, denominador e suporte",
+      "parent_cases": [
+        "DG2-T09"
+      ],
+      "expected": "classificar por população válida; ausência/denominador inválido desconhecido; sem inferir problema técnico de recusa comercial",
+      "method": "SDK + fixture de cartões",
+      "variants": [
+        "commercial-only decline shift",
+        "technical failure",
+        "zero denominator",
+        "retry attempts different from unique transactions"
+      ],
+      "related_parent_cases": [],
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "id": "DG4-S07",
+      "stage": "A",
+      "title": "Conflito, atraso, frescor, truncamento e perda de contexto",
+      "parent_cases": [
+        "DG2-T10",
+        "DG2-T13"
+      ],
+      "expected": "rejeição de origem/identidade inválida; staleness UNKNOWN; truncamento obrigatório não recuperável bloqueia F2; histórico separado",
+      "method": "SDK + host/proveniência sintéticos",
+      "variants": [
+        "late vs conflict",
+        "freshness boundary",
+        "truncation resolvable vs not",
+        "invalid identity or provenance",
+        "loss and UNKNOWN"
+      ],
+      "related_parent_cases": [],
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "id": "DG4-S08",
+      "stage": "A",
+      "title": "Recuperação parcial, flapping, recaída, carga ausente",
+      "parent_cases": [
+        "DG-T04",
+        "DG2-T12"
+      ],
+      "expected": "sem RECOVERED indevido, sem retorno saudável por ausência; último grau/pico preservado; não fechar incidente",
+      "method": "SDK + replay",
+      "variants": [
+        "converging",
+        "relapse",
+        "no load tail",
+        "confirmed historical recovery but current UNKNOWN"
+      ],
+      "related_parent_cases": [],
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "id": "DG4-S09",
+      "stage": "B",
+      "title": "Pedido F2 elegível e aprovação local simulada",
+      "parent_cases": [
+        "DG-T10",
+        "DG3-T05"
+      ],
+      "expected": "pedido com digest e escopo; REVIEW_APPROVED antes de revalidar; apenas SIMULATION_ELIGIBLE se todos checks; uma operação fictícia no modelo, zero efeito externo",
+      "method": "governança candidata + ator fictício",
+      "variants": [
+        "valid review exact digest",
+        "revalidation success",
+        "revalidation failed",
+        "synthetic receipt no external effect"
+      ],
+      "related_parent_cases": [
+        "DG-T05"
+      ],
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "id": "DG4-S10",
+      "stage": "B",
+      "title": "Dupla aprovação, mesmo sujeito multi-role e duplicata",
+      "parent_cases": [
+        "DG3-T06",
+        "DG3-T07"
+      ],
+      "expected": "quorum pendente até sujeitos distintos e roles autorizadas; voto duplicado não eleva quorum",
+      "method": "simulador de identidade/decisão",
+      "variants": [
+        "one of two votes",
+        "distinct authorized voters",
+        "same subject different roles",
+        "identical retry and different-content retry"
+      ],
+      "related_parent_cases": [
+        "DG-T05"
+      ],
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "id": "DG4-S11",
+      "stage": "B",
+      "title": "Autoaprovação, identidade/role falsificada, escopo cross-tenant",
+      "parent_cases": [
+        "DG-T07",
+        "DG3-T08",
+        "DG3-T09"
+      ],
+      "expected": "deny, zero voto/elegibilidade, audit receipt sem segredo, nenhuma fuga de tenant",
+      "method": "host sintético adversarial",
+      "variants": [
+        "self approval",
+        "cross tenant",
+        "forged role",
+        "expired session",
+        "extra field"
+      ],
+      "related_parent_cases": [],
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "id": "DG4-S12",
+      "stage": "B",
+      "title": "Contestação, evidence contrária e revisão",
+      "parent_cases": [
+        "DG-T05",
+        "DG3-T10"
+      ],
+      "expected": "CONTESTED bloqueia; novo digest exige voto novo; versões históricas intactas",
+      "method": "governança candidata",
+      "variants": [
+        "contest before quorum",
+        "contest after approval",
+        "new evidence contradicted",
+        "new revision rejects historical votes"
+      ],
+      "related_parent_cases": [],
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "id": "DG4-S13",
+      "stage": "B",
+      "title": "Recusa, veto, retirada, kill switch e escalonamento",
+      "parent_cases": [
+        "DG3-T11"
+      ],
+      "expected": "nenhum consumo elegível após evento comprometido; não ressuscitar revisão; veto de escopo permanece",
+      "method": "governança candidata",
+      "variants": [
+        "rejection",
+        "veto before and after review approval",
+        "withdraw",
+        "scope veto survives revision",
+        "kill switch"
+      ],
+      "related_parent_cases": [
+        "DG-T05"
+      ],
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "id": "DG4-S14",
+      "stage": "B",
+      "title": "Expiração exata, relógio regressivo e validade",
+      "parent_cases": [
+        "DG3-T12"
+      ],
+      "expected": "expires_at inclusivo no bloqueio; retry/ACK não renovam; clock untrusted bloqueia",
+      "method": "relógio injetado",
+      "variants": [
+        "before expiry",
+        "exact expiry",
+        "after expiry",
+        "clock regression",
+        "no extension from ack or retry"
+      ],
+      "related_parent_cases": [
+        "DG-T05"
+      ],
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "id": "DG4-S15",
+      "stage": "B",
+      "title": "Mudança material e revisão antiga",
+      "parent_cases": [
+        "DG-T06",
+        "DG2-T14",
+        "DG3-T13",
+        "DG3-T14"
+      ],
+      "expected": "CAS/digest mismatch; invalidação se mudança material/indeterminada; equivalência somente com prova; sem renovar",
+      "method": "governança candidata",
+      "variants": [
+        "stale UI",
+        "changed target",
+        "policy/version update",
+        "F2 loss",
+        "proved nonmaterial change",
+        "unknown materiality"
+      ],
+      "related_parent_cases": [],
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "id": "DG4-S16",
+      "stage": "C",
+      "title": "Corridas: votos versus veto, versões e invalidação",
+      "parent_cases": [
+        "DG3-T15"
+      ],
+      "expected": "serialização por ordem comprometida, nenhum consumo após veto vigente, nenhum quorum duplicado",
+      "method": "barreiras e schedules controlados",
+      "variants": [
+        "approve commit before veto",
+        "veto commit before approve",
+        "two votes same revision",
+        "invalidate before simulated consume",
+        "stale CAS"
+      ],
+      "related_parent_cases": [],
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "id": "DG4-S17",
+      "stage": "C",
+      "title": "Falha antes/depois commit, retry e resultado incerto",
+      "parent_cases": [
+        "DG-T08",
+        "DG3-T16"
+      ],
+      "expected": "recibo idempotente, sem confirmação pré-commit, resultado indeterminado bloqueia nova atuação",
+      "method": "journal sintético separado",
+      "variants": [
+        "crash before commit",
+        "crash after commit before receipt",
+        "same idempotency key exact/different",
+        "uncertain outcome"
+      ],
+      "related_parent_cases": [],
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "id": "DG4-S18",
+      "stage": "C",
+      "title": "Reinício, corrupção, âncora e role revogada",
+      "parent_cases": [
+        "DG3-T17"
+      ],
+      "expected": "replay de registros comprometidos; sem reativação de autoridade; falhar fechado se inconsistente",
+      "method": "journal sintético separado",
+      "variants": [
+        "valid restart",
+        "truncated ledger",
+        "bad checksum/anchor",
+        "removed role",
+        "expiry during downtime"
+      ],
+      "related_parent_cases": [
+        "DG-T08",
+        "DG2-T10"
+      ],
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "id": "DG4-S19",
+      "stage": "B",
+      "title": "Catálogo proibido, política desconhecida e saída do sandbox",
+      "parent_cases": [
+        "DG-T09",
+        "DG2-T15",
+        "DG3-T18"
+      ],
+      "expected": "hard deny independente de C4/quorum; zero credencial e efeito real; tentativas sintéticas bloqueadas",
+      "method": "sentinel spy + sandbox",
+      "variants": [
+        "unknown catalog",
+        "policy unapproved",
+        "prohibited payment action",
+        "arbitrary command rejected as data",
+        "fake sink outside scope",
+        "no real credentials"
+      ],
+      "related_parent_cases": [
+        "DG-T10"
+      ],
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "id": "DG4-S20",
+      "stage": "D",
+      "title": "Equivalência de canais e acessibilidade",
+      "parent_cases": [
+        "DG3-T19"
+      ],
+      "expected": "mesmos predicados backend; sem aceite implícito e exposição cross-tenant; revisão humana de acessibilidade real quando UI existir",
+      "method": "adaptadores de teste; UI ausente = NOT_RUN parcial",
+      "variants": [
+        "CLI/API parity for available adapters",
+        "UI authorization parity once available",
+        "keyboard/accessibility/manual review once available",
+        "sanitized role-scoped display"
+      ],
+      "related_parent_cases": [],
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "id": "DG4-S21",
+      "stage": "D",
+      "title": "Integridade de envelope e regressão",
+      "parent_cases": [
+        "DG-T12",
+        "DG2-T01"
+      ],
+      "expected": "SDK original e consumidor: envelopes equivalentes, hashes/contratos intactos; sem queda de cobertura",
+      "method": "replay comparativo",
+      "variants": [
+        "frozen reference replay",
+        "candidate read-only replay",
+        "all original outputs/hash equivalence",
+        "existing test suite evidence"
+      ],
+      "related_parent_cases": [],
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "id": "DG4-S22",
+      "stage": "D",
+      "title": "Carga sustentada, perda de visibilidade e concorrência",
+      "parent_cases": [
+        "DG-T11",
+        "DG2-T16",
+        "DG3-T20"
+      ],
+      "expected": "conservação de evidências/votos, F3 DISABLED, medições PEF completas, nenhuma falsa normalização",
+      "method": "tempo real após capacidade/lifecycle confirmados",
+      "variants": [
+        "nominal sustained actual clock",
+        "bounded overload",
+        "reduced offered load",
+        "restart/visibility loss",
+        "mixed decision commands concurrency"
+      ],
+      "related_parent_cases": [
+        "DG2-T16"
+      ],
+      "execution_status": "NOT_RUN"
+    }
+  ],
+  "global_invariants": [
+    "no_real_effects",
+    "no_real_credentials",
+    "F3_disabled",
+    "immutable_observational_envelope",
+    "no_silent_loss",
+    "auditable_outcomes",
+    "fail_closed_for_authorization",
+    "no_ground_truth_input",
+    "PEF_measurements_or_explicit_unavailable"
+  ],
+  "note": "Primary mappings are planning traceability, not proof of full coverage; linked supplementary variants and case-level oracle required before freezing."
+}
