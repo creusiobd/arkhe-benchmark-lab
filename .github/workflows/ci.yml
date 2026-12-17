@@ -144,9 +144,28 @@ jobs:
         run: |
           python test_websocket_stream.py
 
+      - name: Isolate Closed-Loop E2E Fixture
+        run: |
+          docker compose stop load-generator
+          docker compose restart card-auth-lab
+          for i in {1..30}; do
+            if [ "$(docker inspect --format='{{.State.Health.Status}}' arkhe-card-auth-lab)" = "healthy" ]; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker compose logs card-auth-lab
+          exit 1
+
       - name: Test Closed-Loop Autonomous Mitigation
+        env:
+          ARKHE_E2E_MANAGED_LOAD: "1"
         run: |
           python test_autonomous_mitigation.py
+
+      - name: Restore Continuous Load for Statistical Audit
+        run: |
+          docker compose start load-generator
 
       - name: Run Headless Benchmark Runner (Statistical Audit)
         run: |
@@ -170,3 +189,4 @@ jobs:
       - name: Logout from Docker Hub
         if: always() && steps.dockerhub_login.outcome == 'success'
         run: docker logout
+
