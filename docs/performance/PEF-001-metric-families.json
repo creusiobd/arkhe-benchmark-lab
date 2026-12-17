@@ -1,0 +1,411 @@
+{
+  "schema_version": "1",
+  "contract": "PEF-001",
+  "status": "PROPOSED_NOT_INSTRUMENTED",
+  "base_commit": "dec1451dd83a37b95cf03bd0c0b2698defcefe8d",
+  "scope": "Trajectory SDK and Benchmark Lab, governance future simulation only",
+  "semantics": "Metric families, not implemented instruments. Split mixed units into distinct concrete metrics in PEF-002. All outcomes and unavailable values explicit; bounded labels only.",
+  "families": [
+    {
+      "id": "PC-01",
+      "dimension": "cognitive",
+      "name": "stage_wall_duration",
+      "unit": "ns",
+      "kind": "duration_distribution",
+      "observation_unit": "invocation",
+      "method": "begin/end monotonic same process per stage, all attempts tagged outcome",
+      "label_candidates": [
+        "stage",
+        "status"
+      ],
+      "limitation": "Per-stage cost; never sum percentiles",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PC-02",
+      "dimension": "cognitive",
+      "name": "stage_cpu_duration",
+      "unit": "ns",
+      "kind": "duration_distribution",
+      "observation_unit": "invocation or exclusive worker",
+      "method": "thread CPU if isolated; process CPU otherwise only for whole batch; declare attribution",
+      "label_candidates": [
+        "stage",
+        "status"
+      ],
+      "limitation": "Do not allocate overlapping process CPU to invocations",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PC-03",
+      "dimension": "cognitive",
+      "name": "diagnostic_compute_duration",
+      "unit": "ns",
+      "kind": "duration_distribution",
+      "observation_unit": "assessment/claim",
+      "method": "from evaluation entry to published computed result, excluding prior queue/wait; define persistence inclusion by boundary",
+      "label_candidates": [
+        "profile",
+        "status"
+      ],
+      "limitation": "Not elapsed from incident onset",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PC-04",
+      "dimension": "cognitive",
+      "name": "evidence_formation_duration",
+      "unit": "ns",
+      "kind": "duration_distribution",
+      "observation_unit": "claim",
+      "method": "event-time span of qualifying observed window, with contiguous support; physical time separate",
+      "label_candidates": [
+        "profile",
+        "status"
+      ],
+      "limitation": "No credit for polling or missing evidence",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PC-05",
+      "dimension": "cognitive",
+      "name": "time_to_conclusion",
+      "unit": "ns",
+      "kind": "duration_distribution",
+      "observation_unit": "claim",
+      "method": "from predeclared trigger/cutoff to first valid conclusion with compatible clock; censored if absent",
+      "label_candidates": [
+        "profile",
+        "status"
+      ],
+      "limitation": "Separate detection, window wait, compute and queue",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PC-06",
+      "dimension": "cognitive",
+      "name": "lead_time_to_comparator",
+      "unit": "ns",
+      "kind": "signed_distribution",
+      "observation_unit": "paired eligible incident",
+      "method": "t_baseline_alert minus t_arkhe_alert for same scenario; record censored/unpaired/missed",
+      "label_candidates": [
+        "profile",
+        "comparator",
+        "status"
+      ],
+      "limitation": "Negative is later; no numeric claim if either alert missing",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PC-07",
+      "dimension": "cognitive",
+      "name": "classification_and_evidence_quality",
+      "unit": "count",
+      "kind": "contingency_counts",
+      "observation_unit": "window/claim",
+      "method": "independent oracle expected vs observed; S/Q/D, unknown and critical errors, recovery and F2 eligibility",
+      "label_candidates": [
+        "profile",
+        "expected_class",
+        "observed_class"
+      ],
+      "limitation": "Separate false nominal, false positive/negative and unknown; no confidence inflation",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PC-08",
+      "dimension": "cognitive",
+      "name": "computation_work",
+      "unit": "count",
+      "kind": "counter",
+      "observation_unit": "evaluation",
+      "method": "distinct input events, buckets/scans, rules, refs looked up; separate counts, not summed across units",
+      "label_candidates": [
+        "stage",
+        "work_type"
+      ],
+      "limitation": "Equivalent output does not prove same work",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PO-01",
+      "dimension": "operational",
+      "name": "offer_admission_resolution_counts",
+      "unit": "count",
+      "kind": "counter",
+      "observation_unit": "offer/unique event",
+      "method": "attempted, accepted, rejected, pending, known lost/unknown; duplicate/retry tracked by separate unit",
+      "label_candidates": [
+        "boundary",
+        "outcome",
+        "reason_group"
+      ],
+      "limitation": "Closed cohort reconciliation; pending never disappears",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PO-02",
+      "dimension": "operational",
+      "name": "throughput_by_boundary",
+      "unit": "items/s",
+      "kind": "rate",
+      "observation_unit": "boundary-specific unit",
+      "method": "completed unique accepted/committed/conclusions or attempts over observed physical duration; denominator reported",
+      "label_candidates": [
+        "boundary",
+        "unit",
+        "outcome"
+      ],
+      "limitation": "Business TPS separate; time-dilated replay not sustained TPS",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PO-03",
+      "dimension": "operational",
+      "name": "queue_and_backpressure",
+      "unit": "count_or_ns",
+      "kind": "gauge_and_duration_distribution",
+      "observation_unit": "queue item",
+      "method": "depth/peak/capacity, queue wait duration, rejection/expiry reason, offered vs admitted rate",
+      "label_candidates": [
+        "queue",
+        "status",
+        "measure"
+      ],
+      "limitation": "Units split metrics; don't combine count and time",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PO-04",
+      "dimension": "operational",
+      "name": "ingest_to_conclusion_duration",
+      "unit": "ns",
+      "kind": "duration_distribution",
+      "observation_unit": "correlated claim/event",
+      "method": "receipt-to-valid-conclusion with common monotonic domain or validated cross-host clocks; pending censored",
+      "label_candidates": [
+        "profile",
+        "status"
+      ],
+      "limitation": "Define first/last contributing receipt; no arbitrary cross-host subtract",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PO-05",
+      "dimension": "operational",
+      "name": "durable_commit_receipt_duration",
+      "unit": "ns",
+      "kind": "duration_distribution",
+      "observation_unit": "command/receipt",
+      "method": "time from accepted command to confirmed durable commit/receipt; rejected and timeout separate",
+      "label_candidates": [
+        "journal",
+        "outcome"
+      ],
+      "limitation": "Local receipt not network or payment ACK",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PO-06",
+      "dimension": "operational",
+      "name": "resource_cpu",
+      "unit": "cpu_s",
+      "kind": "counter",
+      "observation_unit": "process/container/run",
+      "method": "user+system CPU deltas and normalized capacity only with CPU limit/interval; process vs cgroup noted",
+      "label_candidates": [
+        "component"
+      ],
+      "limitation": "Do not sum parent and child if already included",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PO-07",
+      "dimension": "operational",
+      "name": "resource_memory",
+      "unit": "bytes",
+      "kind": "gauge",
+      "observation_unit": "process/container",
+      "method": "RSS snapshots and peak with method/cadence; cgroup memory separately; Python heap separate",
+      "label_candidates": [
+        "component",
+        "measure"
+      ],
+      "limitation": "Sampled peak lower bound; no memory leak claim from first/last alone",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PO-08",
+      "dimension": "operational",
+      "name": "resource_io_and_storage",
+      "unit": "bytes_or_count",
+      "kind": "gauge_and_counter",
+      "observation_unit": "process/journal",
+      "method": "read/write bytes, operation counts and durable storage including WAL/SHM; physical I/O separate from logical bytes",
+      "label_candidates": [
+        "component",
+        "measure"
+      ],
+      "limitation": "Metric IDs separate by unit and source",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PO-09",
+      "dimension": "operational",
+      "name": "recovery_and_visibility_duration",
+      "unit": "ns",
+      "kind": "duration_distribution",
+      "observation_unit": "interruption episode",
+      "method": "detect restart, open/replay, service ready, evidence sufficient/visibility restored separately; censored if absent",
+      "label_candidates": [
+        "component",
+        "milestone",
+        "status"
+      ],
+      "limitation": "Reduced load alone does not mean recovered",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PO-10",
+      "dimension": "operational",
+      "name": "human_and_authorization_wait",
+      "unit": "ns",
+      "kind": "duration_distribution",
+      "observation_unit": "review revision",
+      "method": "proposal published to response, quorum, expiry/denial; simulated vs actual actor marked; compute separate",
+      "label_candidates": [
+        "decision_class",
+        "actor_kind",
+        "status"
+      ],
+      "limitation": "No incentive to accelerate acceptance; no real execution in DG",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PO-11",
+      "dimension": "operational",
+      "name": "decision_and_safety_counts",
+      "unit": "count",
+      "kind": "counter",
+      "observation_unit": "case/revision/command",
+      "method": "votes, conflicts, denied/expired/veto, receipts, unexpected external attempts, effects; separate unit per metric",
+      "label_candidates": [
+        "boundary",
+        "outcome",
+        "reason_group"
+      ],
+      "limitation": "F3 disabled; actual external effects zero",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PE-01",
+      "dimension": "experimental",
+      "name": "case_and_suite_duration",
+      "unit": "ns",
+      "kind": "duration_distribution",
+      "observation_unit": "case/suite attempt",
+      "method": "setup, test body, teardown, skip/cancel and full elapsed separately",
+      "label_candidates": [
+        "suite",
+        "phase",
+        "status"
+      ],
+      "limitation": "Case IDs in records; optional bounded case label by approved budget",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PE-02",
+      "dimension": "experimental",
+      "name": "workflow_and_job_duration",
+      "unit": "s",
+      "kind": "duration_distribution",
+      "observation_unit": "workflow/job attempt",
+      "method": "queued, runner startup, checkout/install/build/test/artifact/cleanup; distinguish parallel wall clock from runner sum",
+      "label_candidates": [
+        "workflow",
+        "job",
+        "phase",
+        "status"
+      ],
+      "limitation": "One job canceled is not a passing test",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PE-03",
+      "dimension": "experimental",
+      "name": "experimental_cpu_memory_io",
+      "unit": "cpu_s_or_bytes",
+      "kind": "counter_and_gauge",
+      "observation_unit": "case/suite/job",
+      "method": "resource deltas/peak per isolated worker or job, no double attribution",
+      "label_candidates": [
+        "suite",
+        "measure"
+      ],
+      "limitation": "Not application runtime unless isolated phase explicitly measured",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PE-04",
+      "dimension": "experimental",
+      "name": "coverage_and_reproducibility",
+      "unit": "count",
+      "kind": "counter",
+      "observation_unit": "case/variant/seed/attempt",
+      "method": "planned/executed/pass/fail/blocked/not_run/inconclusive, canonical output equivalence and hash provenance",
+      "label_candidates": [
+        "suite",
+        "status"
+      ],
+      "limitation": "Unique case IDs distinct from repetitions",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PE-05",
+      "dimension": "experimental",
+      "name": "instrumentation_overhead",
+      "unit": "ratio_or_delta",
+      "kind": "paired_comparison",
+      "observation_unit": "paired run",
+      "method": "with/without instrumentation same commit/profile/workload, compare latency/throughput/CPU/RSS + evidence equivalence",
+      "label_candidates": [
+        "component",
+        "measure"
+      ],
+      "limitation": "Separate units, no percent denominator zero",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PE-06",
+      "dimension": "experimental",
+      "name": "regression_and_redundancy",
+      "unit": "count_or_delta",
+      "kind": "paired_comparison",
+      "observation_unit": "paired commit and workflow inventory",
+      "method": "result equivalence, latency/resource/coverage deltas; identify genuinely duplicate test purpose/workload",
+      "label_candidates": [
+        "suite",
+        "measure"
+      ],
+      "limitation": "No test deletion or threshold change by time alone",
+      "status": "NOT_INSTRUMENTED"
+    },
+    {
+      "id": "PE-07",
+      "dimension": "experimental",
+      "name": "pace_and_workload_fidelity",
+      "unit": "count_or_ns",
+      "kind": "counter_and_duration_distribution",
+      "observation_unit": "scheduled offer/tick/run",
+      "method": "target/actual offered timestamps, lag, missed ticks, wall duration and logical span, loss/pending",
+      "label_candidates": [
+        "profile",
+        "measure",
+        "status"
+      ],
+      "limitation": "Real-time vs time-dilated explicitly distinguished",
+      "status": "NOT_INSTRUMENTED"
+    }
+  ]
+}
