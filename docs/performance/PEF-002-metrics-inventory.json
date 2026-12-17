@@ -1,0 +1,1439 @@
+{
+  "schema_version": "1",
+  "contract": "PEF-002",
+  "base_commit": "756c0d67845f70ae092ef3e58aa7ca701b6c28d0",
+  "sdk_source_version": "0.3.0a5",
+  "status": "STATIC_INVENTORY_PROPOSED_NOT_INSTRUMENTED",
+  "scope_note": "Target Trajectory SDK and laboratory; source-level alpha version is not a release. No runtime validation. Names are logical candidates; record fields are not live series.",
+  "coverage_status_definitions": {
+    "PARTIAL": "existing data or behavior in inspected path, but PEF semantics incomplete",
+    "GAP": "no matching instrument identified in inspected path",
+    "BLOCKED_DG": "requires DG implementation and approved isolation; not runtime authority"
+  },
+  "label_allowlists": {
+    "stage": [
+      "present",
+      "history",
+      "recovery",
+      "compose",
+      "legacy",
+      "projection"
+    ],
+    "scope": [
+      "root",
+      "nested",
+      "process",
+      "thread",
+      "container",
+      "worker",
+      "job"
+    ],
+    "outcome": [
+      "ok",
+      "rejected",
+      "error",
+      "timeout",
+      "censored",
+      "unknown",
+      "blocked",
+      "cancelled",
+      "skip",
+      "pass",
+      "fail",
+      "not_run",
+      "inconclusive",
+      "duplicate",
+      "expired",
+      "denied",
+      "revoked",
+      "veto"
+    ],
+    "route": [
+      "direct",
+      "sealed"
+    ],
+    "reference": [
+      "onset",
+      "eligible",
+      "first_receipt",
+      "last_receipt"
+    ],
+    "queue": [
+      "outer",
+      "inner"
+    ],
+    "quality_result": [
+      "expected_match",
+      "false_nominal",
+      "false_positive",
+      "false_negative",
+      "critical_preserved",
+      "critical_missed",
+      "unknown",
+      "insufficient",
+      "other"
+    ],
+    "admission_result": [
+      "accepted",
+      "rejected",
+      "pending",
+      "unknown"
+    ],
+    "resolution": [
+      "forwarded",
+      "expired",
+      "pending",
+      "unknown"
+    ],
+    "command": [
+      "bootstrap",
+      "begin",
+      "open_tick",
+      "offer",
+      "finish_tick",
+      "other"
+    ],
+    "boundary": [
+      "offered",
+      "admitted",
+      "forwarded",
+      "committed",
+      "valid_conclusion"
+    ],
+    "unit_kind": [
+      "offer",
+      "packet",
+      "event",
+      "command",
+      "assessment"
+    ],
+    "reason": [
+      "capacity",
+      "bytes",
+      "commands",
+      "invalid",
+      "outer_overflow",
+      "expired",
+      "other"
+    ],
+    "endpoint": [
+      "computed",
+      "durable"
+    ],
+    "store": [
+      "sdk_journal",
+      "lab_journal",
+      "lifecycle_catalog"
+    ],
+    "file_role": [
+      "main",
+      "wal",
+      "shm",
+      "other"
+    ],
+    "direction": [
+      "read",
+      "write"
+    ],
+    "milestone": [
+      "restart",
+      "ready",
+      "visibility_restored",
+      "response",
+      "quorum",
+      "expiry"
+    ],
+    "test_phase": [
+      "queue",
+      "setup",
+      "body",
+      "teardown",
+      "build",
+      "artifact",
+      "cleanup",
+      "total"
+    ]
+  },
+  "sources": {
+    "E": {
+      "path": "arkhe_trajectory/engine.py",
+      "blob_sha": "c9f6065d7b62b64a6a6027de9093a4be51617113"
+    },
+    "P": {
+      "path": "arkhe_trajectory/present.py",
+      "blob_sha": "04178ea100f1e9e14d1e401f6c98d48ad00ceca7"
+    },
+    "H": {
+      "path": "arkhe_trajectory/history.py",
+      "blob_sha": "856ed1b1f76156f05e2f7a247f782a23095075d5"
+    },
+    "R": {
+      "path": "arkhe_trajectory/recovery.py",
+      "blob_sha": "e5032d4891612b43f902020c7fed48c9d9e39570"
+    },
+    "T": {
+      "path": "arkhe_trajectory/temporal.py",
+      "blob_sha": "d384cec0af41a9c0d023b76044c7d1db5c56e9a2"
+    },
+    "J": {
+      "path": "arkhe_trajectory/journal.py",
+      "blob_sha": "1db1dcfb575f7d775b3584650c7e6a7cd5718a53"
+    },
+    "TJ": {
+      "path": "arkhe_trajectory/temporal_journal.py",
+      "blob_sha": "f411f3d3912338019c33b8f525af70445d6d89a9"
+    },
+    "S": {
+      "path": "arkhe_trajectory/state.py",
+      "blob_sha": "f128dc29e781b5d9ea79467a72384bb3a178303c"
+    },
+    "A": {
+      "path": "arkhe_trajectory/adapters.py",
+      "blob_sha": "3b799a117452e1ba1cefb8294692bb2e5c538b25"
+    },
+    "I": {
+      "path": "docs/trajectory-experiments/exp004-09-05/bounded_ingress.py",
+      "blob_sha": "30b0c21179de6951e07a1f6b062ee9ddb852d94a"
+    },
+    "D": {
+      "path": "docs/trajectory-experiments/exp004-09-05a/durable_admission.py",
+      "blob_sha": "3e07e87ac909287bd22136329f29b5bee66a493e"
+    },
+    "C": {
+      "path": "docs/trajectory-experiments/exp004-09-06a/run_concurrency.py",
+      "blob_sha": "7e053b213d8898f5ced7401f3d215ce533f633cc"
+    },
+    "B": {
+      "path": "docs/trajectory-experiments/exp004-09-06b/run_sustained.py",
+      "blob_sha": "d83919d7e5364552be84b579e2da9979abf5a44c"
+    },
+    "N": {
+      "path": "docs/trajectory-experiments/exp004-09-06c/run_envelope.py",
+      "blob_sha": "d373bd766a78e18e303856fc2cfb81a36b525e74"
+    },
+    "L": {
+      "path": "docs/trajectory-experiments/exp004-09-06d/lifecycle.py",
+      "blob_sha": "4fb66dc6f92b225bd5bce71f9f93a557156cbc07"
+    },
+    "LR": {
+      "path": "docs/trajectory-experiments/exp004-09-06d/run_continuity.py",
+      "blob_sha": "d35fe2cb614826e84edcbe46b0bd4c74c899e42e"
+    },
+    "SE": {
+      "path": "docs/trajectory-experiments/exp004-09-04b/sealed_journal.py",
+      "blob_sha": "0da54a41538d0598f97ddd8cfef1524ffbf6202a"
+    },
+    "ST": {
+      "path": "docs/trajectory-experiments/exp004-09-04a/sealed_temporal.py",
+      "blob_sha": "9bd60b0e64f1a1dfa36e5ab164eddf43d8f46e2d"
+    },
+    "W": {
+      "path": "docs/trajectory-experiments/exp004-09-03/cumulative_contract.py",
+      "blob_sha": "17dac3bb3036ba51470d0799fef9bc06a58554c1"
+    },
+    "APP": {
+      "path": "app.py",
+      "blob_sha": "b4b1c078026d7eeb8033c4487dfa2e902852a585"
+    },
+    "DET": {
+      "path": "arkhe_detector.py",
+      "blob_sha": "d8327085c86c457e3abefdc7a3ce59581d8d1d32"
+    },
+    "TR": {
+      "path": "traditional_monitor.py",
+      "blob_sha": "da3a9374ed750112e46550ebac3f860f12b0969b"
+    },
+    "OT": {
+      "path": "otel/receiver.py",
+      "blob_sha": "9f277d40659736f45bf360c2d7ad601a6b827923"
+    },
+    "EX": {
+      "path": "otel/exporter.py",
+      "blob_sha": "8f14806e4d3d75865a071f2c2fcd7c52769072ae"
+    },
+    "OA": {
+      "path": "otel/adapter.py",
+      "blob_sha": "d7d0ef3002fb49501d30c2bfe9325d7d13220548"
+    },
+    "CI": {
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "4c9c856560a814a0cc605a6a6cba03afbcaf41c0"
+    },
+    "RG": {
+      "path": ".github/workflows/resilience-gate.yml",
+      "blob_sha": "c6eece4d78d2f18b70c9724d6a6f1d96eb0c5739"
+    },
+    "SV": {
+      "path": ".github/workflows/sdk-validation.yml",
+      "blob_sha": "a5cd7a343c4ab77991f83ee35093e1f4a68fe9a7"
+    },
+    "GR": {
+      "path": ".github/workflows/grant-benchmark.yml",
+      "blob_sha": "fb86359a2456644e43c074442f9ce0f0c6b5a98e"
+    },
+    "G1": {
+      "path": ".github/workflows/g1-prospective-validation.yml",
+      "blob_sha": "125f5cf10ddc94cb4121bf757fcfd4a5b5cfe3c6"
+    },
+    "AU": {
+      "path": "tests/audit/test_operational_envelope.py",
+      "blob_sha": "bf9284d76d4e0d366968f4325e11e3391fea0029"
+    },
+    "AL": {
+      "path": "tests/audit/test_lifecycle_continuity.py",
+      "blob_sha": "1a7aa8479490f47658e5a3e0e33bacb14431d849"
+    },
+    "AC": {
+      "path": "tests/audit/test_concurrent_admission.py",
+      "blob_sha": "1c4fc174866ad534667686beeee6fdf3f6eeb8b3"
+    },
+    "AB": {
+      "path": "tests/audit/test_sustained_admission.py",
+      "blob_sha": "e86c556a827831b42da0e815f918085a1790af23"
+    },
+    "DG": {
+      "path": "docs/governance/DG-003-human-interaction-decision-authorization.md",
+      "blob_sha": "4f9e791534d375ba58c2e6416a757da2acf845eb"
+    },
+    "DG4": {
+      "path": "docs/governance/DG-004-experimental-governance-validation.md",
+      "blob_sha": "daa889a72a3fc9b6dcfa87a6bf418821d40aa0bb"
+    },
+    "CR": {
+      "path": "docs/trajectory-experiments/exp004-09-06c/REPORT.md",
+      "blob_sha": "cb2763a8a85330e477cf5ec0805f1032ac7665f1"
+    },
+    "DR": {
+      "path": "docs/trajectory-experiments/exp004-09-06d/REPORT.md",
+      "blob_sha": "d0b45f1414eb80857846e91b8bfb594b322ab03e"
+    },
+    "V": {
+      "path": "arkhe_trajectory/__init__.py",
+      "blob_sha": "a6deb926b2f1a42a4cb5c420765362bb0d3d14c8"
+    },
+    "PV": {
+      "path": "trajectory-sdk/pyproject.toml",
+      "blob_sha": "45cbb3697f717d4382e10c30a26ccea45eed3de9"
+    },
+    "BM": {
+      "path": "benchmark_runner.py",
+      "blob_sha": "b6db92a68cfce3d97a8dfc21bee51cf42c458bb2"
+    },
+    "WS": {
+      "path": "test_websocket_stream.py",
+      "blob_sha": "fc891acc0e68ad25e84982ae9b9b7eb11826e593"
+    },
+    "SCLI": {
+      "path": "scripts/summarize_sdk_validation.py",
+      "blob_sha": "9dd386788deefc7bc1dd7725756e2762e4f05709"
+    },
+    "CA": {
+      "path": "docs/trajectory-experiments/exp004-09-06a/concurrent_ingress.py",
+      "blob_sha": "a77143763af9007aef269fbf99a639f59e4e933a"
+    },
+    "BP": {
+      "path": "docs/trajectory-experiments/exp004-09-06b/paced_ingress.py",
+      "blob_sha": "ed103b00eee52fff3f09f80ca5de53aeda14d97b"
+    }
+  },
+  "families": [
+    {
+      "id": "PC-01",
+      "dimension": "cognitive",
+      "status": "GAP",
+      "priority": "P0",
+      "refs": [
+        "T:110-117",
+        "ST:15-36",
+        "H:181-194",
+        "R:148-158"
+      ],
+      "existing": "No wall-duration around reducers in inspected source.",
+      "gap": "Wrap direct calls at both orchestration sites; nested present separate scope; all exit paths.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_stage_wall_seconds",
+          "type": "histogram",
+          "unit": "s",
+          "labels": [
+            "stage",
+            "scope",
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PC-02",
+      "dimension": "cognitive",
+      "status": "GAP",
+      "priority": "P1",
+      "refs": [
+        "T:110-117",
+        "N:99-124"
+      ],
+      "existing": "Process CPU cumulative only in C, not attributable per reducer.",
+      "gap": "Thread CPU inclusive/exclusive if isolation verified; otherwise unsupported per call.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_stage_cpu_seconds",
+          "type": "histogram",
+          "unit": "s",
+          "labels": [
+            "stage",
+            "scope",
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PC-03",
+      "dimension": "cognitive",
+      "status": "PARTIAL",
+      "priority": "P0",
+      "refs": [
+        "E:202-223",
+        "ST:15-36",
+        "SE:74-127",
+        "N:144-163"
+      ],
+      "existing": "Seal delay exists but includes scheduled wait; not cognitive compute.",
+      "gap": "Measure assess_temporal/assess_sealed entry to computed return; publish local commit separately.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_diagnostic_compute_seconds",
+          "type": "histogram",
+          "unit": "s",
+          "labels": [
+            "route",
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PC-04",
+      "dimension": "cognitive",
+      "status": "PARTIAL",
+      "priority": "P0",
+      "refs": [
+        "P:103-122",
+        "H:79-107",
+        "R:65-89",
+        "T:39-56",
+        "SE:116-124"
+      ],
+      "existing": "Event-time bounds, quality, refs, episodes & watermark; no unified verified evidence span.",
+      "gap": "Derive contiguous eligible span by policy and independent oracle; unknown if incomplete.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_evidence_formation_seconds",
+          "type": "histogram",
+          "unit": "s",
+          "labels": [
+            "stage",
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_evidence_formation_unknown_total",
+          "type": "counter",
+          "unit": "1",
+          "labels": [
+            "stage"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PC-05",
+      "dimension": "cognitive",
+      "status": "PARTIAL",
+      "priority": "P0",
+      "refs": [
+        "N:144-163",
+        "SE:109-124",
+        "DG4:74-86"
+      ],
+      "existing": "Final tick due to seal, no onset/eligibility to valid claim pairing.",
+      "gap": "Freeze onset and eligible evidence separately, record first valid result or censored horizon.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_time_to_conclusion_seconds",
+          "type": "histogram",
+          "unit": "s",
+          "labels": [
+            "reference",
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_conclusion_cases_total",
+          "type": "counter",
+          "unit": "1",
+          "labels": [
+            "reference",
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PC-06",
+      "dimension": "cognitive",
+      "status": "PARTIAL",
+      "priority": "P1",
+      "refs": [
+        "APP:659-718",
+        "TR:25-83",
+        "DET:16-33"
+      ],
+      "existing": "Legacy wall-clock first-alert delta; one-sided case can be 0; no pairing for SDK claims.",
+      "gap": "Independent comparator same frozen input clock; signed paired delta in raw records, explicit censor/miss counts.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_lead_time_seconds",
+          "type": "record",
+          "unit": "s",
+          "labels": [
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_lead_time_pairs_total",
+          "type": "counter",
+          "unit": "1",
+          "labels": [
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PC-07",
+      "dimension": "cognitive",
+      "status": "PARTIAL",
+      "priority": "P0",
+      "refs": [
+        "T:58-108",
+        "D:136-143",
+        "N:69-97",
+        "DG4:74-86"
+      ],
+      "existing": "Verdict quality, loss guard, test checks; no full frozen DG S/Q/D/F2 contingency results.",
+      "gap": "Independent oracle; count expected/observed separately incl unknown, false nominal, critical preservation.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_classification_cases_total",
+          "type": "counter",
+          "unit": "1",
+          "labels": [
+            "quality_result"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_evidence_quality_total",
+          "type": "counter",
+          "unit": "1",
+          "labels": [
+            "quality_result"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PC-08",
+      "dimension": "cognitive",
+      "status": "PARTIAL",
+      "priority": "P1",
+      "refs": [
+        "S:66-69",
+        "H:181-194",
+        "R:148-158",
+        "P:143-233"
+      ],
+      "existing": "State cardinalities and bounded loops; no actual scans/refs counts per evaluation.",
+      "gap": "Count visits separately, distinguish repeated scans vs distinct inputs; avoid additional scans just to count.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_work_events",
+          "type": "histogram",
+          "unit": "1",
+          "labels": [
+            "stage"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_work_buckets",
+          "type": "histogram",
+          "unit": "1",
+          "labels": [
+            "stage"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_work_rules",
+          "type": "histogram",
+          "unit": "1",
+          "labels": [
+            "stage"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_work_refs",
+          "type": "histogram",
+          "unit": "1",
+          "labels": [
+            "stage"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PO-01",
+      "dimension": "operational",
+      "status": "PARTIAL",
+      "priority": "P0",
+      "refs": [
+        "I:40-101",
+        "D:94-143",
+        "N:69-97",
+        "CR:5-13"
+      ],
+      "existing": "Closed synthetic packet cohort; unique request IDs and loss markers; outside committed cohort unresolved not fully observed.",
+      "gap": "Reconcile offers/unique events/commands separately; count unknown, retries, pending, failures before receipt.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_offers_total",
+          "type": "counter",
+          "unit": "1",
+          "labels": [
+            "admission_result"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_resolution_total",
+          "type": "counter",
+          "unit": "1",
+          "labels": [
+            "resolution"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_commands_total",
+          "type": "counter",
+          "unit": "1",
+          "labels": [
+            "command",
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_pending_offers",
+          "type": "gauge",
+          "unit": "1",
+          "labels": [
+            "queue"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PO-02",
+      "dimension": "operational",
+      "status": "PARTIAL",
+      "priority": "P0",
+      "refs": [
+        "B:107-128",
+        "N:144-163",
+        "APP:638-645"
+      ],
+      "existing": "Offered and forwarded rate in B, observed offer rate C; app business TPS separate.",
+      "gap": "Compute boundary-specific unique rates per physical phase, valid conclusion goodput not inferred from forwarding.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_boundary_items_total",
+          "type": "counter",
+          "unit": "1",
+          "labels": [
+            "boundary",
+            "unit_kind"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_boundary_rate",
+          "type": "record",
+          "unit": "1/s",
+          "labels": [
+            "boundary",
+            "unit_kind"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PO-03",
+      "dimension": "operational",
+      "status": "PARTIAL",
+      "priority": "P0",
+      "refs": [
+        "I:19-101",
+        "C:131-145",
+        "N:31-60",
+        "N:69-97",
+        "N:113-117"
+      ],
+      "existing": "FIFO packet/byte bounds, peak/depth, pre-writer wait, overflow; no continuously sampled age/blocked time.",
+      "gap": "Outer and inner queues isolated, depth and bytes separate; measure waits incl no receipt.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_queue_depth",
+          "type": "gauge",
+          "unit": "1",
+          "labels": [
+            "queue"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_queue_capacity",
+          "type": "gauge",
+          "unit": "1",
+          "labels": [
+            "queue"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_queue_pending_bytes",
+          "type": "gauge",
+          "unit": "By",
+          "labels": [
+            "queue"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_queue_wait_seconds",
+          "type": "histogram",
+          "unit": "s",
+          "labels": [
+            "queue",
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_queue_oldest_age_seconds",
+          "type": "gauge",
+          "unit": "s",
+          "labels": [
+            "queue"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_backpressure_total",
+          "type": "counter",
+          "unit": "1",
+          "labels": [
+            "queue",
+            "reason"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PO-04",
+      "dimension": "operational",
+      "status": "GAP",
+      "priority": "P0",
+      "refs": [
+        "SE:109-124",
+        "N:99-124",
+        "N:144-163"
+      ],
+      "existing": "Per-offer receipt and final tick due timestamps, no first/last qualifying receipt to valid conclusion.",
+      "gap": "Correlate actual contributing receipts in sidecar, cutoff + unknown/censored; local commit vs computed completion.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_ingest_to_conclusion_seconds",
+          "type": "histogram",
+          "unit": "s",
+          "labels": [
+            "reference",
+            "endpoint",
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_ingest_conclusion_cases_total",
+          "type": "counter",
+          "unit": "1",
+          "labels": [
+            "reference",
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PO-05",
+      "dimension": "operational",
+      "status": "PARTIAL",
+      "priority": "P0",
+      "refs": [
+        "J:106-138",
+        "TJ:39-75",
+        "D:94-120",
+        "C:142-145",
+        "L:87-108"
+      ],
+      "existing": "A/B owner commit-call durations include full call; C arrival-to-receipt; no transaction-only duration.",
+      "gap": "Distinguish full command including compute & serialize, actual db.commit and catalog receipt; replay/idempotent separate.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_command_receipt_seconds",
+          "type": "histogram",
+          "unit": "s",
+          "labels": [
+            "store",
+            "command",
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_db_commit_seconds",
+          "type": "histogram",
+          "unit": "s",
+          "labels": [
+            "store",
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PO-06",
+      "dimension": "operational",
+      "status": "PARTIAL",
+      "priority": "P1",
+      "refs": [
+        "N:99-124",
+        "N:161-163"
+      ],
+      "existing": "Process CPU ns from after bootstrap to sampled final row; not phase-complete or normalized.",
+      "gap": "Process delta, optional cgroup separately, report actual quota/cores & measured span.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_process_cpu_seconds_total",
+          "type": "counter",
+          "unit": "s",
+          "labels": [
+            "scope"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_cpu_utilization_ratio",
+          "type": "record",
+          "unit": "1",
+          "labels": [
+            "scope"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PO-07",
+      "dimension": "operational",
+      "status": "PARTIAL",
+      "priority": "P1",
+      "refs": [
+        "N:62-67",
+        "N:117-117",
+        "N:161-163"
+      ],
+      "existing": "Linux /proc/self/status VmRSS per window; nullable, no true peak/cgroup.",
+      "gap": "Sampled RSS and high-water separate; unsupported missing not zero.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_rss_bytes",
+          "type": "gauge",
+          "unit": "By",
+          "labels": [
+            "scope"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_rss_highwater_bytes",
+          "type": "gauge",
+          "unit": "By",
+          "labels": [
+            "scope"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_cgroup_memory_bytes",
+          "type": "gauge",
+          "unit": "By",
+          "labels": [
+            "scope"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PO-08",
+      "dimension": "operational",
+      "status": "PARTIAL",
+      "priority": "P1",
+      "refs": [
+        "N:117-117",
+        "N:163-163",
+        "L:41-65"
+      ],
+      "existing": "Main journal file size sampled; separate catalog adds storage, WAL/SHM and actual IO not captured.",
+      "gap": "Measure file-role bytes separate; logical IO and OS physical IO counters with provenance.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_journal_file_bytes",
+          "type": "gauge",
+          "unit": "By",
+          "labels": [
+            "store",
+            "file_role"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_logical_io_bytes_total",
+          "type": "counter",
+          "unit": "By",
+          "labels": [
+            "direction",
+            "store"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_physical_io_bytes_total",
+          "type": "counter",
+          "unit": "By",
+          "labels": [
+            "direction",
+            "scope"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_io_operations_total",
+          "type": "counter",
+          "unit": "1",
+          "labels": [
+            "direction",
+            "scope"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PO-09",
+      "dimension": "operational",
+      "status": "PARTIAL",
+      "priority": "P0",
+      "refs": [
+        "L:66-108",
+        "LR:26-71",
+        "DR:5-30",
+        "D:136-143"
+      ],
+      "existing": "Deterministic reopen/checkpoint and fault paths; no physical restart-to-ready/visibility timing.",
+      "gap": "Separate interruption, open/replay, processing ready and evidence restored, censor when not restored.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_recovery_seconds",
+          "type": "histogram",
+          "unit": "s",
+          "labels": [
+            "milestone",
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_recovery_episodes_total",
+          "type": "counter",
+          "unit": "1",
+          "labels": [
+            "milestone",
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PO-10",
+      "dimension": "operational",
+      "status": "BLOCKED_DG",
+      "priority": "P2",
+      "refs": [
+        "DG:97-120",
+        "DG4:74-86",
+        "APP:678-695"
+      ],
+      "existing": "DG human/quorum protocol only; legacy active flag not authority measurement.",
+      "gap": "Only simulated DG after freeze/isolation and implementation, no real action.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_review_wait_seconds",
+          "type": "histogram",
+          "unit": "s",
+          "labels": [
+            "milestone",
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PO-11",
+      "dimension": "operational",
+      "status": "BLOCKED_DG",
+      "priority": "P2",
+      "refs": [
+        "DG:97-151",
+        "DG4:74-86",
+        "EX:60-66",
+        "APP:678-695"
+      ],
+      "existing": "Legacy flag not count of authorized decisions or proof zero external effects; DG contract not run.",
+      "gap": "Separate revisions/votes/receipts/denials/effects. Independent deny and no-op evidence.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_decision_revisions_total",
+          "type": "counter",
+          "unit": "1",
+          "labels": [
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_review_votes_total",
+          "type": "counter",
+          "unit": "1",
+          "labels": [
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_authorization_receipts_total",
+          "type": "counter",
+          "unit": "1",
+          "labels": [
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_external_attempts_total",
+          "type": "counter",
+          "unit": "1",
+          "labels": [
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_external_effects_total",
+          "type": "counter",
+          "unit": "1",
+          "labels": [
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PE-01",
+      "dimension": "experimental",
+      "status": "PARTIAL",
+      "priority": "P0",
+      "refs": [
+        "CI:37-62",
+        "RG:30-37",
+        "SV:14-24",
+        "WS:23-46"
+      ],
+      "existing": "Suite runner elapsed/log and WS measurement; no per-case timing artifact; not same as test-body duration.",
+      "gap": "Record setup/body/teardown per attempt incl skip/cancel; bounded IDs only in records.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_test_case_seconds",
+          "type": "record",
+          "unit": "s",
+          "labels": [
+            "test_phase",
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_test_suite_seconds",
+          "type": "record",
+          "unit": "s",
+          "labels": [
+            "test_phase",
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PE-02",
+      "dimension": "experimental",
+      "status": "PARTIAL",
+      "priority": "P0",
+      "refs": [
+        "CI:14-173",
+        "RG:14-89",
+        "SV:1-38",
+        "G1:30-47"
+      ],
+      "existing": "Workflow step structure and Actions job timestamps; no unified manifest.",
+      "gap": "Read job/attempt/step metadata, queue time, critical path and runner sum separately.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_ci_workflow_seconds",
+          "type": "record",
+          "unit": "s",
+          "labels": [
+            "test_phase",
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_ci_job_seconds",
+          "type": "record",
+          "unit": "s",
+          "labels": [
+            "test_phase",
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_ci_runner_seconds",
+          "type": "record",
+          "unit": "s",
+          "labels": [
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PE-03",
+      "dimension": "experimental",
+      "status": "GAP",
+      "priority": "P1",
+      "refs": [
+        "CI:37-62",
+        "SV:14-24",
+        "N:99-124"
+      ],
+      "existing": "C process measurements not per isolated test/runner; no consistent suite resource capture.",
+      "gap": "Attribute CPU/peak RSS/IO to test worker/job, never sum overlapping scopes.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_test_cpu_seconds",
+          "type": "record",
+          "unit": "s",
+          "labels": [
+            "scope"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_test_rss_bytes",
+          "type": "record",
+          "unit": "By",
+          "labels": [
+            "scope"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_test_io_bytes",
+          "type": "record",
+          "unit": "By",
+          "labels": [
+            "scope",
+            "direction"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PE-04",
+      "dimension": "experimental",
+      "status": "PARTIAL",
+      "priority": "P0",
+      "refs": [
+        "AU:8-45",
+        "AL:11-38",
+        "AC:8-53",
+        "AB:8-55",
+        "N:126-172",
+        "DG4:148-151"
+      ],
+      "existing": "Hash/frozen archives/replay, case asserts & test outcomes; DG 48 cases/99 variants NOT_RUN.",
+      "gap": "Manifest distinct planned/executed attempts, outcomes, versions, checksums and canonical equality.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_test_cases_total",
+          "type": "record",
+          "unit": "1",
+          "labels": [
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_replay_comparisons_total",
+          "type": "record",
+          "unit": "1",
+          "labels": [
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PE-05",
+      "dimension": "experimental",
+      "status": "GAP",
+      "priority": "P0",
+      "refs": [
+        "N:126-172",
+        "T:110-117",
+        "ST:15-36"
+      ],
+      "existing": "Replay verifies outputs but no controlled instrumentation A/B.",
+      "gap": "Same input order and clock, observer off/on/failure; compare canonical & latency/cpu/rss/goodput separate units.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_observer_latency_delta_seconds",
+          "type": "record",
+          "unit": "s",
+          "labels": [
+            "stage"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_observer_cpu_delta_seconds",
+          "type": "record",
+          "unit": "s",
+          "labels": [
+            "scope"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_observer_rss_delta_bytes",
+          "type": "record",
+          "unit": "By",
+          "labels": [
+            "scope"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_observer_goodput_delta_per_second",
+          "type": "record",
+          "unit": "1/s",
+          "labels": [
+            "boundary"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_observer_equivalence_total",
+          "type": "record",
+          "unit": "1",
+          "labels": [
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PE-06",
+      "dimension": "experimental",
+      "status": "PARTIAL",
+      "priority": "P1",
+      "refs": [
+        "CI:37-62",
+        "RG:35-37",
+        "SV:14-24",
+        "GR:30-39",
+        "G1:30-47"
+      ],
+      "existing": "Full unittest discovery repeated; pytest SDK/audit subset and other suites may overlap; not proven redundant.",
+      "gap": "Inventory collected node IDs/env/purpose and compare coverage before change; paired regression with calibrated budgets.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_regression_latency_delta_seconds",
+          "type": "record",
+          "unit": "s",
+          "labels": [
+            "stage"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_regression_cpu_delta_seconds",
+          "type": "record",
+          "unit": "s",
+          "labels": [
+            "scope"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_regression_memory_delta_bytes",
+          "type": "record",
+          "unit": "By",
+          "labels": [
+            "scope"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_regression_goodput_delta_per_second",
+          "type": "record",
+          "unit": "1/s",
+          "labels": [
+            "boundary"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_coverage_delta_cases",
+          "type": "record",
+          "unit": "1",
+          "labels": [
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    },
+    {
+      "id": "PE-07",
+      "dimension": "experimental",
+      "status": "PARTIAL",
+      "priority": "P0",
+      "refs": [
+        "B:107-128",
+        "N:31-60",
+        "N:144-176",
+        "CR:1-32"
+      ],
+      "existing": "Pacing, actual offers, late arrivals/ticks, duration, logical horizon; C physical_deadline_verified=False.",
+      "gap": "Keep physical & virtual horizons separate, fixed rate varying duration only after lifecycle limits.",
+      "candidates": [
+        {
+          "name": "arkhe_pef_pace_lag_seconds",
+          "type": "histogram",
+          "unit": "s",
+          "labels": [
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_pace_ticks_total",
+          "type": "counter",
+          "unit": "1",
+          "labels": [
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_physical_elapsed_seconds",
+          "type": "record",
+          "unit": "s",
+          "labels": [
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        },
+        {
+          "name": "arkhe_pef_logical_span_seconds",
+          "type": "record",
+          "unit": "s",
+          "labels": [
+            "outcome"
+          ],
+          "status": "PROPOSED_NOT_INSTRUMENTED"
+        }
+      ]
+    }
+  ],
+  "candidate_policy": {
+    "metric_prefix": "arkhe_pef_",
+    "storage_units": "seconds, bytes and counts for candidates; raw local timestamps ns; records preserve integer ns",
+    "records": "record = experimental artifact field, not a live time series; signed lead/delta retained here",
+    "labels": "allowlists are upper vocabularies, not approval of Cartesian-product emission; PEF-003 selects per-instrument reachable combinations and budget, no unbounded IDs",
+    "histogram": "bucket edges and series limits not calibrated; PEF-003 select after pilot, with explicit count and sum; do not export full catalog automatically",
+    "max_theoretical_non_record_label_combinations_before_buckets": 3185,
+    "source_anchor": "refs are alias:start-end; sources include pinned blob hashes, paths and base commit; static inspection not exhaustive repo tree",
+    "outcome_mapping": "PENDING design per instrument; do not coerce unknown into ok or omit errors; separate attempt from unique cohort"
+  }
+}
