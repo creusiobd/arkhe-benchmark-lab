@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import math
 import os
 import random
@@ -179,6 +180,12 @@ class SimulationEnvironment:
         self.mitigation_enabled: bool = False
         self.mitigation_active: bool = False
         self.mitigation_fast_path_active: bool = False
+        # Notification belongs to the current experiment; reset replaces it only
+        # after all admitted attempts have drained.
+        self.mitigation_activation = asyncio.Event()
+        self.mitigation_activation_confirmation = None
+        self.inflight_handoff_count = 0
+        self.inflight_handoffs: deque = deque(maxlen=4096)
         self.mitigation_actions: deque = deque(maxlen=20)
         self.prevented_failures_count: int = 0
         self.prevented_downtime_sec: float = 0.0
@@ -325,6 +332,12 @@ async def stage_validate_limits(intent: PaymentIntent) -> float:
         span.set_attribute("validation.cpu_cost_ms", elapsed)
     return (time.perf_counter() - t0) * 1000.0
 
+def _synthetic_fast_path_authorized() -> bool:
+    return (sim_env.mitigation_enabled and sim_env.mitigation_active
+            and sim_env.mitigation_fast_path_active
+            and sim_env.mitigation_activation.is_set())
+
+
 async def stage_antifraud_analysis(intent: PaymentIntent) -> Tuple[float, float, float]:
     """Retorna (risk_score, queue_wait_ms, service_elapsed_ms)"""
     with tracer.start_as_current_span("antifraud.analysis") as span:
@@ -332,12 +345,9 @@ async def stage_antifraud_analysis(intent: PaymentIntent) -> Tuple[float, float,
         span.set_attribute("antifraud.pool.capacity", cur_cap)
         span.set_attribute("antifraud.pool.available_before", antifraud_pool.available_slots)
         
-        # Avaliação de Fast-Path Autônomo se mitigação estiver engatada
-        use_fast_path = (
-            sim_env.mitigation_active 
-            and sim_env.mitigation_fast_path_active
-            and (int(intent.card_token[-2:], 16) % 10 < 7) # 70% das transações
-        )
+        # Preserve the existing synthetic eligibility rule. Evaluate actuator
+        # state only after acquiring a lease (it may change while queued).
+        fast_path_eligible = int(intent.card_token[-2:], 16) % 10 < 7
 
         queue_start = time.perf_counter()
         
@@ -371,10 +381,11 @@ async def stage_antifraud_analysis(intent: PaymentIntent) -> Tuple[float, float,
         service_start = time.perf_counter()
         try:
             risk_score = (int(intent.card_token[-2:], 16) % 100) if len(intent.card_token) >= 2 else 15
-            if use_fast_path:
-                # FAST-PATH AUTÔNOMO: validação em cache rápido (12ms) em vez de 255ms/420ms
+            route = "standard"
+            handoff = None
+            if fast_path_eligible and _synthetic_fast_path_authorized():
+                route = "direct_fast_path"
                 latency = 0.012
-                sim_env.prevented_failures_count += 1
             elif sim_env.stochastic_mode:
                 # SIMULAÇÃO ESTOCÁSTICA DE ALTA FIDELIDADE: Distribuição Exponencial Markoviana M (taxa mu = 1 / mean)
                 mean_sec = max(0.005, sim_env.antifraud_latency_base_ms / 1000.0)
@@ -390,9 +401,51 @@ async def stage_antifraud_analysis(intent: PaymentIntent) -> Tuple[float, float,
                 )
                 latency = max(5.0, latency) / 1000.0
             
-            await asyncio.sleep(latency)
+            span.set_attribute("antifraud.planned_service_ms", latency * 1000.0)
+            span.set_attribute("antifraud.route", route)
+            # The synthetic slow service is just a wait: no external call or
+            # side effect has been issued. Existing eligible work may switch
+            # to the same synthetic cache after confirmed activation. Never
+            # shorten the sampled latency unless this authority actually exists.
+            if route == "standard" and fast_path_eligible and sim_env.mitigation_enabled:
+                activation = sim_env.mitigation_activation
+                slow_deadline = asyncio.get_running_loop().time() + latency
+                try:
+                    async with asyncio.timeout_at(slow_deadline):
+                        await activation.wait()
+                except TimeoutError:
+                    # The original sampled delay elapsed; external cancellation
+                    # (including the gateway SLA) is not caught by this scope.
+                    pass
+                else:
+                    remaining = max(0.0, slow_deadline - asyncio.get_running_loop().time())
+                    if _synthetic_fast_path_authorized() and remaining > 0.012:
+                        route = "confirmed_inflight_handoff"
+                        span.set_attribute("antifraud.route", route)
+                        handoff = {
+                            "attempt_digest": hashlib.sha256(intent.attempt_id.encode()).hexdigest(),
+                            "planned_service_ms": round(latency * 1000.0, 3),
+                            "elapsed_before_handoff_ms": round((time.perf_counter() - service_start) * 1000.0, 3),
+                            "confirmation": dict(sim_env.mitigation_activation_confirmation),
+                        }
+                        await asyncio.sleep(0.012)
+                    else:
+                        # Activation was revoked or the original service would
+                        # finish first; preserve the original sampled completion.
+                        await asyncio.sleep(remaining)
+            else:
+                await asyncio.sleep(latency)
             span.set_attribute("antifraud.risk_score", risk_score)
             service_elapsed = (time.perf_counter() - service_start) * 1000.0
+            if route != "standard":
+                # Historical dashboard field counts completed synthetic fast
+                # paths, not counterfactually proven failures prevented.
+                sim_env.prevented_failures_count += 1
+            if handoff is not None:
+                sim_env.inflight_handoff_count += 1
+                sim_env.inflight_handoffs.append({
+                    **handoff, "service_elapsed_ms": round(service_elapsed, 3),
+                })
             sim_env.recent_service_times_ms.append(service_elapsed)
             return risk_score, queue_wait_ms, service_elapsed
         finally:
@@ -690,6 +743,8 @@ async def build_telemetry_payload() -> dict:
             sim_env.mitigation_active = True
             sim_env.mitigation_fast_path_active = True
             antifraud_pool.scale_to(60)
+            sim_env.mitigation_activation_confirmation = dict(decision_evidence["confirmation"])
+            sim_env.mitigation_activation.set()
             sim_env.prevented_downtime_sec = 1172.4  # ~19.5 min
             sim_env.add_log("⚡ ARKHÉ MITIGATOR: [Atuação Fechada] Autoscaling de pool (30 -> 60) e Fast-Path ativados autonomamente!", "success")
             sim_env.mitigation_actions.appendleft({
@@ -1049,6 +1104,8 @@ async def build_telemetry_payload() -> dict:
             "fast_path_active": sim_env.mitigation_fast_path_active,
             "pool_capacity": antifraud_pool.capacity,
             "prevented_failures": sim_env.prevented_failures_count,
+            "synthetic_fast_path_completed": sim_env.prevented_failures_count,
+            "inflight_handoffs_completed": sim_env.inflight_handoff_count,
             "saved_error_budget_pct": budget_remaining_pct,
             "downtime_avoided_min": round(sim_env.prevented_downtime_sec / 60.0, 1),
             "actions": list(sim_env.mitigation_actions)
@@ -1181,6 +1238,8 @@ async def toggle_mitigation():
     if not sim_env.mitigation_enabled:
         sim_env.mitigation_active = False
         sim_env.mitigation_fast_path_active = False
+        sim_env.mitigation_activation.clear()
+        sim_env.mitigation_activation_confirmation = None
         antifraud_pool.scale_to(30)
         sim_env.add_log("Mitigação Autônoma DESATIVADA pelo operador.", "warning")
     else:
@@ -1212,6 +1271,8 @@ async def trigger_scenario(scenario_name: str):
         sim_env.scenario_description = "1. Operação Nominal (45ms, Pool ~10-15%)"
         sim_env.mitigation_active = False
         sim_env.mitigation_fast_path_active = False
+        sim_env.mitigation_activation.clear()
+        sim_env.mitigation_activation_confirmation = None
         antifraud_pool.scale_to(30)
         sim_env.add_log("Cenário alterado para Operação Nominal.", "info")
 
@@ -1292,7 +1353,13 @@ async def experiment_evidence():
             "pool_capacity": antifraud_pool.capacity,
             "pool_available": antifraud_pool.available_slots,
             "pool_waiters": sim_env.antifraud_waiters,
-            "scenario": sim_env.current_scenario}
+            "scenario": sim_env.current_scenario,
+            "antifraud_routing": {
+                "synthetic_fast_path_completed": sim_env.prevented_failures_count,
+                "inflight_handoffs_completed": sim_env.inflight_handoff_count,
+                "handoff_records_dropped": sim_env.inflight_handoff_count - len(sim_env.inflight_handoffs),
+                "handoffs": list(sim_env.inflight_handoffs),
+            }}
 
 
 @app.post("/admin/chaos/reset")
@@ -1321,6 +1388,10 @@ async def reset_simulation(seed: Optional[int] = None):
     sim_env.mitigation_enabled = False
     sim_env.mitigation_active = False
     sim_env.mitigation_fast_path_active = False
+    sim_env.mitigation_activation = asyncio.Event()
+    sim_env.mitigation_activation_confirmation = None
+    sim_env.inflight_handoff_count = 0
+    sim_env.inflight_handoffs.clear()
     sim_env.prevented_failures_count = 0
     sim_env.prevented_downtime_sec = 0.0
     antifraud_pool.reset_capacity(30)
