@@ -1,7 +1,7 @@
-name: ARKHÉ Deterministic Cohort Replay (6 pairs)
+name: ARKHÉ FIX08 Paired Safety Regression (6 pairs)
 on:
   push:
-    branches: [experiment/pr46-fixed-cohort]
+    branches: [experiment/pr46-fix08-paired]
 permissions:
   contents: read
 jobs:
@@ -14,12 +14,12 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 1d4a661a073b0a6efc0de394414d3534cf2f8cc9
+          ref: 72a8089a1568c90768b7906eaf52bffc35dc8614
           path: baseline
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 72a8089a1568c90768b7906eaf52bffc35dc8614
+          ref: aa2ea934ca6c49dfaa898a8a4d2b526f1b70c91e
           path: candidate
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -37,7 +37,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pr46-fixed-cohort-evidence
+          name: pr46-fix08-paired-evidence
           path: fixed-replay-evidence/
           if-no-files-found: error
           retention-days: 14

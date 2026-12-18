@@ -10,8 +10,8 @@ import sys
 import time
 import urllib.request
 
-BASE = "1d4a661a073b0a6efc0de394414d3534cf2f8cc9"
-CAND = "72a8089a1568c90768b7906eaf52bffc35dc8614"
+BASE = "72a8089a1568c90768b7906eaf52bffc35dc8614"
+CAND = "aa2ea934ca6c49dfaa898a8a4d2b526f1b70c91e"
 SEEDS = (40101, 40102, 40103)
 ROOT = pathlib.Path.cwd()
 OUT = ROOT / "fixed-replay-evidence"
@@ -134,7 +134,7 @@ def main():
                 "runner": os.environ.get("ImageVersion"), "cpu_info": command(["lscpu"]),
                 "harness_files": {k: sha(DIRS["B"] / "ci" / k) for k in
                                   ("resilience_gate.py", "resilience_load.py", "compare_resilience_reports.py")},
-                "scope": "new within-PR fixed-cohort pilot, not main comparison; strict original comparator plus observed manifest and phase timing; no replacements",
+                "scope": "FIX07 vs FIX08 within-PR fixed-cohort safety regression, not main comparison; strict original comparator plus observed manifest and phase timing; no replacements",
                 "manifests": manifests, "replay_code": {k: sha(ROOT/"ci"/k) for k in ("fixed_cohort.py","fixed_replay_gate.py","fixed_replay_pilot.py")},
                 "timing_bounds_ns": {"dispatch": MAX_SLIP_NS, "boundary": MAX_BOUNDARY_NS, "horizon": MAX_SLIP_NS},
                 "phases": {"nominal_seconds": 2, "drift_seconds": 5},
