@@ -38,6 +38,31 @@ class BenchmarkOrchestrator:
         if self.evidence_writer is not None:
             self.evidence_writer.append(event, payload)
 
+    async def _live_event(self, event: str, payload: dict):
+        """Keep fsync/serialization off the load loop, with a durable ACK.
+
+        Calls are sequential and awaited. Cancellation must not race a later
+        append with a writer still active in a worker thread.
+        """
+        if self.evidence_writer is None:
+            return
+        task = asyncio.create_task(asyncio.to_thread(self._event, event, payload))
+        try:
+            await asyncio.shield(task)
+        except asyncio.CancelledError as cancellation:
+            while not task.done():
+                try:
+                    await asyncio.shield(task)
+                except asyncio.CancelledError:
+                    continue
+                except Exception:
+                    break
+            try:
+                task.result()
+            except Exception as error:
+                cancellation.add_note(f"Evidence failure: {type(error).__name__}")
+            raise
+
     async def wait_for_service(self, client: httpx.AsyncClient, max_retries: int = 15):
         for _ in range(max_retries):
             try:
@@ -89,7 +114,7 @@ class BenchmarkOrchestrator:
             await asyncio.wait_for(load.ready.wait(), timeout=5)
             print("[✓] Ambiente resetado para estado nominal (45ms).")
             print(f"[*] Gerador isolado: {config['target_tps']} TPS, seed={seed}.")
-            self._event("RUNNING", {"round": round_num})
+            await self._live_event("RUNNING", {"round": round_num})
             yield
         except BaseException as error:
             primary = error
@@ -98,9 +123,13 @@ class BenchmarkOrchestrator:
             load.stop.set()
             collection_errors = {}
             evidence_error = None
+            cleanup_cancel = None
             # Even when the sink is unavailable, stop and drain the producer.
             try:
-                self._event("DRAINING", {"round": round_num})
+                await self._live_event("DRAINING", {"round": round_num})
+            except asyncio.CancelledError as error:
+                cleanup_cancel = error
+                collection_errors["cleanup_cancelled"] = "CancelledError"
             except Exception as error:
                 evidence_error = error
                 collection_errors["evidence_storage"] = type(error).__name__
@@ -139,6 +168,10 @@ class BenchmarkOrchestrator:
             except Exception as error:
                 if evidence_error is None:
                     evidence_error = error
+            if cleanup_cancel is not None:
+                if evidence_error is not None:
+                    cleanup_cancel.add_note(f"Evidence failure: {type(evidence_error).__name__}")
+                raise cleanup_cancel
             if evidence_error is not None:
                 print(f"EVIDENCE_STORAGE_UNAVAILABLE {type(evidence_error).__name__}", flush=True)
                 if primary is not None:
@@ -170,12 +203,12 @@ class BenchmarkOrchestrator:
                 if elapsed >= t_drift_start and not drift_injected:
                     (await client.post(f"{CHAOS_URL}/set_drift?antifraud_latency_ms=255.0&jitter_ms=20.0")).raise_for_status()
                     drift_injected = True
-                    self._event("CONTROL_APPLIED", {"round": round_num, "phase": "drift",
+                    await self._live_event("CONTROL_APPLIED", {"round": round_num, "phase": "drift",
                         "elapsed_ns": time.monotonic_ns() - t0, "latency_ms": 255, "jitter_ms": 20})
                 if elapsed >= t_rupture_start and not rupture_injected:
                     (await client.post(f"{CHAOS_URL}/set_drift?antifraud_latency_ms=420.0&jitter_ms=30.0")).raise_for_status()
                     rupture_injected = True
-                    self._event("CONTROL_APPLIED", {"round": round_num, "phase": "rupture",
+                    await self._live_event("CONTROL_APPLIED", {"round": round_num, "phase": "rupture",
                         "elapsed_ns": time.monotonic_ns() - t0, "latency_ms": 420, "jitter_ms": 30})
                 index += 1
                 try:
@@ -183,7 +216,7 @@ class BenchmarkOrchestrator:
                     if not isinstance(snap, dict):
                         raise ValueError("invalid_telemetry")
                 except (httpx.HTTPError, ValueError) as error:
-                    self._event("OBSERVATION_FAILED", {"round": round_num, "index": index,
+                    await self._live_event("OBSERVATION_FAILED", {"round": round_num, "index": index,
                         "elapsed_ns": time.monotonic_ns() - t0, "error_type": type(error).__name__})
                     if (time.monotonic_ns() - t0) / 1e9 <= limit:
                         await asyncio.sleep(0.5)
@@ -193,9 +226,9 @@ class BenchmarkOrchestrator:
                 observation: Observation = {"round": round_num, "index": index,
                     "elapsed_ns": time.monotonic_ns() - t0, "snapshot": snap}
                 # Persist inputs before evaluation, so a crash cannot erase an observed input.
-                self._event("OBSERVATION_CAPTURED", observation)
+                await self._live_event("OBSERVATION_CAPTURED", observation)
                 decisions = replay.evaluate(observation)
-                self._event("DECISION_EVALUATED", decisions)
+                await self._live_event("DECISION_EVALUATED", decisions)
                 if replay.traditional_alert_ns is not None:
                     reason = "traditional_alert"
                     await asyncio.sleep(2.0)
@@ -204,7 +237,7 @@ class BenchmarkOrchestrator:
                     reason = "time_limit"
                     break
                 await asyncio.sleep(max(0.2, 1.0 / (self.time_scale / 5.0)))
-            self._event("OBSERVATION_ENDED", {"round": round_num, "observation_count": index,
+            await self._live_event("OBSERVATION_ENDED", {"round": round_num, "observation_count": index,
                 "elapsed_ns": time.monotonic_ns() - t0, "reason": reason})
 
     async def execute_all(self):

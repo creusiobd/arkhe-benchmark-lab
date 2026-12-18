@@ -2,15 +2,44 @@
 import asyncio
 import hashlib
 import json
+import math
 import random
 from collections import Counter
 from time import monotonic_ns
 import httpx
 
 
+MAX_FIXED_OFFERS = 10000
+
+
+def offer_values(rng, payload_rng, tps):
+    return (rng.expovariate(tps),
+            {"card_token": f"tok_{payload_rng.randint(1000,9999)}_4242",
+             "amount_cents": payload_rng.choice([4900,12000,18900,35000])})
+
+
+def update_schedule(digest, index, gap, payload):
+    digest.update(json.dumps([index, gap.hex(), payload],
+                             sort_keys=True, separators=(",", ":")).encode()+b"\n")
+
+
+def planned_schedule_sha256(seed, tps, offers):
+    """Pre-register a bounded population (arrivals/payloads), not actual timing."""
+    if type(offers) is not int or not 1 <= offers <= MAX_FIXED_OFFERS:
+        raise ValueError("fixed_offer_count")
+    if type(seed) is not int or type(tps) not in (int, float) or not math.isfinite(tps) or tps <= 0:
+        raise ValueError("fixed_offer_parameters")
+    rng, payload_rng = random.Random(seed), random.Random(seed ^ 0xA51)
+    digest = hashlib.sha256()
+    for index in range(offers):
+        gap, payload = offer_values(rng, payload_rng, tps)
+        update_schedule(digest, index, gap, payload)
+    return digest.hexdigest()
+
+
 class ManagedLoad:
     def __init__(self, base_http, seed, tps=120.0, *, observer_timeout=2.0,
-                 absolute_attempt_timeout=False, drain_timeout=10.0):
+                 absolute_attempt_timeout=False, drain_timeout=10.0, planned_offers=None):
         self.url = base_http.rstrip("/") + "/v1/charge"
         self.seed, self.tps = seed, tps
         self.stop, self.ready = asyncio.Event(), asyncio.Event()
@@ -25,6 +54,11 @@ class ManagedLoad:
         self.drain_timeout = drain_timeout
         self.transport_errors = []
         self.transport_errors_dropped = 0
+        self.max_offer_wait_overrun_ns = 0
+        self.max_response_elapsed_ns = 0
+        self.planned_offers = planned_offers
+        self.planned_schedule = (planned_schedule_sha256(seed, tps, planned_offers)
+                                 if planned_offers is not None else None)
 
     def record_transport_error(self, attempt_id, exc, started_ns):
         self.counts["transport_unknown"] += 1
@@ -33,6 +67,8 @@ class ManagedLoad:
                 "attempt_digest": hashlib.sha256(attempt_id.encode()).hexdigest(),
                 "exception_type": type(exc).__name__,
                 "elapsed_ms": round((monotonic_ns() - started_ns) / 1e6, 3),
+                "started_offset_ns": (started_ns - self.started_ns
+                                      if self.started_ns is not None else None),
             })
         else:
             self.transport_errors_dropped += 1
@@ -53,7 +89,11 @@ class ManagedLoad:
                         response = await client.post(self.url, json=payload, headers=headers)
                     self.counts[f"http_{response.status_code}"] += 1
                     # Preserve observer delivery latency independently of server SLA.
-                    elapsed_ms = (monotonic_ns() - started_ns) / 1e6
+                    elapsed_ns = monotonic_ns() - started_ns
+                    self.max_response_elapsed_ns = max(self.max_response_elapsed_ns, elapsed_ns)
+                    elapsed_ms = elapsed_ns / 1e6
+                    if elapsed_ms > self.observer_timeout * 1000:
+                        self.counts["response_over_observer_timeout"] += 1
                     if elapsed_ms > 1500:
                         self.counts["response_over_1500ms"] += 1
                     if elapsed_ms > 2000:
@@ -78,11 +118,8 @@ class ManagedLoad:
             self.counts["finished_transactions"] += 1
 
     def next_offer(self, index):
-        gap = self.rng.expovariate(self.tps)
-        payload = {"card_token": f"tok_{self.payload_rng.randint(1000,9999)}_4242",
-                   "amount_cents": self.payload_rng.choice([4900,12000,18900,35000])}
-        self.schedule.update(json.dumps([index, gap.hex(), payload],
-                             sort_keys=True, separators=(",", ":")).encode()+b"\n")
+        gap, payload = offer_values(self.rng, self.payload_rng, self.tps)
+        update_schedule(self.schedule, index, gap, payload)
         return gap, payload
 
     async def run(self):
@@ -91,7 +128,9 @@ class ManagedLoad:
             self.started_ns = monotonic_ns()
             self.ready.set()
             try:
-                while not self.stop.is_set():
+                while not self.stop.is_set() and (
+                    self.planned_offers is None or self.counts["offered"] < self.planned_offers
+                ):
                     index = self.counts["offered"]
                     gap, payload = self.next_offer(index)
                     self.counts["offered"] += 1
@@ -99,10 +138,13 @@ class ManagedLoad:
                     self.tasks.add(task)
                     task.add_done_callback(self.tasks.discard)
                     self.peak_pending = max(self.peak_pending, len(self.tasks))
+                    wait_started_ns = monotonic_ns()
                     try:
                         await asyncio.wait_for(self.stop.wait(), timeout=gap)
                     except asyncio.TimeoutError:
-                        pass
+                        # Includes timer/scheduling overhead; not a pure loop-lag measure.
+                        overrun_ns = max(0, monotonic_ns() - wait_started_ns - int(gap * 1e9))
+                        self.max_offer_wait_overrun_ns = max(self.max_offer_wait_overrun_ns, overrun_ns)
             finally:
                 self.stopped_ns = monotonic_ns()
                 if self.tasks:
@@ -121,6 +163,10 @@ class ManagedLoad:
                     emission_seconds=seconds, observed_offers_per_second=(
                         self.counts["offered"]/seconds if seconds else None),
                     counts=dict(self.counts), peak_pending=self.peak_pending, drained=self.drained,
+                    cohort_mode="fixed" if self.planned_offers is not None else "externally_stopped",
+                    planned_offers=self.planned_offers, planned_schedule_sha256=self.planned_schedule,
+                    max_offer_wait_overrun_ns=self.max_offer_wait_overrun_ns,
+                    max_response_elapsed_ns=self.max_response_elapsed_ns,
                     observer_timeout_sec=self.observer_timeout,
                     absolute_attempt_timeout=self.absolute_attempt_timeout,
                     drain_timeout_sec=self.drain_timeout,
