@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import sqlite3
 import sys
 from time import perf_counter_ns
+from types import BuiltinMethodType, FunctionType, MethodType
 
 
 @dataclass(frozen=True)
@@ -23,6 +24,8 @@ class AdmissionObserver:
 
     A complete zero-commit observation is not proof of replay or of no writes.
     Only explicit Connection.commit is measured, not autocommit or fsync.
+    Supported targets: Python functions/methods using the frozen explicit
+    commit path, or the exact connection's no-argument commit method.
     """
     def __init__(self, *, enabled=False, clock=perf_counter_ns):
         self._enabled = enabled
@@ -44,6 +47,7 @@ class AdmissionObserver:
         commit_outcome = None
         last = None
         installed = False
+        direct_commit = False
 
         def now():
             nonlocal last, status
@@ -79,8 +83,23 @@ class AdmissionObserver:
             except Exception:
                 status = "observer_error"
 
+        def invoke():
+            # Enter a Python frame AFTER installing the profile hook.
+            # CPython 3.10 CI did not emit the expected C events for a direct
+            # bound commit invoked in the same frame that installed the hook.
+            # A plain no-argument call here avoids the unpacked-call path too.
+            return call(*args, **kwargs) if args or kwargs else call()
+
         if self._enabled:
+            direct_commit = (
+                type(call) is BuiltinMethodType
+                and call.__self__ is journal_db and call.__name__ == "commit"
+                and not args and not kwargs
+            )
             if sys.implementation.name != "cpython" or type(journal_db) is not sqlite3.Connection:
+                status = "unsupported_target"
+            elif type(call) not in (FunctionType, MethodType) and not direct_commit:
+                # Do not claim observations for arbitrary native callables.
                 status = "unsupported_target"
             elif sys.getprofile() is not None:
                 status = "blocked_existing_profiler"
@@ -97,15 +116,18 @@ class AdmissionObserver:
                 if status == "complete":
                     command_start = now()
         try:
-            value = call(*args, **kwargs)
+            value = invoke()
             outcome = "returned"
             return value
         finally:
             if installed:
                 if status == "complete":
                     command_end = now()
-                    if starts and commit_end is None and status == "complete":
-                        status = "unbalanced"
+                    if status == "complete":
+                        if direct_commit and starts == 0:
+                            status = "missing_commit_events"
+                        elif starts and commit_end is None:
+                            status = "unbalanced"
                 if sys.getprofile() is not profile:
                     status = "hook_displaced"
                 else:

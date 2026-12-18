@@ -187,11 +187,63 @@ class AdmissionObserverAudit(unittest.TestCase):
         ob = AdmissionObserver(enabled=True)
         with self.assertRaises(sqlite3.ProgrammingError):
             ob.run(db.commit, journal_db=db)
-        # Calls directly from C/Python wrapper still emit c_exception.
+        # A no-argument direct bound commit must emit c_exception on all supported CPython versions.
         r = ob.report()
         self.assertEqual((r.status, r.command_outcome, r.commit_calls, r.commit_outcome),
                          ("complete", "raised", 1, "raised"))
         self.assertGreaterEqual(r.command_ns, r.commit_ns)
+
+    def test_direct_commit_return_is_observed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "direct.sqlite"
+            with closing(sqlite3.connect(path)) as db:
+                db.execute("CREATE TABLE sample (n)")
+                db.execute("INSERT INTO sample VALUES (1)")
+                ob = AdmissionObserver(enabled=True)
+                self.assertIsNone(ob.run(db.commit, journal_db=db))
+                self.check_report(ob, "on", 1)
+            with closing(sqlite3.connect(path)) as db:
+                self.assertEqual(db.execute("SELECT * FROM sample").fetchall(), [(1,)])
+
+    def test_missing_direct_commit_events_are_not_complete(self):
+        # Model a runtime that reports the installed hook but delivers no C events.
+        callbacks = [None]
+        def set_fake(callback):
+            callbacks[0] = callback
+        def get_fake():
+            return callbacks[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "missing.sqlite"
+            with closing(sqlite3.connect(path)) as db:
+                db.execute("CREATE TABLE sample (n)")
+                db.execute("INSERT INTO sample VALUES (1)")
+                ob = AdmissionObserver(enabled=True)
+                with patch.object(sys, "setprofile", side_effect=set_fake), patch.object(sys, "getprofile", side_effect=get_fake):
+                    self.assertIsNone(ob.run(db.commit, journal_db=db))
+                r = ob.report()
+                self.assertEqual((r.status, r.command_outcome, r.commit_calls),
+                                 ("missing_commit_events", "returned", 0))
+                self.assertIsNone(r.command_ns)
+                self.assertIsNone(r.commit_ns)
+                self.assertIsNone(callbacks[0])
+            with closing(sqlite3.connect(path)) as db:
+                self.assertEqual(db.execute("SELECT * FROM sample").fetchall(), [(1,)])
+
+    def test_unsupported_native_target_censors_but_preserves_call(self):
+        with closing(sqlite3.connect(":memory:", isolation_level=None)) as db:
+            ob = AdmissionObserver(enabled=True)
+            cursor = ob.run(db.execute, "CREATE TABLE sample (n)", journal_db=db)
+            self.assertIsInstance(cursor, sqlite3.Cursor)
+            r = ob.report()
+            self.assertEqual((r.status, r.command_outcome), ("unsupported_target", "returned"))
+            self.assertIsNone(r.command_ns)
+            self.assertIsNone(r.commit_ns)
+            self.assertEqual(db.execute("SELECT * FROM sample").fetchall(), [])
+            ob = AdmissionObserver(enabled=True)
+            with self.assertRaises(TypeError):
+                ob.run(db.commit, 1, journal_db=db)
+            self.assertEqual((ob.report().status, ob.report().command_outcome), ("unsupported_target", "raised"))
+            self.assertIsNone(ob.report().commit_ns)
 
     def test_multi_commit_censors(self):
         with closing(sqlite3.connect(":memory:")) as db:
