@@ -5,7 +5,6 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import httpx
@@ -14,16 +13,41 @@ from benchmark_runner import BenchmarkOrchestrator
 from experiment_evidence import (ExperimentEvidenceWriter, JOURNAL, MANIFEST,
                                  REPORT, RESULTS, verify_dossier)
 from tests.test_benchmark_reset_contract import FakeLoad, snapshot
+from decision_evidence import DecisionReplay, SCIENTIFIC_CONTRACT
+from report_generator import generate_html_report
 
 
 def fake_html(_, output):
-    Path(output).write_text("<html>test</html>", encoding="utf-8")
+    generate_html_report(_, output)
 
 
-def complete_round(writer, number=1, failures=None):
+def decision_trace(writer, number=1, *, censored=False, missing=False):
+    replay = DecisionReplay()
+    count = 0
+    for i in range(1, 6):
+        count += 1
+        elapsed = i * 1_000_000_000
+        if missing and i == 1:
+            writer.append("OBSERVATION_FAILED", {"round": number, "index": count,
+                          "elapsed_ns": elapsed, "error_type": "ReadTimeout"})
+            continue
+        snap = {"timestamp": float(i), "resources": {"antifraud_pool_utilization_ratio": .7},
+                "queueing": {}, "traffic": {"attempts_total": i*100},
+                "outcomes": {"technical_timeouts": 0, "pool_exhaustion_errors": 0},
+                "latency_ms": {"p95": 1500 if i >= 4 and not censored else 100}}
+        obs = {"round": number, "index": count, "elapsed_ns": elapsed, "snapshot": snap}
+        writer.append("OBSERVATION_CAPTURED", obs)
+        writer.append("DECISION_EVALUATED", replay.evaluate(obs))
+    writer.append("OBSERVATION_ENDED", {"round": number, "observation_count": count,
+                  "elapsed_ns": 127_000_000_000 if censored else 5_000_000_000,
+                  "reason": "time_limit" if censored else "traditional_alert"})
+
+
+def complete_round(writer, number=1, failures=None, **trace_options):
     writer.append("ROUND_STARTED", {"round": number})
     writer.append("COHORT_ISOLATED", {"round": number, "baseline": snapshot(2)})
     writer.append("RUNNING", {"round": number})
+    decision_trace(writer, number, **trace_options)
     writer.append("DRAINING", {"round": number})
     writer.append("ROUND_EVIDENCE", {"round": number, "baseline": snapshot(2), "final": snapshot(2, 1),
                                    "load": FakeLoad().report() | {"drained": True},
@@ -31,8 +55,8 @@ def complete_round(writer, number=1, failures=None):
     writer.append("RECONCILED", {"round": number})
 
 
-def summary():
-    return {"rounds_count": 1, "rounds": [{"round": 1}]}
+def summary(writer):
+    return writer.derive_summary()
 
 
 class EvidenceWriterTests(unittest.TestCase):
@@ -43,7 +67,7 @@ class EvidenceWriterTests(unittest.TestCase):
 
     def writer(self):
         writer = ExperimentEvidenceWriter(self.root, 1)
-        writer.start({"revision": "test"})
+        writer.start({"revision": "test", "scientific_contract": SCIENTIFIC_CONTRACT, "time_scale": 10})
         return writer
 
     def test_preflight_creates_directory_and_records(self):
@@ -73,6 +97,7 @@ class EvidenceWriterTests(unittest.TestCase):
         writer.append("ROUND_STARTED", {"round": 1})
         writer.append("COHORT_ISOLATED", {"round": 1, "baseline": snapshot(2)})
         writer.append("RUNNING", {"round": 1})
+        decision_trace(writer)
         writer.append("DRAINING", {"round": 1})
         writer.append("ROUND_EVIDENCE", {
             "round": 1, "baseline": snapshot(2), "final": snapshot(2, 2),
@@ -80,7 +105,7 @@ class EvidenceWriterTests(unittest.TestCase):
             "reconciliation_failures": [], "collection_errors": {}})
         writer.append("RECONCILED", {"round": 1})
         with self.assertRaisesRegex(ValueError, "unreconciled_round"):
-            writer.seal(summary(), fake_html)
+            writer.seal(summary(writer), fake_html)
         self.assertFalse((writer.path / MANIFEST).exists())
 
     def test_reexecution_keeps_prior_journal_bytes(self):
@@ -95,9 +120,9 @@ class EvidenceWriterTests(unittest.TestCase):
     def test_seal_and_independent_verify(self):
         writer = self.writer()
         complete_round(writer)
-        path = writer.seal(summary(), fake_html)
+        path = writer.seal(summary(writer), fake_html)
         manifest = verify_dossier(path)
-        self.assertEqual(manifest["record_count"], 9)
+        self.assertEqual(manifest["record_count"], 20)
         self.assertEqual(set(manifest["files"]), {JOURNAL, RESULTS, REPORT})
 
     def test_unsealed_interruption_is_rejected(self):
@@ -109,7 +134,7 @@ class EvidenceWriterTests(unittest.TestCase):
     def test_partial_write_or_corruption_is_rejected(self):
         writer = self.writer()
         complete_round(writer)
-        path = writer.seal(summary(), fake_html)
+        path = writer.seal(summary(writer), fake_html)
         with (path / JOURNAL).open("ab") as stream:
             stream.write(b'{"partial":')
         with self.assertRaisesRegex(ValueError, "evidence_file_mismatch"):
@@ -119,7 +144,7 @@ class EvidenceWriterTests(unittest.TestCase):
         writer = self.writer()
         complete_round(writer, failures=["unknown"])
         with self.assertRaisesRegex(ValueError, "unreconciled_round"):
-            writer.seal(summary(), fake_html)
+            writer.seal(summary(writer), fake_html)
         self.assertFalse(writer.sealed)
         self.assertFalse((writer.path / MANIFEST).exists())
 
@@ -127,7 +152,7 @@ class EvidenceWriterTests(unittest.TestCase):
         writer = self.writer()
         complete_round(writer)
         with self.assertRaises(OSError):
-            writer.seal(summary(), lambda *_: (_ for _ in ()).throw(OSError("disk")))
+            writer.seal(summary(writer), lambda *_: (_ for _ in ()).throw(OSError("disk")))
         self.assertFalse((writer.path / MANIFEST).exists())
 
     def test_fsync_failure_blocks_additional_appends(self):
@@ -142,8 +167,90 @@ class EvidenceWriterTests(unittest.TestCase):
     def test_summary_must_match_rounds(self):
         writer = self.writer()
         complete_round(writer)
-        with self.assertRaisesRegex(ValueError, "summary_round_mismatch"):
+        with self.assertRaisesRegex(ValueError, "semantic_summary_mismatch"):
             writer.seal({"rounds_count": 2, "rounds": []}, fake_html)
+
+    def test_contradictory_summary_rejected_before_seal(self):
+        writer = self.writer()
+        complete_round(writer)
+        false = summary(writer) | {"hypothesis_confirmed": True, "p_value": .000001,
+                                   "mean_delta_t_minutes": 99.0}
+        with self.assertRaisesRegex(ValueError, "semantic_summary_mismatch"):
+            writer.seal(false, fake_html)
+        self.assertFalse((writer.path / MANIFEST).exists())
+
+    def test_censored_is_not_imputed(self):
+        writer = self.writer()
+        complete_round(writer, censored=True)
+        result = summary(writer)
+        self.assertEqual(result["hypothesis_status"], "INCONCLUSIVE")
+        self.assertIsNone(result["p_value"])
+        self.assertIsNone(result["rounds"][0]["delta_t_minutes"])
+        self.assertEqual(result["censored_rounds"], 1)
+        path = writer.seal(result, fake_html)
+        self.assertEqual(verify_dossier(path)["status"], "SEALED")
+        self.assertNotIn("Rejeitada com 99%", (path / REPORT).read_text())
+
+    def test_missing_observation_is_not_silently_excluded(self):
+        writer = self.writer()
+        complete_round(writer, missing=True)
+        result = summary(writer)
+        self.assertEqual(result["incomplete_rounds"], 1)
+        self.assertEqual(result["hypothesis_status"], "INCONCLUSIVE")
+        self.assertIsNone(result["rounds"][0]["delta_t_minutes"])
+
+    def test_rehashed_false_summary_rejected(self):
+        from experiment_evidence import canonical, digest
+        writer = self.writer()
+        complete_round(writer)
+        path = writer.seal(summary(writer), fake_html)
+        false = summary(writer) | {"hypothesis_confirmed": True, "p_value": .000001}
+        data = canonical(false) + b"\n"
+        (path / RESULTS).write_bytes(data)
+        manifest = json.loads((path / MANIFEST).read_bytes())
+        manifest["files"][RESULTS] = {"sha256": digest(data), "bytes": len(data)}
+        (path / MANIFEST).write_bytes(canonical(manifest))
+        with self.assertRaisesRegex(ValueError, "semantic_summary_mismatch"):
+            verify_dossier(path)
+
+    def test_report_must_match_semantic_summary(self):
+        writer = self.writer()
+        complete_round(writer)
+        with self.assertRaisesRegex(ValueError, "semantic_report_mismatch"):
+            writer.seal(summary(writer), lambda _src, out: Path(out).write_text("<html>wrong</html>"))
+        self.assertFalse((writer.path / MANIFEST).exists())
+
+    def test_missing_decision_pair_rejected(self):
+        from decision_evidence import derive_summary
+        writer = self.writer()
+        complete_round(writer)
+        records = [json.loads(line) for line in (writer.path / JOURNAL).read_text().splitlines()]
+        records.pop(next(i for i, r in enumerate(records) if r["event"] == "DECISION_EVALUATED"))
+        with self.assertRaisesRegex(ValueError, "missing_decision"):
+            derive_summary(records)
+
+    def test_report_rehashed_still_rejected(self):
+        from experiment_evidence import canonical, digest
+        writer = self.writer()
+        complete_round(writer)
+        path = writer.seal(summary(writer), fake_html)
+        data = b"<html>False proof</html>"
+        (path / REPORT).write_bytes(data)
+        manifest = json.loads((path / MANIFEST).read_bytes())
+        manifest["files"][REPORT] = {"sha256": digest(data), "bytes": len(data)}
+        (path / MANIFEST).write_bytes(canonical(manifest))
+        with self.assertRaisesRegex(ValueError, "semantic_report_mismatch"):
+            verify_dossier(path)
+
+    def test_decision_replay_rejects_forged_output(self):
+        from decision_evidence import derive_summary
+        writer = self.writer()
+        complete_round(writer)
+        records = [json.loads(line) for line in (writer.path / JOURNAL).read_text().splitlines()]
+        decision = next(r for r in records if r["event"] == "DECISION_EVALUATED")
+        decision["payload"]["arkhe"]["triggered"] = True
+        with self.assertRaisesRegex(ValueError, "decision_replay_mismatch"):
+            derive_summary(records)
 
 
 class OrchestrationEvidenceTests(unittest.IsolatedAsyncioTestCase):
@@ -194,8 +301,7 @@ class OrchestrationEvidenceTests(unittest.IsolatedAsyncioTestCase):
             runner = BenchmarkOrchestrator(target_rounds=3)
             async def round_result(n):
                 complete_round(runner.evidence_writer, n)
-                return {"round": n, "delta_t_prod_minutes": float(n),
-                        "coi": SimpleNamespace(direct_margin_loss_brl=1, total_gmv_loss_brl=2)}
+                return None
             with patch.object(runner, "run_single_round", side_effect=round_result), \
                  patch("benchmark_runner.generate_html_report", side_effect=fake_html), \
                  patch("benchmark_runner.asyncio.sleep", new_callable=AsyncMock):

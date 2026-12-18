@@ -15,7 +15,10 @@ RESULTS = "benchmark_results.json"
 REPORT = "arkhe_benchmark_report.html"
 MANIFEST = "manifest.json"
 ZERO_HASH = "0" * 64
-SCHEMA = 1
+SCHEMA = 2
+
+from decision_evidence import TRACE_EVENTS, derive_summary
+from report_generator import render_html_report
 
 
 def canonical(value: Any) -> bytes:
@@ -135,7 +138,13 @@ class ExperimentEvidenceWriter:
             self.append("INCONCLUSIVE", {"error_type": type(error).__name__,
                                          "reason": str(error)[:512]})
 
+    def derive_summary(self) -> dict[str, Any]:
+        records = [json.loads(line) for line in (self.path / JOURNAL).read_bytes().splitlines()]
+        return derive_summary(records)
+
     def seal(self, summary: dict[str, Any], report_generator) -> Path:
+        if canonical(summary) != canonical(self.derive_summary()):
+            raise ValueError("semantic_summary_mismatch")
         atomic_write(self.path / RESULTS, canonical(summary) + b"\n")
         temporary = self.path / ".report.tmp"
         try:
@@ -190,27 +199,39 @@ def _verify(path: Path, manifest: dict[str, Any]) -> dict[str, Any]:
     expected = manifest["expected_rounds"]
     if type(expected) is not int or expected < 1:
         raise ValueError("invalid_round_count")
-    events = [r["event"] for r in records]
-    per_round = ["ROUND_STARTED", "COHORT_ISOLATED", "RUNNING", "DRAINING",
-                 "ROUND_EVIDENCE", "RECONCILED"]
-    if (events != ["INITIALIZED", "STORAGE_VERIFIED"] + per_round * expected + ["SEALED"]
-            or len(records) != manifest["record_count"] or previous != manifest["last_sha256"]
+    if (len(records) != manifest["record_count"] or previous != manifest["last_sha256"]
+            or len(records) < 3 or [r["event"] for r in records[:2]] != ["INITIALIZED", "STORAGE_VERIFIED"]
+            or records[-1]["event"] != "SEALED"
             or records[0]["payload"]["expected_rounds"] != expected
             or records[-1]["payload"]["expected_rounds"] != expected):
         raise ValueError("incomplete_experiment_lifecycle")
+    cursor = 2
     for n in range(1, expected + 1):
-        cohort = records[2 + (n-1)*len(per_round):2+n*len(per_round)]
-        if any(e["payload"]["round"] != n for e in cohort):
-            raise ValueError("round_sequence_mismatch")
-        evidence = cohort[4]["payload"]
+        start = records[cursor:cursor+3]
+        cursor += 3
+        trace = []
+        while cursor < len(records) and records[cursor]["event"] in TRACE_EVENTS:
+            trace.append(records[cursor])
+            cursor += 1
+        end = records[cursor:cursor+3]
+        cursor += 3
+        if ([r["event"] for r in start] != ["ROUND_STARTED", "COHORT_ISOLATED", "RUNNING"]
+                or [r["event"] for r in end] != ["DRAINING", "ROUND_EVIDENCE", "RECONCILED"]
+                or any(r["payload"]["round"] != n for r in start+trace+end)):
+            raise ValueError("incomplete_experiment_lifecycle")
+        evidence = end[1]["payload"]
         if (evidence["reconciliation_failures"] or evidence["collection_errors"]
                 or evidence["final"] is None or evidence["load"] is None
-                or evidence["baseline"] != cohort[1]["payload"]["baseline"]
+                or evidence["baseline"] != start[1]["payload"]["baseline"]
                 or round_reconciliation_failures(evidence["baseline"], evidence["final"], evidence["load"])):
             raise ValueError("unreconciled_round")
+    if cursor != len(records)-1:
+        raise ValueError("unexpected_lifecycle_events")
     summary = json.loads((path / RESULTS).read_bytes())
-    if summary["rounds_count"] != expected or [r["round"] for r in summary["rounds"]] != list(range(1, expected+1)):
-        raise ValueError("summary_round_mismatch")
+    if canonical(summary) != canonical(derive_summary(records)):
+        raise ValueError("semantic_summary_mismatch")
+    if (path / REPORT).read_bytes() != render_html_report(summary).encode("utf-8"):
+        raise ValueError("semantic_report_mismatch")
     return manifest
 
 
