@@ -74,3 +74,6 @@ dashboard-angular/.angular/
 # Local SDK packaging and evidence
 .review-build/
 results/local-pilot-demo/
+
+# FIX-07 local experiment evidence
+/artifacts/benchmark/

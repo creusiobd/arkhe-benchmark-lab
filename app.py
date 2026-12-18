@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import math
 import os
 import random
@@ -31,6 +32,7 @@ from opentelemetry.trace import Status, StatusCode
 
 from arkhe_detector import ArkheTrajectoryEngine, MitigationConfirmation
 from traditional_monitor import TraditionalSREMonitor
+from experiment_integrity import AdaptivePoolSemaphore, ExperimentLedger, attempt_rng
 
 # --- INSTRUMENTAÇÃO OPENTELEMETRY ---
 resource = Resource.create({"service.name": "card-authorization-lab"})
@@ -43,37 +45,6 @@ trace.set_tracer_provider(provider)
 tracer = trace.get_tracer("card-auth-pipeline", "1.0.0")
 
 # --- MODELAGEM DE RECURSOS ADAPTATIVOS (AUTONOMOUS MITIGATOR & POOL) ---
-
-class AdaptivePoolSemaphore:
-    """Semáforo adaptativo que permite expansão dinâmica de concorrência (Predictive HPA)."""
-    def __init__(self, initial_capacity: int = 30):
-        self._capacity = initial_capacity
-        self._sem = asyncio.Semaphore(initial_capacity)
-
-    @property
-    def capacity(self) -> int:
-        return self._capacity
-
-    @property
-    def available_slots(self) -> int:
-        return max(0, self._sem._value)
-
-    async def acquire(self):
-        await self._sem.acquire()
-
-    def release(self):
-        self._sem.release()
-
-    def scale_to(self, new_capacity: int):
-        diff = new_capacity - self._capacity
-        if diff > 0:
-            for _ in range(diff):
-                self._sem.release()
-            self._capacity = new_capacity
-
-    def reset_capacity(self, capacity: int = 30):
-        self._capacity = capacity
-        self._sem = asyncio.Semaphore(capacity)
 
 antifraud_pool = AdaptivePoolSemaphore(30)
 
@@ -161,6 +132,7 @@ class SimulationEnvironment:
         # Controle de Carga Contínua e Simulação Estocástica de Alta Fidelidade (M/M/c/K)
         self.target_tps: float = 120.0
         self.stochastic_mode: bool = True
+        self.experiment = ExperimentLedger()
         self.system_capacity_k: int = 60
         
         # Cenário atual
@@ -208,6 +180,12 @@ class SimulationEnvironment:
         self.mitigation_enabled: bool = False
         self.mitigation_active: bool = False
         self.mitigation_fast_path_active: bool = False
+        # Notification belongs to the current experiment; reset replaces it only
+        # after all admitted attempts have drained.
+        self.mitigation_activation = asyncio.Event()
+        self.mitigation_activation_confirmation = None
+        self.inflight_handoff_count = 0
+        self.inflight_handoffs: deque = deque(maxlen=4096)
         self.mitigation_actions: deque = deque(maxlen=20)
         self.prevented_failures_count: int = 0
         self.prevented_downtime_sec: float = 0.0
@@ -354,6 +332,12 @@ async def stage_validate_limits(intent: PaymentIntent) -> float:
         span.set_attribute("validation.cpu_cost_ms", elapsed)
     return (time.perf_counter() - t0) * 1000.0
 
+def _synthetic_fast_path_authorized() -> bool:
+    return (sim_env.mitigation_enabled and sim_env.mitigation_active
+            and sim_env.mitigation_fast_path_active
+            and sim_env.mitigation_activation.is_set())
+
+
 async def stage_antifraud_analysis(intent: PaymentIntent) -> Tuple[float, float, float]:
     """Retorna (risk_score, queue_wait_ms, service_elapsed_ms)"""
     with tracer.start_as_current_span("antifraud.analysis") as span:
@@ -361,12 +345,9 @@ async def stage_antifraud_analysis(intent: PaymentIntent) -> Tuple[float, float,
         span.set_attribute("antifraud.pool.capacity", cur_cap)
         span.set_attribute("antifraud.pool.available_before", antifraud_pool.available_slots)
         
-        # Avaliação de Fast-Path Autônomo se mitigação estiver engatada
-        use_fast_path = (
-            sim_env.mitigation_active 
-            and sim_env.mitigation_fast_path_active
-            and (int(intent.card_token[-2:], 16) % 10 < 7) # 70% das transações
-        )
+        # Preserve the existing synthetic eligibility rule. Evaluate actuator
+        # state only after acquiring a lease (it may change while queued).
+        fast_path_eligible = int(intent.card_token[-2:], 16) % 10 < 7
 
         queue_start = time.perf_counter()
         
@@ -383,7 +364,8 @@ async def stage_antifraud_analysis(intent: PaymentIntent) -> Tuple[float, float,
         try:
             # Com mitigação ativa, aumentamos a tolerância de backpressure
             queue_timeout = 2.0 if sim_env.mitigation_active else 0.8
-            await asyncio.wait_for(antifraud_pool.acquire(), timeout=queue_timeout)
+            async with asyncio.timeout(queue_timeout):
+                pool_lease = await antifraud_pool.acquire()
         except asyncio.TimeoutError:
             span.set_status(Status(StatusCode.ERROR, "Antifraud Pool Queue Full"))
             span.set_attribute("error.type", "PoolExhaustion")
@@ -399,14 +381,19 @@ async def stage_antifraud_analysis(intent: PaymentIntent) -> Tuple[float, float,
         service_start = time.perf_counter()
         try:
             risk_score = (int(intent.card_token[-2:], 16) % 100) if len(intent.card_token) >= 2 else 15
-            if use_fast_path:
-                # FAST-PATH AUTÔNOMO: validação em cache rápido (12ms) em vez de 255ms/420ms
+            route = "standard"
+            handoff = None
+            if fast_path_eligible and _synthetic_fast_path_authorized():
+                route = "direct_fast_path"
                 latency = 0.012
-                sim_env.prevented_failures_count += 1
             elif sim_env.stochastic_mode:
                 # SIMULAÇÃO ESTOCÁSTICA DE ALTA FIDELIDADE: Distribuição Exponencial Markoviana M (taxa mu = 1 / mean)
                 mean_sec = max(0.005, sim_env.antifraud_latency_base_ms / 1000.0)
-                latency = max(0.002, float(np.random.exponential(scale=mean_sec)))
+                if sim_env.experiment.seed is None:
+                    latency = max(0.002, float(np.random.exponential(scale=mean_sec)))
+                else:
+                    rng = attempt_rng(sim_env.experiment.seed, intent.attempt_id, 'antifraud')
+                    latency = max(0.002, rng.expovariate(1.0 / mean_sec))
             else:
                 latency = np.random.normal(
                     sim_env.antifraud_latency_base_ms,
@@ -414,13 +401,55 @@ async def stage_antifraud_analysis(intent: PaymentIntent) -> Tuple[float, float,
                 )
                 latency = max(5.0, latency) / 1000.0
             
-            await asyncio.sleep(latency)
+            span.set_attribute("antifraud.planned_service_ms", latency * 1000.0)
+            span.set_attribute("antifraud.route", route)
+            # The synthetic slow service is just a wait: no external call or
+            # side effect has been issued. Existing eligible work may switch
+            # to the same synthetic cache after confirmed activation. Never
+            # shorten the sampled latency unless this authority actually exists.
+            if route == "standard" and fast_path_eligible and sim_env.mitigation_enabled:
+                activation = sim_env.mitigation_activation
+                slow_deadline = asyncio.get_running_loop().time() + latency
+                try:
+                    async with asyncio.timeout_at(slow_deadline):
+                        await activation.wait()
+                except TimeoutError:
+                    # The original sampled delay elapsed; external cancellation
+                    # (including the gateway SLA) is not caught by this scope.
+                    pass
+                else:
+                    remaining = max(0.0, slow_deadline - asyncio.get_running_loop().time())
+                    if _synthetic_fast_path_authorized() and remaining > 0.012:
+                        route = "confirmed_inflight_handoff"
+                        span.set_attribute("antifraud.route", route)
+                        handoff = {
+                            "attempt_digest": hashlib.sha256(intent.attempt_id.encode()).hexdigest(),
+                            "planned_service_ms": round(latency * 1000.0, 3),
+                            "elapsed_before_handoff_ms": round((time.perf_counter() - service_start) * 1000.0, 3),
+                            "confirmation": dict(sim_env.mitigation_activation_confirmation),
+                        }
+                        await asyncio.sleep(0.012)
+                    else:
+                        # Activation was revoked or the original service would
+                        # finish first; preserve the original sampled completion.
+                        await asyncio.sleep(remaining)
+            else:
+                await asyncio.sleep(latency)
             span.set_attribute("antifraud.risk_score", risk_score)
             service_elapsed = (time.perf_counter() - service_start) * 1000.0
+            if route != "standard":
+                # Historical dashboard field counts completed synthetic fast
+                # paths, not counterfactually proven failures prevented.
+                sim_env.prevented_failures_count += 1
+            if handoff is not None:
+                sim_env.inflight_handoff_count += 1
+                sim_env.inflight_handoffs.append({
+                    **handoff, "service_elapsed_ms": round(service_elapsed, 3),
+                })
             sim_env.recent_service_times_ms.append(service_elapsed)
             return risk_score, queue_wait_ms, service_elapsed
         finally:
-            antifraud_pool.release()
+            antifraud_pool.release(pool_lease)
 
 async def stage_card_authorization(intent: PaymentIntent, risk_score: float) -> Tuple[str, float]:
     t0 = time.perf_counter()
@@ -428,7 +457,7 @@ async def stage_card_authorization(intent: PaymentIntent, risk_score: float) -> 
         span.set_attribute("authorizer.network_name", "CIELO_SIMULATOR")
         
         # 1. Simulação de Flapping / Circuit Breaker da Adquirente Externa
-        if sim_env.acquirer_flapping_rate > 0 and random.random() < sim_env.acquirer_flapping_rate:
+        if sim_env.acquirer_flapping_rate > 0 and (random.random() if sim_env.experiment.seed is None else attempt_rng(sim_env.experiment.seed, intent.attempt_id, "acquirer").random()) < sim_env.acquirer_flapping_rate:
             await asyncio.sleep(0.120)
             span.set_attribute("authorizer.error", "ACQUIRER_FLAPPING_503")
             return "TECHNICAL_ERROR", (time.perf_counter() - t0) * 1000.0
@@ -438,7 +467,7 @@ async def stage_card_authorization(intent: PaymentIntent, risk_score: float) -> 
             return "DECLINED_ANTIFRAUD", (time.perf_counter() - t0) * 1000.0
 
         # 2. Simulação de Jitter Assimétrico de Rede (Cauda Longa P99)
-        if sim_env.network_jitter_p99_active and random.random() < 0.10:
+        if sim_env.network_jitter_p99_active and (random.random() if sim_env.experiment.seed is None else attempt_rng(sim_env.experiment.seed, intent.attempt_id, "network_jitter").random()) < 0.10:
             await asyncio.sleep(1.200) # Outlier extremo na cauda P99
             span.set_attribute("network.jitter_outlier", True)
         else:
@@ -466,13 +495,38 @@ async def process_charge(
     x_transaction_id: Optional[str] = Header(None),
     x_attempt_id: Optional[str] = Header(None),
 ):
-    global_start = time.perf_counter()
     tx_id = x_transaction_id or f"tx_{uuid.uuid4().hex[:12]}"
     attempt_id = x_attempt_id or f"att_{uuid.uuid4().hex[:8]}"
+    # No await between admission/ticket assignment and counter increment in
+    # _process_charge. Reset is forbidden while any ticket is open.
+    ticket = sim_env.experiment.begin(sim_env.current_scenario, attempt_id)
+    outcome, reason = "unknown", "interrupted"
+    try:
+        result = await _process_charge(intent_data, tx_id, attempt_id, x_attempt_id is None)
+        outcome = {"AUTHORIZED": "approved", "DECLINED_ANTIFRAUD": "business_declined",
+                   "DECLINED_FUNDS": "business_declined"}.get(result.get("status"), "unknown")
+        reason = "terminal" if outcome != "unknown" else "unrecognized_status"
+        return result
+    except HTTPException as exc:
+        outcome = "technical_error"
+        reason = {
+            "Antifraud buffer full (M/M/c/K drop)": "finite_buffer_full",
+            "Antifraud service saturated": "pool_wait_timeout",
+            "Acquirer network flapping / circuit breaker open": "acquirer_503",
+            "Transaction timeout at 1500ms": "gateway_timeout_504",
+            "Internal pipeline collapse": "internal_500",
+        }.get(exc.detail, "other_http_error") if isinstance(exc.detail, str) else "other_http_error"
+        raise
+    finally:
+        sim_env.experiment.end(ticket, outcome, reason, sim_env.current_scenario)
+
+
+async def _process_charge(intent_data, tx_id, attempt_id, generated_attempt):
+    global_start = time.perf_counter()
     
     is_first_attempt = (
         attempt_id.endswith("_1") 
-        or (x_attempt_id is None and not attempt_id.endswith(("_2", "_3")))
+        or (generated_attempt and not attempt_id.endswith(("_2", "_3")))
     )
 
     if is_first_attempt:
@@ -689,6 +743,8 @@ async def build_telemetry_payload() -> dict:
             sim_env.mitigation_active = True
             sim_env.mitigation_fast_path_active = True
             antifraud_pool.scale_to(60)
+            sim_env.mitigation_activation_confirmation = dict(decision_evidence["confirmation"])
+            sim_env.mitigation_activation.set()
             sim_env.prevented_downtime_sec = 1172.4  # ~19.5 min
             sim_env.add_log("⚡ ARKHÉ MITIGATOR: [Atuação Fechada] Autoscaling de pool (30 -> 60) e Fast-Path ativados autonomamente!", "success")
             sim_env.mitigation_actions.appendleft({
@@ -729,7 +785,7 @@ async def build_telemetry_payload() -> dict:
 
     # 5. Cálculo Formal do SLA, SLI e Error Budget (Google SRE Framework)
     total_attempts = max(1, sim_env.attempts_total)
-    technical_errors = sim_env.technical_timeouts_total + sim_env.pool_exhausted_total
+    technical_errors = sim_env.experiment.results["technical_error"]
     
     technical_failure_rate = technical_errors / total_attempts
     sli_availability_pct = max(0.0, round((1.0 - technical_failure_rate) * 100.0, 3))
@@ -1048,6 +1104,8 @@ async def build_telemetry_payload() -> dict:
             "fast_path_active": sim_env.mitigation_fast_path_active,
             "pool_capacity": antifraud_pool.capacity,
             "prevented_failures": sim_env.prevented_failures_count,
+            "synthetic_fast_path_completed": sim_env.prevented_failures_count,
+            "inflight_handoffs_completed": sim_env.inflight_handoff_count,
             "saved_error_budget_pct": budget_remaining_pct,
             "downtime_avoided_min": round(sim_env.prevented_downtime_sec / 60.0, 1),
             "actions": list(sim_env.mitigation_actions)
@@ -1180,6 +1238,8 @@ async def toggle_mitigation():
     if not sim_env.mitigation_enabled:
         sim_env.mitigation_active = False
         sim_env.mitigation_fast_path_active = False
+        sim_env.mitigation_activation.clear()
+        sim_env.mitigation_activation_confirmation = None
         antifraud_pool.scale_to(30)
         sim_env.add_log("Mitigação Autônoma DESATIVADA pelo operador.", "warning")
     else:
@@ -1191,6 +1251,8 @@ async def toggle_mitigation():
 
 @app.post("/admin/chaos/scenario/{scenario_name}")
 async def trigger_scenario(scenario_name: str):
+    if scenario_name == "recover":
+        return await reset_simulation()
     sim_env.current_scenario = scenario_name
     sim_env.scenario_started_at = time.time()
     # Reset alert timestamps e histórico para isolamento temporal limpo entre cenários
@@ -1209,6 +1271,8 @@ async def trigger_scenario(scenario_name: str):
         sim_env.scenario_description = "1. Operação Nominal (45ms, Pool ~10-15%)"
         sim_env.mitigation_active = False
         sim_env.mitigation_fast_path_active = False
+        sim_env.mitigation_activation.clear()
+        sim_env.mitigation_activation_confirmation = None
         antifraud_pool.scale_to(30)
         sim_env.add_log("Cenário alterado para Operação Nominal.", "info")
 
@@ -1229,9 +1293,6 @@ async def trigger_scenario(scenario_name: str):
         sim_env.network_jitter_p99_active = False
         sim_env.scenario_description = "3. Ruptura de Concorrência (420ms, Demanda > 30 slots)"
         sim_env.add_log("Caos Injetado: Ruptura de Concorrência (420ms).", "danger")
-
-    elif scenario_name == "recover":
-        return await reset_simulation()
 
     elif scenario_name == "hsm_saturation":
         sim_env.antifraud_latency_base_ms = 45.0
@@ -1283,8 +1344,31 @@ async def set_drift_custom(antifraud_latency_ms: float = Query(default=255.0), j
     sim_env.add_log(f"Caos customizado aplicado: Latência base {antifraud_latency_ms}ms.", "warning")
     return {"status": "applied", "antifraud_latency_ms": antifraud_latency_ms, "jitter_ms": jitter_ms}
 
+@app.get("/admin/experiment/evidence")
+async def experiment_evidence():
+    """Pure snapshot: no detector evaluation or mitigation side effects."""
+    return {**sim_env.experiment.snapshot(), "attempts_total": sim_env.attempts_total,
+            "legacy_errors": sim_env.technical_timeouts_total + sim_env.pool_exhausted_total,
+            "pool_generation": antifraud_pool.generation,
+            "pool_capacity": antifraud_pool.capacity,
+            "pool_available": antifraud_pool.available_slots,
+            "pool_waiters": sim_env.antifraud_waiters,
+            "scenario": sim_env.current_scenario,
+            "antifraud_routing": {
+                "synthetic_fast_path_completed": sim_env.prevented_failures_count,
+                "inflight_handoffs_completed": sim_env.inflight_handoff_count,
+                "handoff_records_dropped": sim_env.inflight_handoff_count - len(sim_env.inflight_handoffs),
+                "handoffs": list(sim_env.inflight_handoffs),
+            }}
+
+
 @app.post("/admin/chaos/reset")
-async def reset_simulation():
+async def reset_simulation(seed: Optional[int] = None):
+    # A refused reset changes no pool, counters, scenario, or generation.
+    if (sim_env.experiment.active or sim_env.antifraud_waiters
+            or antifraud_pool.available_slots != antifraud_pool.capacity):
+        raise HTTPException(status_code=409, detail="active_attempts_drain_required")
+    sim_env.experiment.reset(seed)
     sim_env.antifraud_latency_base_ms = 45.0
     sim_env.antifraud_jitter_ms = 10.0
     sim_env.hsm_extra_delay_ms = 0.0
@@ -1304,7 +1388,12 @@ async def reset_simulation():
     sim_env.mitigation_enabled = False
     sim_env.mitigation_active = False
     sim_env.mitigation_fast_path_active = False
+    sim_env.mitigation_activation = asyncio.Event()
+    sim_env.mitigation_activation_confirmation = None
+    sim_env.inflight_handoff_count = 0
+    sim_env.inflight_handoffs.clear()
     sim_env.prevented_failures_count = 0
+    sim_env.prevented_downtime_sec = 0.0
     antifraud_pool.reset_capacity(30)
     sim_env.recent_queue_waits_ms.clear()
     sim_env.recent_service_times_ms.clear()

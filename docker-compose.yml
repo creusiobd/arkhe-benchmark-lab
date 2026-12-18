@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   card-auth-lab:
     build:
@@ -58,8 +56,14 @@ services:
       - PYTHONUNBUFFERED=1
       - BENCHMARK_SCALE=${BENCHMARK_SCALE:-10.0}
       - BENCHMARK_ROUNDS=${BENCHMARK_ROUNDS:-3}
+      - BENCHMARK_ARTIFACT_DIR=/app/artifacts
+      - BENCHMARK_REVISION=${BENCHMARK_REVISION:-unknown}
     volumes:
-      - ./:/app/artifacts
+      - type: bind
+        source: ${BENCHMARK_ARTIFACT_DIR_HOST:-./artifacts/benchmark}
+        target: /app/artifacts
+        bind:
+          create_host_path: false
     command: ["python", "benchmark_runner.py"]
     networks:
       - arkhe-network

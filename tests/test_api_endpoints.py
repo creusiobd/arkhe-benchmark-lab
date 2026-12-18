@@ -9,7 +9,8 @@ class TestApiEndpoints(unittest.TestCase):
 
     def setUp(self):
         # Reset de simulação antes de cada teste
-        self.client.post("/admin/chaos/reset")
+        result = self.client.post("/admin/chaos/reset")
+        self.assertEqual(result.status_code, 200, result.text)
 
     def test_cockpit_html_endpoint(self):
         response = self.client.get("/")

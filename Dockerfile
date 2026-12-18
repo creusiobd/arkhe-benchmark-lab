@@ -27,7 +27,7 @@ RUN groupadd -g 10001 appgroup && \
     useradd -u 10001 -g appgroup -s /bin/sh -m appuser
 
 # Copy application code and modules
-COPY --chown=appuser:appgroup app.py arkhe_detector.py traditional_monitor.py coi_engine.py benchmark_runner.py report_generator.py run_interactive_pov.py ./
+COPY --chown=appuser:appgroup app.py experiment_integrity.py experiment_evidence.py decision_evidence.py arkhe_detector.py traditional_monitor.py coi_engine.py benchmark_runner.py report_generator.py run_interactive_pov.py ./
 COPY --chown=appuser:appgroup contracts/ ./contracts/
 COPY --chown=appuser:appgroup detectors/ ./detectors/
 COPY --chown=appuser:appgroup evaluator/ ./evaluator/

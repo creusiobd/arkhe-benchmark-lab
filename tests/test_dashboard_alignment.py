@@ -12,7 +12,7 @@ Cobre formalmente:
 
 import unittest
 import time
-from app import sim_env, build_telemetry_payload, trigger_scenario, reset_simulation
+from app import antifraud_pool, sim_env, build_telemetry_payload, trigger_scenario, reset_simulation
 from arkhe_detector import ArkheTrajectoryEngine, ArkheDetectionResult
 
 
@@ -21,6 +21,15 @@ class TestDashboardAlignment(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         # Garante reset para estado limpo de fábrica antes de cada teste
         await reset_simulation()
+        # Registered first: LIFO cleanups release every synthetic lease before reset.
+        self.addAsyncCleanup(reset_simulation)
+
+    async def occupy_pool(self, capacity, occupied):
+        """Model real occupancy; never mutate semaphore internals or leak leases."""
+        antifraud_pool.reset_capacity(capacity)
+        for _ in range(occupied):
+            lease = await antifraud_pool.acquire()
+            self.addCleanup(antifraud_pool.release, lease)
 
     async def test_score_thresholds_nominal(self):
         """Valida que scores abaixo de 45% são estritamente classificados como NOMINAL / healthy."""
@@ -37,9 +46,7 @@ class TestDashboardAlignment(unittest.IsolatedAsyncioTestCase):
     async def test_score_thresholds_early_warning(self):
         """Valida que scores entre 45.0% e 74.9% são classificados como ALERTA PRECOCE / warning."""
         # Força ocupação de pool em ~56.7% (17 em uso de 30)
-        from app import antifraud_pool
-        antifraud_pool.reset_capacity(30)
-        antifraud_pool._sem._value = 30 - 17  # 17 em uso
+        await self.occupy_pool(30, 17)
 
         payload = await build_telemetry_payload()
         sentinel = payload["sentinel"]
@@ -53,9 +60,7 @@ class TestDashboardAlignment(unittest.IsolatedAsyncioTestCase):
     async def test_score_thresholds_critical(self):
         """Valida que scores a partir de 75.0% são classificados como CRÍTICO / critical."""
         # Força ocupação de pool em ~86.7% (26 em uso de 30)
-        from app import antifraud_pool
-        antifraud_pool.reset_capacity(30)
-        antifraud_pool._sem._value = 30 - 26  # 26 em uso
+        await self.occupy_pool(30, 26)
 
         payload = await build_telemetry_payload()
         sentinel = payload["sentinel"]
@@ -72,10 +77,8 @@ class TestDashboardAlignment(unittest.IsolatedAsyncioTestCase):
         mas a derivada d_rho/dt é positiva e gera um Alerta Preditivo de Trajetória.
         O dashboard NÃO pode conflitar os dois conceitos.
         """
-        from app import antifraud_pool
-        # Simula ocupação de 38% (11.4 / 30 ~ 38%)
-        antifraud_pool.reset_capacity(100)
-        antifraud_pool._sem._value = 100 - 38  # 38 em uso de 100 = 38.0%
+        # Simula 38/100 vagas ocupadas, com aquisição e liberação reais.
+        await self.occupy_pool(100, 38)
 
         # Simula injeção de snapshots com aceleração de saturação
         now = time.time()
