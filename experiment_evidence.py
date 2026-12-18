@@ -72,6 +72,24 @@ def round_reconciliation_failures(baseline, final, report):
         "http_error_count_mismatch": sum(v for k, v in counts.items() if k.startswith(("http_4", "http_5"))) != final["outcomes"]["technical_error"],
         "transport_error_records_dropped": bool(report.get("transport_errors_dropped", 0)),
     }
+    # The fixed cohort is an opt-in transport diagnostic. Existing
+    # decision-stopped scientific runs retain their original contract.
+    if report.get("cohort_mode") == "fixed" or report.get("planned_offers") is not None:
+        planned = report.get("planned_offers")
+        checks["fixed_cohort_incomplete"] = (
+            type(planned) is not int or planned <= 0 or counts.get("offered", 0) != planned
+        )
+        try:
+            # Independent regeneration from the preregistered seed/TPS/count.
+            from ci.resilience_load import planned_schedule_sha256
+            expected_hash = planned_schedule_sha256(report.get("seed"), report.get("target_tps"), planned)
+        except (TypeError, ValueError, OverflowError):
+            expected_hash = None
+        checks["fixed_cohort_schedule_mismatch"] = (
+            expected_hash is None or report.get("cohort_mode") != "fixed"
+            or expected_hash != report.get("planned_schedule_sha256")
+            or expected_hash != report.get("schedule_sha256")
+        )
     checks.update({k: bool(counts.get(k, 0)) for k in
                    ("transport_unknown", "client_error", "cancelled_tasks", "undrained")})
     return [name for name, failed in checks.items() if failed]
