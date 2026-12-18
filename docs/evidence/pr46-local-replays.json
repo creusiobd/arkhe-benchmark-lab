@@ -1,0 +1,1508 @@
+{
+  "date": "2026-12-17",
+  "revision_under_test": "1d4a661a073b0a6efc0de394414d3534cf2f8cc9",
+  "scope": "same runtime revision only; not baseline/candidate comparison; local loopback, not production",
+  "six_replays_environment": {
+    "python": "3.12.16",
+    "fastapi": "0.141.1",
+    "httpx": "0.28.1",
+    "numpy": "2.3.5",
+    "uvicorn": "0.52.1",
+    "websockets": "16.0",
+    "opentelemetry-sdk": "1.46.2"
+  },
+  "six_replays": {
+    "40101-1": {
+      "passed": false,
+      "evidence": {
+        "seed": 40101,
+        "target_tps": 120.0,
+        "stochastic": true,
+        "protocol": {
+          "version": 1,
+          "nominal_seconds": 2,
+          "frames": 100,
+          "max_rho": 0.5,
+          "max_wq_ws": 0.25,
+          "max_p95_ms": 1500.0,
+          "zero_errors": true
+        },
+        "revision": null,
+        "python": "3.12.16",
+        "offers_before_drift": 209,
+        "load": {
+          "seed": 40101,
+          "target_tps": 120.0,
+          "schedule_sha256": "ccd8e64dcbad226a006195e33d663de981d8b35a2c2f9a24a82603a80e06d85a",
+          "emission_seconds": 6.969868623,
+          "observed_offers_per_second": 108.61036856590977,
+          "counts": {
+            "offered": 757,
+            "attempts": 758,
+            "http_200": 757,
+            "finished_transactions": 757,
+            "http_504": 1
+          },
+          "peak_pending": 36,
+          "drained": true
+        },
+        "phases": {
+          "reset": {
+            "generation": 2,
+            "seed": 40101,
+            "admitted": 0,
+            "active": 0,
+            "terminal": 0,
+            "outcomes": {
+              "approved": 0,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            },
+            "by_admission_phase": {},
+            "errors": [],
+            "error_records_dropped": 0,
+            "attempts_total": 0,
+            "legacy_errors": 0,
+            "pool_generation": 1,
+            "pool_capacity": 30,
+            "pool_available": 30,
+            "pool_waiters": 0,
+            "scenario": "nominal"
+          },
+          "before_drift": {
+            "generation": 2,
+            "seed": 40101,
+            "admitted": 209,
+            "active": 19,
+            "terminal": 190,
+            "outcomes": {
+              "approved": 190,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            },
+            "by_admission_phase": {
+              "nominal": {
+                "approved": 190,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              }
+            },
+            "errors": [],
+            "error_records_dropped": 0,
+            "attempts_total": 209,
+            "legacy_errors": 0,
+            "pool_generation": 1,
+            "pool_capacity": 30,
+            "pool_available": 24,
+            "pool_waiters": 0,
+            "scenario": "nominal"
+          },
+          "last_frame": {
+            "generation": 2,
+            "seed": 40101,
+            "admitted": 758,
+            "active": 14,
+            "terminal": 744,
+            "outcomes": {
+              "approved": 743,
+              "business_declined": 0,
+              "technical_error": 1,
+              "unknown": 0
+            },
+            "by_admission_phase": {
+              "drift": {
+                "approved": 534,
+                "business_declined": 0,
+                "technical_error": 1,
+                "unknown": 0
+              },
+              "nominal": {
+                "approved": 209,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              }
+            },
+            "errors": [
+              {
+                "generation": 2,
+                "ordinal": 243,
+                "attempt_digest": "ddb11c719494a1f0fbf7c3961abe14c359bd5e45db4042f10d4ee0122e6d3749",
+                "admitted_phase": "drift",
+                "terminal_phase": "drift",
+                "outcome": "technical_error",
+                "reason": "gateway_timeout_504"
+              }
+            ],
+            "error_records_dropped": 0,
+            "attempts_total": 758,
+            "legacy_errors": 1,
+            "pool_generation": 1,
+            "pool_capacity": 60,
+            "pool_available": 60,
+            "pool_waiters": 0,
+            "scenario": "drift"
+          },
+          "drained": {
+            "generation": 2,
+            "seed": 40101,
+            "admitted": 758,
+            "active": 0,
+            "terminal": 758,
+            "outcomes": {
+              "approved": 757,
+              "business_declined": 0,
+              "technical_error": 1,
+              "unknown": 0
+            },
+            "by_admission_phase": {
+              "drift": {
+                "approved": 548,
+                "business_declined": 0,
+                "technical_error": 1,
+                "unknown": 0
+              },
+              "nominal": {
+                "approved": 209,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              }
+            },
+            "errors": [
+              {
+                "generation": 2,
+                "ordinal": 243,
+                "attempt_digest": "ddb11c719494a1f0fbf7c3961abe14c359bd5e45db4042f10d4ee0122e6d3749",
+                "admitted_phase": "drift",
+                "terminal_phase": "drift",
+                "outcome": "technical_error",
+                "reason": "gateway_timeout_504"
+              }
+            ],
+            "error_records_dropped": 0,
+            "attempts_total": 758,
+            "legacy_errors": 1,
+            "pool_generation": 1,
+            "pool_capacity": 60,
+            "pool_available": 60,
+            "pool_waiters": 0,
+            "scenario": "drift"
+          }
+        }
+      },
+      "metrics": {
+        "total_frames": 100,
+        "final_rho": 0.0167,
+        "max_rho_observed": 0.7667,
+        "avg_wq_ws_ratio": 0.0,
+        "final_p95_ms": 251.6,
+        "max_p95_ms": 383.9,
+        "technical_errors": 1,
+        "sli_availability_pct": 99.868,
+        "error_budget_remaining_pct": 0.0,
+        "mitigation_active": true
+      },
+      "checks": {
+        "evidence_integrity": true,
+        "zero_technical_errors": false,
+        "latency_p95_sla_compliant": true,
+        "sli_availability_above_threshold": false,
+        "error_budget_preserved": false,
+        "queue_wait_ratio_acceptable": true,
+        "lyapunov_basin_preserved_or_mitigated": true
+      }
+    },
+    "40101-2": {
+      "passed": false,
+      "evidence": {
+        "seed": 40101,
+        "target_tps": 120.0,
+        "stochastic": true,
+        "protocol": {
+          "version": 1,
+          "nominal_seconds": 2,
+          "frames": 100,
+          "max_rho": 0.5,
+          "max_wq_ws": 0.25,
+          "max_p95_ms": 1500.0,
+          "zero_errors": true
+        },
+        "revision": null,
+        "python": "3.12.16",
+        "offers_before_drift": 209,
+        "load": {
+          "seed": 40101,
+          "target_tps": 120.0,
+          "schedule_sha256": "ccd8e64dcbad226a006195e33d663de981d8b35a2c2f9a24a82603a80e06d85a",
+          "emission_seconds": 6.969856523,
+          "observed_offers_per_second": 108.61055711863754,
+          "counts": {
+            "offered": 757,
+            "attempts": 758,
+            "http_200": 757,
+            "finished_transactions": 757,
+            "http_504": 1
+          },
+          "peak_pending": 38,
+          "drained": true
+        },
+        "phases": {
+          "reset": {
+            "generation": 2,
+            "seed": 40101,
+            "admitted": 0,
+            "active": 0,
+            "terminal": 0,
+            "outcomes": {
+              "approved": 0,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            },
+            "by_admission_phase": {},
+            "errors": [],
+            "error_records_dropped": 0,
+            "attempts_total": 0,
+            "legacy_errors": 0,
+            "pool_generation": 1,
+            "pool_capacity": 30,
+            "pool_available": 30,
+            "pool_waiters": 0,
+            "scenario": "nominal"
+          },
+          "before_drift": {
+            "generation": 2,
+            "seed": 40101,
+            "admitted": 209,
+            "active": 19,
+            "terminal": 190,
+            "outcomes": {
+              "approved": 190,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            },
+            "by_admission_phase": {
+              "nominal": {
+                "approved": 190,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              }
+            },
+            "errors": [],
+            "error_records_dropped": 0,
+            "attempts_total": 209,
+            "legacy_errors": 0,
+            "pool_generation": 1,
+            "pool_capacity": 30,
+            "pool_available": 24,
+            "pool_waiters": 0,
+            "scenario": "nominal"
+          },
+          "last_frame": {
+            "generation": 2,
+            "seed": 40101,
+            "admitted": 758,
+            "active": 10,
+            "terminal": 748,
+            "outcomes": {
+              "approved": 747,
+              "business_declined": 0,
+              "technical_error": 1,
+              "unknown": 0
+            },
+            "by_admission_phase": {
+              "drift": {
+                "approved": 538,
+                "business_declined": 0,
+                "technical_error": 1,
+                "unknown": 0
+              },
+              "nominal": {
+                "approved": 209,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              }
+            },
+            "errors": [
+              {
+                "generation": 2,
+                "ordinal": 243,
+                "attempt_digest": "ddb11c719494a1f0fbf7c3961abe14c359bd5e45db4042f10d4ee0122e6d3749",
+                "admitted_phase": "drift",
+                "terminal_phase": "drift",
+                "outcome": "technical_error",
+                "reason": "gateway_timeout_504"
+              }
+            ],
+            "error_records_dropped": 0,
+            "attempts_total": 758,
+            "legacy_errors": 1,
+            "pool_generation": 1,
+            "pool_capacity": 60,
+            "pool_available": 60,
+            "pool_waiters": 0,
+            "scenario": "drift"
+          },
+          "drained": {
+            "generation": 2,
+            "seed": 40101,
+            "admitted": 758,
+            "active": 0,
+            "terminal": 758,
+            "outcomes": {
+              "approved": 757,
+              "business_declined": 0,
+              "technical_error": 1,
+              "unknown": 0
+            },
+            "by_admission_phase": {
+              "drift": {
+                "approved": 548,
+                "business_declined": 0,
+                "technical_error": 1,
+                "unknown": 0
+              },
+              "nominal": {
+                "approved": 209,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              }
+            },
+            "errors": [
+              {
+                "generation": 2,
+                "ordinal": 243,
+                "attempt_digest": "ddb11c719494a1f0fbf7c3961abe14c359bd5e45db4042f10d4ee0122e6d3749",
+                "admitted_phase": "drift",
+                "terminal_phase": "drift",
+                "outcome": "technical_error",
+                "reason": "gateway_timeout_504"
+              }
+            ],
+            "error_records_dropped": 0,
+            "attempts_total": 758,
+            "legacy_errors": 1,
+            "pool_generation": 1,
+            "pool_capacity": 60,
+            "pool_available": 60,
+            "pool_waiters": 0,
+            "scenario": "drift"
+          }
+        }
+      },
+      "metrics": {
+        "total_frames": 100,
+        "final_rho": 0.0167,
+        "max_rho_observed": 0.7667,
+        "avg_wq_ws_ratio": 0.0,
+        "final_p95_ms": 257.6,
+        "max_p95_ms": 385.0,
+        "technical_errors": 1,
+        "sli_availability_pct": 99.868,
+        "error_budget_remaining_pct": 0.0,
+        "mitigation_active": true
+      },
+      "checks": {
+        "evidence_integrity": true,
+        "zero_technical_errors": false,
+        "latency_p95_sla_compliant": true,
+        "sli_availability_above_threshold": false,
+        "error_budget_preserved": false,
+        "queue_wait_ratio_acceptable": true,
+        "lyapunov_basin_preserved_or_mitigated": true
+      }
+    },
+    "40102-1": {
+      "passed": true,
+      "evidence": {
+        "seed": 40102,
+        "target_tps": 120.0,
+        "stochastic": true,
+        "protocol": {
+          "version": 1,
+          "nominal_seconds": 2,
+          "frames": 100,
+          "max_rho": 0.5,
+          "max_wq_ws": 0.25,
+          "max_p95_ms": 1500.0,
+          "zero_errors": true
+        },
+        "revision": null,
+        "python": "3.12.16",
+        "offers_before_drift": 229,
+        "load": {
+          "seed": 40102,
+          "target_tps": 120.0,
+          "schedule_sha256": "ccb89d0336a769e7ad0483410d437cc8b3640403811f85920da961cc7ae4dd66",
+          "emission_seconds": 6.921983245,
+          "observed_offers_per_second": 110.95086087571136,
+          "counts": {
+            "offered": 768,
+            "attempts": 768,
+            "http_200": 768,
+            "finished_transactions": 768
+          },
+          "peak_pending": 34,
+          "drained": true
+        },
+        "phases": {
+          "reset": {
+            "generation": 2,
+            "seed": 40102,
+            "admitted": 0,
+            "active": 0,
+            "terminal": 0,
+            "outcomes": {
+              "approved": 0,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            },
+            "by_admission_phase": {},
+            "errors": [],
+            "error_records_dropped": 0,
+            "attempts_total": 0,
+            "legacy_errors": 0,
+            "pool_generation": 1,
+            "pool_capacity": 30,
+            "pool_available": 30,
+            "pool_waiters": 0,
+            "scenario": "nominal"
+          },
+          "before_drift": {
+            "generation": 2,
+            "seed": 40102,
+            "admitted": 229,
+            "active": 21,
+            "terminal": 208,
+            "outcomes": {
+              "approved": 208,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            },
+            "by_admission_phase": {
+              "nominal": {
+                "approved": 208,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              }
+            },
+            "errors": [],
+            "error_records_dropped": 0,
+            "attempts_total": 229,
+            "legacy_errors": 0,
+            "pool_generation": 1,
+            "pool_capacity": 30,
+            "pool_available": 25,
+            "pool_waiters": 0,
+            "scenario": "nominal"
+          },
+          "last_frame": {
+            "generation": 2,
+            "seed": 40102,
+            "admitted": 767,
+            "active": 18,
+            "terminal": 749,
+            "outcomes": {
+              "approved": 749,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            },
+            "by_admission_phase": {
+              "drift": {
+                "approved": 520,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              },
+              "nominal": {
+                "approved": 229,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              }
+            },
+            "errors": [],
+            "error_records_dropped": 0,
+            "attempts_total": 767,
+            "legacy_errors": 0,
+            "pool_generation": 1,
+            "pool_capacity": 60,
+            "pool_available": 58,
+            "pool_waiters": 0,
+            "scenario": "drift"
+          },
+          "drained": {
+            "generation": 2,
+            "seed": 40102,
+            "admitted": 768,
+            "active": 0,
+            "terminal": 768,
+            "outcomes": {
+              "approved": 768,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            },
+            "by_admission_phase": {
+              "drift": {
+                "approved": 539,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              },
+              "nominal": {
+                "approved": 229,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              }
+            },
+            "errors": [],
+            "error_records_dropped": 0,
+            "attempts_total": 768,
+            "legacy_errors": 0,
+            "pool_generation": 1,
+            "pool_capacity": 60,
+            "pool_available": 60,
+            "pool_waiters": 0,
+            "scenario": "drift"
+          }
+        }
+      },
+      "metrics": {
+        "total_frames": 100,
+        "final_rho": 0.05,
+        "max_rho_observed": 0.6,
+        "avg_wq_ws_ratio": 0.0,
+        "final_p95_ms": 244.0,
+        "max_p95_ms": 362.6,
+        "technical_errors": 0,
+        "sli_availability_pct": 100.0,
+        "error_budget_remaining_pct": 100.0,
+        "mitigation_active": true
+      },
+      "checks": {
+        "evidence_integrity": true,
+        "zero_technical_errors": true,
+        "latency_p95_sla_compliant": true,
+        "sli_availability_above_threshold": true,
+        "error_budget_preserved": true,
+        "queue_wait_ratio_acceptable": true,
+        "lyapunov_basin_preserved_or_mitigated": true
+      }
+    },
+    "40102-2": {
+      "passed": true,
+      "evidence": {
+        "seed": 40102,
+        "target_tps": 120.0,
+        "stochastic": true,
+        "protocol": {
+          "version": 1,
+          "nominal_seconds": 2,
+          "frames": 100,
+          "max_rho": 0.5,
+          "max_wq_ws": 0.25,
+          "max_p95_ms": 1500.0,
+          "zero_errors": true
+        },
+        "revision": null,
+        "python": "3.12.16",
+        "offers_before_drift": 229,
+        "load": {
+          "seed": 40102,
+          "target_tps": 120.0,
+          "schedule_sha256": "4e2ae8927e54a1af8ac6ec5d91238771d92d0b7b3dae311eff66a368738d4a0b",
+          "emission_seconds": 6.969051197,
+          "observed_offers_per_second": 110.63198966480488,
+          "counts": {
+            "offered": 771,
+            "attempts": 771,
+            "http_200": 771,
+            "finished_transactions": 771
+          },
+          "peak_pending": 34,
+          "drained": true
+        },
+        "phases": {
+          "reset": {
+            "generation": 2,
+            "seed": 40102,
+            "admitted": 0,
+            "active": 0,
+            "terminal": 0,
+            "outcomes": {
+              "approved": 0,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            },
+            "by_admission_phase": {},
+            "errors": [],
+            "error_records_dropped": 0,
+            "attempts_total": 0,
+            "legacy_errors": 0,
+            "pool_generation": 1,
+            "pool_capacity": 30,
+            "pool_available": 30,
+            "pool_waiters": 0,
+            "scenario": "nominal"
+          },
+          "before_drift": {
+            "generation": 2,
+            "seed": 40102,
+            "admitted": 229,
+            "active": 21,
+            "terminal": 208,
+            "outcomes": {
+              "approved": 208,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            },
+            "by_admission_phase": {
+              "nominal": {
+                "approved": 208,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              }
+            },
+            "errors": [],
+            "error_records_dropped": 0,
+            "attempts_total": 229,
+            "legacy_errors": 0,
+            "pool_generation": 1,
+            "pool_capacity": 30,
+            "pool_available": 25,
+            "pool_waiters": 0,
+            "scenario": "nominal"
+          },
+          "last_frame": {
+            "generation": 2,
+            "seed": 40102,
+            "admitted": 771,
+            "active": 12,
+            "terminal": 759,
+            "outcomes": {
+              "approved": 759,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            },
+            "by_admission_phase": {
+              "drift": {
+                "approved": 530,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              },
+              "nominal": {
+                "approved": 229,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              }
+            },
+            "errors": [],
+            "error_records_dropped": 0,
+            "attempts_total": 771,
+            "legacy_errors": 0,
+            "pool_generation": 1,
+            "pool_capacity": 60,
+            "pool_available": 60,
+            "pool_waiters": 0,
+            "scenario": "drift"
+          },
+          "drained": {
+            "generation": 2,
+            "seed": 40102,
+            "admitted": 771,
+            "active": 0,
+            "terminal": 771,
+            "outcomes": {
+              "approved": 771,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            },
+            "by_admission_phase": {
+              "drift": {
+                "approved": 542,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              },
+              "nominal": {
+                "approved": 229,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              }
+            },
+            "errors": [],
+            "error_records_dropped": 0,
+            "attempts_total": 771,
+            "legacy_errors": 0,
+            "pool_generation": 1,
+            "pool_capacity": 60,
+            "pool_available": 60,
+            "pool_waiters": 0,
+            "scenario": "drift"
+          }
+        }
+      },
+      "metrics": {
+        "total_frames": 100,
+        "final_rho": 0.0,
+        "max_rho_observed": 0.6333,
+        "avg_wq_ws_ratio": 0.0,
+        "final_p95_ms": 244.5,
+        "max_p95_ms": 363.4,
+        "technical_errors": 0,
+        "sli_availability_pct": 100.0,
+        "error_budget_remaining_pct": 100.0,
+        "mitigation_active": true
+      },
+      "checks": {
+        "evidence_integrity": true,
+        "zero_technical_errors": true,
+        "latency_p95_sla_compliant": true,
+        "sli_availability_above_threshold": true,
+        "error_budget_preserved": true,
+        "queue_wait_ratio_acceptable": true,
+        "lyapunov_basin_preserved_or_mitigated": true
+      }
+    },
+    "40103-1": {
+      "passed": true,
+      "evidence": {
+        "seed": 40103,
+        "target_tps": 120.0,
+        "stochastic": true,
+        "protocol": {
+          "version": 1,
+          "nominal_seconds": 2,
+          "frames": 100,
+          "max_rho": 0.5,
+          "max_wq_ws": 0.25,
+          "max_p95_ms": 1500.0,
+          "zero_errors": true
+        },
+        "revision": null,
+        "python": "3.12.16",
+        "offers_before_drift": 233,
+        "load": {
+          "seed": 40103,
+          "target_tps": 120.0,
+          "schedule_sha256": "b5476aec55f3b844accf2be8a7ae94abc139cf933cc05bd021e5e1cb22c57cc6",
+          "emission_seconds": 6.956936739,
+          "observed_offers_per_second": 111.97457001915683,
+          "counts": {
+            "offered": 779,
+            "attempts": 779,
+            "http_200": 779,
+            "finished_transactions": 779
+          },
+          "peak_pending": 28,
+          "drained": true
+        },
+        "phases": {
+          "reset": {
+            "generation": 2,
+            "seed": 40103,
+            "admitted": 0,
+            "active": 0,
+            "terminal": 0,
+            "outcomes": {
+              "approved": 0,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            },
+            "by_admission_phase": {},
+            "errors": [],
+            "error_records_dropped": 0,
+            "attempts_total": 0,
+            "legacy_errors": 0,
+            "pool_generation": 1,
+            "pool_capacity": 30,
+            "pool_available": 30,
+            "pool_waiters": 0,
+            "scenario": "nominal"
+          },
+          "before_drift": {
+            "generation": 2,
+            "seed": 40103,
+            "admitted": 233,
+            "active": 20,
+            "terminal": 213,
+            "outcomes": {
+              "approved": 213,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            },
+            "by_admission_phase": {
+              "nominal": {
+                "approved": 213,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              }
+            },
+            "errors": [],
+            "error_records_dropped": 0,
+            "attempts_total": 233,
+            "legacy_errors": 0,
+            "pool_generation": 1,
+            "pool_capacity": 30,
+            "pool_available": 25,
+            "pool_waiters": 0,
+            "scenario": "nominal"
+          },
+          "last_frame": {
+            "generation": 2,
+            "seed": 40103,
+            "admitted": 779,
+            "active": 9,
+            "terminal": 770,
+            "outcomes": {
+              "approved": 770,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            },
+            "by_admission_phase": {
+              "drift": {
+                "approved": 537,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              },
+              "nominal": {
+                "approved": 233,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              }
+            },
+            "errors": [],
+            "error_records_dropped": 0,
+            "attempts_total": 779,
+            "legacy_errors": 0,
+            "pool_generation": 1,
+            "pool_capacity": 60,
+            "pool_available": 60,
+            "pool_waiters": 0,
+            "scenario": "drift"
+          },
+          "drained": {
+            "generation": 2,
+            "seed": 40103,
+            "admitted": 779,
+            "active": 0,
+            "terminal": 779,
+            "outcomes": {
+              "approved": 779,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            },
+            "by_admission_phase": {
+              "drift": {
+                "approved": 546,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              },
+              "nominal": {
+                "approved": 233,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              }
+            },
+            "errors": [],
+            "error_records_dropped": 0,
+            "attempts_total": 779,
+            "legacy_errors": 0,
+            "pool_generation": 1,
+            "pool_capacity": 60,
+            "pool_available": 60,
+            "pool_waiters": 0,
+            "scenario": "drift"
+          }
+        }
+      },
+      "metrics": {
+        "total_frames": 100,
+        "final_rho": 0.0,
+        "max_rho_observed": 0.5,
+        "avg_wq_ws_ratio": 0.0001,
+        "final_p95_ms": 226.1,
+        "max_p95_ms": 323.9,
+        "technical_errors": 0,
+        "sli_availability_pct": 100.0,
+        "error_budget_remaining_pct": 100.0,
+        "mitigation_active": true
+      },
+      "checks": {
+        "evidence_integrity": true,
+        "zero_technical_errors": true,
+        "latency_p95_sla_compliant": true,
+        "sli_availability_above_threshold": true,
+        "error_budget_preserved": true,
+        "queue_wait_ratio_acceptable": true,
+        "lyapunov_basin_preserved_or_mitigated": true
+      }
+    },
+    "40103-2": {
+      "passed": true,
+      "evidence": {
+        "seed": 40103,
+        "target_tps": 120.0,
+        "stochastic": true,
+        "protocol": {
+          "version": 1,
+          "nominal_seconds": 2,
+          "frames": 100,
+          "max_rho": 0.5,
+          "max_wq_ws": 0.25,
+          "max_p95_ms": 1500.0,
+          "zero_errors": true
+        },
+        "revision": null,
+        "python": "3.12.16",
+        "offers_before_drift": 235,
+        "load": {
+          "seed": 40103,
+          "target_tps": 120.0,
+          "schedule_sha256": "b5476aec55f3b844accf2be8a7ae94abc139cf933cc05bd021e5e1cb22c57cc6",
+          "emission_seconds": 6.950094812,
+          "observed_offers_per_second": 112.08480187277192,
+          "counts": {
+            "offered": 779,
+            "attempts": 779,
+            "http_200": 779,
+            "finished_transactions": 779
+          },
+          "peak_pending": 28,
+          "drained": true
+        },
+        "phases": {
+          "reset": {
+            "generation": 2,
+            "seed": 40103,
+            "admitted": 0,
+            "active": 0,
+            "terminal": 0,
+            "outcomes": {
+              "approved": 0,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            },
+            "by_admission_phase": {},
+            "errors": [],
+            "error_records_dropped": 0,
+            "attempts_total": 0,
+            "legacy_errors": 0,
+            "pool_generation": 1,
+            "pool_capacity": 30,
+            "pool_available": 30,
+            "pool_waiters": 0,
+            "scenario": "nominal"
+          },
+          "before_drift": {
+            "generation": 2,
+            "seed": 40103,
+            "admitted": 235,
+            "active": 22,
+            "terminal": 213,
+            "outcomes": {
+              "approved": 213,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            },
+            "by_admission_phase": {
+              "nominal": {
+                "approved": 213,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              }
+            },
+            "errors": [],
+            "error_records_dropped": 0,
+            "attempts_total": 235,
+            "legacy_errors": 0,
+            "pool_generation": 1,
+            "pool_capacity": 30,
+            "pool_available": 27,
+            "pool_waiters": 0,
+            "scenario": "nominal"
+          },
+          "last_frame": {
+            "generation": 2,
+            "seed": 40103,
+            "admitted": 779,
+            "active": 9,
+            "terminal": 770,
+            "outcomes": {
+              "approved": 770,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            },
+            "by_admission_phase": {
+              "drift": {
+                "approved": 534,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              },
+              "nominal": {
+                "approved": 236,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              }
+            },
+            "errors": [],
+            "error_records_dropped": 0,
+            "attempts_total": 779,
+            "legacy_errors": 0,
+            "pool_generation": 1,
+            "pool_capacity": 60,
+            "pool_available": 59,
+            "pool_waiters": 0,
+            "scenario": "drift"
+          },
+          "drained": {
+            "generation": 2,
+            "seed": 40103,
+            "admitted": 779,
+            "active": 0,
+            "terminal": 779,
+            "outcomes": {
+              "approved": 779,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            },
+            "by_admission_phase": {
+              "drift": {
+                "approved": 543,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              },
+              "nominal": {
+                "approved": 236,
+                "business_declined": 0,
+                "technical_error": 0,
+                "unknown": 0
+              }
+            },
+            "errors": [],
+            "error_records_dropped": 0,
+            "attempts_total": 779,
+            "legacy_errors": 0,
+            "pool_generation": 1,
+            "pool_capacity": 60,
+            "pool_available": 60,
+            "pool_waiters": 0,
+            "scenario": "drift"
+          }
+        }
+      },
+      "metrics": {
+        "total_frames": 100,
+        "final_rho": 0.0167,
+        "max_rho_observed": 0.4667,
+        "avg_wq_ws_ratio": 0.0,
+        "final_p95_ms": 225.8,
+        "max_p95_ms": 325.0,
+        "technical_errors": 0,
+        "sli_availability_pct": 100.0,
+        "error_budget_remaining_pct": 100.0,
+        "mitigation_active": true
+      },
+      "checks": {
+        "evidence_integrity": true,
+        "zero_technical_errors": true,
+        "latency_p95_sla_compliant": true,
+        "sli_availability_above_threshold": true,
+        "error_budget_preserved": true,
+        "queue_wait_ratio_acceptable": true,
+        "lyapunov_basin_preserved_or_mitigated": true
+      }
+    }
+  },
+  "same_revision_repeat_comparison": {
+    "40101": {
+      "comparison": "COMPARABLE",
+      "reasons": [],
+      "baseline_passed": false,
+      "candidate_passed": false,
+      "metric_deltas_descriptive": {
+        "total_frames": 0,
+        "final_rho": 0.0,
+        "max_rho_observed": 0.0,
+        "avg_wq_ws_ratio": 0.0,
+        "final_p95_ms": 6.000000000000028,
+        "max_p95_ms": 1.1000000000000227,
+        "technical_errors": 0,
+        "sli_availability_pct": 0.0,
+        "error_budget_remaining_pct": 0.0
+      }
+    },
+    "40102": {
+      "comparison": "INCONCLUSIVE",
+      "reasons": [
+        "schedule_sha256",
+        "offered"
+      ],
+      "baseline_passed": true,
+      "candidate_passed": true,
+      "metric_deltas_descriptive": {
+        "total_frames": 0,
+        "final_rho": -0.05,
+        "max_rho_observed": 0.033299999999999996,
+        "avg_wq_ws_ratio": 0.0,
+        "final_p95_ms": 0.5,
+        "max_p95_ms": 0.7999999999999545,
+        "technical_errors": 0,
+        "sli_availability_pct": 0.0,
+        "error_budget_remaining_pct": 0.0
+      }
+    },
+    "40103": {
+      "comparison": "INCONCLUSIVE",
+      "reasons": [
+        "offers_before_drift"
+      ],
+      "baseline_passed": true,
+      "candidate_passed": true,
+      "metric_deltas_descriptive": {
+        "total_frames": 0,
+        "final_rho": 0.0167,
+        "max_rho_observed": -0.033299999999999996,
+        "avg_wq_ws_ratio": -0.0001,
+        "final_p95_ms": -0.29999999999998295,
+        "max_p95_ms": 1.1000000000000227,
+        "technical_errors": 0,
+        "sli_availability_pct": 0.0,
+        "error_budget_remaining_pct": 0.0
+      }
+    }
+  },
+  "additional_ci_dependency_versions_replay": {
+    "passed": true,
+    "evidence": {
+      "seed": 40101,
+      "target_tps": 120.0,
+      "stochastic": true,
+      "protocol": {
+        "version": 1,
+        "nominal_seconds": 2,
+        "frames": 100,
+        "max_rho": 0.5,
+        "max_wq_ws": 0.25,
+        "max_p95_ms": 1500.0,
+        "zero_errors": true
+      },
+      "revision": null,
+      "python": "3.12.16",
+      "offers_before_drift": 208,
+      "load": {
+        "seed": 40101,
+        "target_tps": 120.0,
+        "schedule_sha256": "dc13f5f3cde9170dfc08cc9bf14c4aee289906a8a6207d7ef4e7f19262674cec",
+        "emission_seconds": 6.954654516,
+        "observed_offers_per_second": 108.56038905498954,
+        "counts": {
+          "offered": 755,
+          "attempts": 755,
+          "http_200": 755,
+          "finished_transactions": 755
+        },
+        "peak_pending": 34,
+        "drained": true
+      },
+      "phases": {
+        "reset": {
+          "generation": 2,
+          "seed": 40101,
+          "admitted": 0,
+          "active": 0,
+          "terminal": 0,
+          "outcomes": {
+            "approved": 0,
+            "business_declined": 0,
+            "technical_error": 0,
+            "unknown": 0
+          },
+          "by_admission_phase": {},
+          "errors": [],
+          "error_records_dropped": 0,
+          "attempts_total": 0,
+          "legacy_errors": 0,
+          "pool_generation": 1,
+          "pool_capacity": 30,
+          "pool_available": 30,
+          "pool_waiters": 0,
+          "scenario": "nominal"
+        },
+        "before_drift": {
+          "generation": 2,
+          "seed": 40101,
+          "admitted": 208,
+          "active": 18,
+          "terminal": 190,
+          "outcomes": {
+            "approved": 190,
+            "business_declined": 0,
+            "technical_error": 0,
+            "unknown": 0
+          },
+          "by_admission_phase": {
+            "nominal": {
+              "approved": 190,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            }
+          },
+          "errors": [],
+          "error_records_dropped": 0,
+          "attempts_total": 208,
+          "legacy_errors": 0,
+          "pool_generation": 1,
+          "pool_capacity": 30,
+          "pool_available": 24,
+          "pool_waiters": 0,
+          "scenario": "nominal"
+        },
+        "last_frame": {
+          "generation": 2,
+          "seed": 40101,
+          "admitted": 755,
+          "active": 13,
+          "terminal": 742,
+          "outcomes": {
+            "approved": 742,
+            "business_declined": 0,
+            "technical_error": 0,
+            "unknown": 0
+          },
+          "by_admission_phase": {
+            "drift": {
+              "approved": 533,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            },
+            "nominal": {
+              "approved": 209,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            }
+          },
+          "errors": [],
+          "error_records_dropped": 0,
+          "attempts_total": 755,
+          "legacy_errors": 0,
+          "pool_generation": 1,
+          "pool_capacity": 60,
+          "pool_available": 59,
+          "pool_waiters": 0,
+          "scenario": "drift"
+        },
+        "drained": {
+          "generation": 2,
+          "seed": 40101,
+          "admitted": 755,
+          "active": 0,
+          "terminal": 755,
+          "outcomes": {
+            "approved": 755,
+            "business_declined": 0,
+            "technical_error": 0,
+            "unknown": 0
+          },
+          "by_admission_phase": {
+            "drift": {
+              "approved": 546,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            },
+            "nominal": {
+              "approved": 209,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            }
+          },
+          "errors": [],
+          "error_records_dropped": 0,
+          "attempts_total": 755,
+          "legacy_errors": 0,
+          "pool_generation": 1,
+          "pool_capacity": 60,
+          "pool_available": 60,
+          "pool_waiters": 0,
+          "scenario": "drift"
+        }
+      }
+    },
+    "metrics": {
+      "total_frames": 100,
+      "final_rho": 0.0333,
+      "max_rho_observed": 0.6667,
+      "avg_wq_ws_ratio": 0.0001,
+      "final_p95_ms": 220.9,
+      "max_p95_ms": 381.3,
+      "technical_errors": 0,
+      "sli_availability_pct": 100.0,
+      "error_budget_remaining_pct": 100.0,
+      "mitigation_active": true
+    },
+    "checks": {
+      "evidence_integrity": true,
+      "zero_technical_errors": true,
+      "latency_p95_sla_compliant": true,
+      "sli_availability_above_threshold": true,
+      "error_budget_preserved": true,
+      "queue_wait_ratio_acceptable": true,
+      "lyapunov_basin_preserved_or_mitigated": true
+    }
+  },
+  "ci_dependency_versions": {
+    "python": "3.12.16",
+    "fastapi": "0.168.2",
+    "httpx": "0.29.0",
+    "numpy": "2.5.5",
+    "uvicorn": "0.58.0",
+    "websockets": "17.4",
+    "opentelemetry-sdk": "1.46.2"
+  },
+  "failure_reconstruction": {
+    "attempt_id": "gate_40101_242_1",
+    "attempt_digest": "ddb11c719494a1f0fbf7c3961abe14c359bd5e45db4042f10d4ee0122e6d3749",
+    "unmitigated_drift_service_draw_ms": 1534.3086998995084,
+    "gateway_deadline_ms": 1500,
+    "qualification": "draw reconstructed from seed and ID; actual timing may vary with admission phase and fast path"
+  },
+  "benchmark_isolation_smoke": {
+    "time_scale": 100,
+    "rounds": [
+      {
+        "round": 1,
+        "generation": 2,
+        "pool_generation": 1,
+        "admitted": 1344,
+        "terminal": 1344,
+        "active": 0,
+        "pool_waiters": 0,
+        "pool_available": 30,
+        "pool_capacity": 30,
+        "outcomes": {
+          "approved": 1013,
+          "business_declined": 0,
+          "technical_error": 331,
+          "unknown": 0
+        },
+        "error_reason_counts": {
+          "gateway_timeout_504": 27,
+          "finite_buffer_full": 304
+        },
+        "error_records_dropped": 0,
+        "load": {
+          "counts": {
+            "attempts": 1344,
+            "finished_transactions": 1079,
+            "http_200": 1013,
+            "http_503": 304,
+            "http_504": 27,
+            "offered": 1079
+          },
+          "drained": true,
+          "emission_seconds": 9.679594091,
+          "observed_offers_per_second": 111.47161645995513,
+          "peak_pending": 115,
+          "schedule_sha256": "b7a22b4e163c03babd05d70a33e10576b0bf62d677b6d5a01f86e1a2b2b18b08",
+          "seed": 40201,
+          "target_tps": 120.0
+        }
+      },
+      {
+        "round": 2,
+        "generation": 3,
+        "pool_generation": 2,
+        "admitted": 1386,
+        "terminal": 1386,
+        "active": 0,
+        "pool_waiters": 0,
+        "pool_available": 30,
+        "pool_capacity": 30,
+        "outcomes": {
+          "approved": 970,
+          "business_declined": 0,
+          "technical_error": 416,
+          "unknown": 0
+        },
+        "error_reason_counts": {
+          "gateway_timeout_504": 29,
+          "finite_buffer_full": 387
+        },
+        "error_records_dropped": 0,
+        "load": {
+          "counts": {
+            "attempts": 1386,
+            "finished_transactions": 1055,
+            "http_200": 970,
+            "http_503": 387,
+            "http_504": 29,
+            "offered": 1055
+          },
+          "drained": true,
+          "emission_seconds": 9.459238717,
+          "observed_offers_per_second": 111.53117407894253,
+          "peak_pending": 114,
+          "schedule_sha256": "8c115f3ecb758cd6f21feaea962ae7b108e80b83c2ae8ee0ae2bf378d898b477",
+          "seed": 40202,
+          "target_tps": 120.0
+        }
+      }
+    ],
+    "qualification": "accelerated local smoke test; not statistical performance validation"
+  },
+  "local_websocket": {
+    "exit": 0,
+    "observed_fps": 21.6
+  },
+  "local_closed_loop": {
+    "exit": 0,
+    "technical_errors": 0,
+    "sli_availability_pct": 100.0,
+    "error_budget_remaining_pct": 100.0,
+    "pool_capacity": 60
+  }
+}

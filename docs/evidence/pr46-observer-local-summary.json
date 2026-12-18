@@ -1,0 +1,842 @@
+{
+  "remote_failed_round": {
+    "job_id": 154698053160,
+    "round": 3,
+    "server_terminal": 4934,
+    "client_http": 4929,
+    "server_errors": 405,
+    "client_http_errors": 400,
+    "transport_unknown": 5,
+    "exception_type": "not recorded"
+  },
+  "environment": "local loopback Uvicorn, no Docker, 3 rounds scale 10; replay launched before adding partial collection-error persistence, observer configuration identical",
+  "test_summaries": {
+    "312": "Ran 14 tests in 4.998s\n\nOK",
+    "311": "Ran 14 tests in 5.014s\n\nOK"
+  },
+  "raw_jsonl_sha256": "ff73ee652dc824a446d4f0ed5254b790c25141ae29df65a7fe71eede6fb6d914",
+  "compressed_sha256": "3019e25171a48fe8266730d6df1d89a6814360467d957f76b46bbada9c97b18f",
+  "local_rounds": [
+    {
+      "round": 1,
+      "admitted": 4998,
+      "outcomes": {
+        "approved": 4622,
+        "business_declined": 0,
+        "technical_error": 376,
+        "unknown": 0
+      },
+      "load": {
+        "absolute_attempt_timeout": true,
+        "counts": {
+          "attempts": 4998,
+          "finished_transactions": 4687,
+          "http_200": 4622,
+          "http_503": 349,
+          "http_504": 27,
+          "offered": 4687,
+          "response_over_1500ms": 28
+        },
+        "drain_timeout_sec": 15.0,
+        "drained": true,
+        "emission_seconds": 42.708854307,
+        "observed_offers_per_second": 109.74305155340583,
+        "observer_timeout_sec": 4.0,
+        "peak_pending": 107,
+        "schedule_sha256": "c5e79d55602f4a0f9f941765e87d120eea6cae53ab59da1363ed6b0f97c893ba",
+        "seed": 40201,
+        "target_tps": 120.0,
+        "transport_errors": [],
+        "transport_errors_dropped": 0
+      },
+      "failures": []
+    },
+    {
+      "round": 2,
+      "admitted": 5047,
+      "outcomes": {
+        "approved": 4603,
+        "business_declined": 0,
+        "technical_error": 444,
+        "unknown": 0
+      },
+      "load": {
+        "absolute_attempt_timeout": true,
+        "counts": {
+          "attempts": 5047,
+          "finished_transactions": 4686,
+          "http_200": 4603,
+          "http_503": 408,
+          "http_504": 36,
+          "offered": 4686,
+          "response_over_1500ms": 36
+        },
+        "drain_timeout_sec": 15.0,
+        "drained": true,
+        "emission_seconds": 42.723364204,
+        "observed_offers_per_second": 109.68237373875324,
+        "observer_timeout_sec": 4.0,
+        "peak_pending": 108,
+        "schedule_sha256": "8e77cf767b19b6b1854db98dbeb4a4af3f8395980d256f94cd50a283bd8c9581",
+        "seed": 40202,
+        "target_tps": 120.0,
+        "transport_errors": [],
+        "transport_errors_dropped": 0
+      },
+      "failures": []
+    },
+    {
+      "round": 3,
+      "admitted": 5125,
+      "outcomes": {
+        "approved": 4668,
+        "business_declined": 0,
+        "technical_error": 457,
+        "unknown": 0
+      },
+      "load": {
+        "absolute_attempt_timeout": true,
+        "counts": {
+          "attempts": 5125,
+          "finished_transactions": 4755,
+          "http_200": 4668,
+          "http_503": 414,
+          "http_504": 43,
+          "offered": 4755,
+          "response_over_1500ms": 44
+        },
+        "drain_timeout_sec": 15.0,
+        "drained": true,
+        "emission_seconds": 43.242627651,
+        "observed_offers_per_second": 109.96094035673244,
+        "observer_timeout_sec": 4.0,
+        "peak_pending": 114,
+        "schedule_sha256": "c729d141491ab84605edd9d587c0af934ef6632bcc4b7b36903e1fd9a63d57bb",
+        "seed": 40203,
+        "target_tps": 120.0,
+        "transport_errors": [],
+        "transport_errors_dropped": 0
+      },
+      "failures": []
+    }
+  ],
+  "local_gate": {
+    "passed": true,
+    "evidence": {
+      "seed": 40101,
+      "target_tps": 120.0,
+      "stochastic": true,
+      "protocol": {
+        "version": 1,
+        "nominal_seconds": 2,
+        "frames": 100,
+        "max_rho": 0.5,
+        "max_wq_ws": 0.25,
+        "max_p95_ms": 1500.0,
+        "zero_errors": true
+      },
+      "revision": null,
+      "python": "3.12.16",
+      "offers_before_drift": 208,
+      "load": {
+        "seed": 40101,
+        "target_tps": 120.0,
+        "schedule_sha256": "ccd8e64dcbad226a006195e33d663de981d8b35a2c2f9a24a82603a80e06d85a",
+        "emission_seconds": 6.994769118,
+        "observed_offers_per_second": 108.22372936541578,
+        "counts": {
+          "offered": 757,
+          "attempts": 757,
+          "http_200": 757,
+          "finished_transactions": 757
+        },
+        "peak_pending": 34,
+        "drained": true,
+        "observer_timeout_sec": 2.0,
+        "absolute_attempt_timeout": false,
+        "drain_timeout_sec": 10.0,
+        "transport_errors": [],
+        "transport_errors_dropped": 0
+      },
+      "phases": {
+        "reset": {
+          "generation": 2,
+          "seed": 40101,
+          "admitted": 0,
+          "active": 0,
+          "terminal": 0,
+          "outcomes": {
+            "approved": 0,
+            "business_declined": 0,
+            "technical_error": 0,
+            "unknown": 0
+          },
+          "by_admission_phase": {},
+          "errors": [],
+          "error_records_dropped": 0,
+          "attempts_total": 0,
+          "legacy_errors": 0,
+          "pool_generation": 1,
+          "pool_capacity": 30,
+          "pool_available": 30,
+          "pool_waiters": 0,
+          "scenario": "nominal",
+          "antifraud_routing": {
+            "synthetic_fast_path_completed": 0,
+            "inflight_handoffs_completed": 0,
+            "handoff_records_dropped": 0,
+            "handoffs": []
+          }
+        },
+        "before_drift": {
+          "generation": 2,
+          "seed": 40101,
+          "admitted": 208,
+          "active": 20,
+          "terminal": 188,
+          "outcomes": {
+            "approved": 188,
+            "business_declined": 0,
+            "technical_error": 0,
+            "unknown": 0
+          },
+          "by_admission_phase": {
+            "nominal": {
+              "approved": 188,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            }
+          },
+          "errors": [],
+          "error_records_dropped": 0,
+          "attempts_total": 208,
+          "legacy_errors": 0,
+          "pool_generation": 1,
+          "pool_capacity": 30,
+          "pool_available": 22,
+          "pool_waiters": 0,
+          "scenario": "nominal",
+          "antifraud_routing": {
+            "synthetic_fast_path_completed": 0,
+            "inflight_handoffs_completed": 0,
+            "handoff_records_dropped": 0,
+            "handoffs": []
+          }
+        },
+        "last_frame": {
+          "generation": 2,
+          "seed": 40101,
+          "admitted": 756,
+          "active": 13,
+          "terminal": 743,
+          "outcomes": {
+            "approved": 743,
+            "business_declined": 0,
+            "technical_error": 0,
+            "unknown": 0
+          },
+          "by_admission_phase": {
+            "drift": {
+              "approved": 535,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            },
+            "nominal": {
+              "approved": 208,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            }
+          },
+          "errors": [],
+          "error_records_dropped": 0,
+          "attempts_total": 756,
+          "legacy_errors": 0,
+          "pool_generation": 1,
+          "pool_capacity": 60,
+          "pool_available": 59,
+          "pool_waiters": 0,
+          "scenario": "drift",
+          "antifraud_routing": {
+            "synthetic_fast_path_completed": 529,
+            "inflight_handoffs_completed": 21,
+            "handoff_records_dropped": 0,
+            "handoffs": [
+              {
+                "attempt_digest": "3de1fb6f8c08b7545d425fe8972d81d1237fc65dff59e60ba9928fae2ba94edb",
+                "planned_service_ms": 553.608,
+                "elapsed_before_handoff_ms": 309.542,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 321.79
+              },
+              {
+                "attempt_digest": "c606356890aedf1e104d84437ca1eed5793dd860d64683b242b0e836b84184dc",
+                "planned_service_ms": 389.623,
+                "elapsed_before_handoff_ms": 280.184,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 292.496
+              },
+              {
+                "attempt_digest": "e91416e1101c94cd304fab17af20aab1eb661c60b9770fb85bf4d98e428c439c",
+                "planned_service_ms": 564.259,
+                "elapsed_before_handoff_ms": 269.569,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 281.898
+              },
+              {
+                "attempt_digest": "648135458ec7e3fc2dbb703cda17934353a05931c84c52d944acc82a9ae3c05e",
+                "planned_service_ms": 274.167,
+                "elapsed_before_handoff_ms": 245.422,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 257.76
+              },
+              {
+                "attempt_digest": "852820e3c329a2faf30377232b646304913376784d0f2242dce49dd3779d8a0a",
+                "planned_service_ms": 521.087,
+                "elapsed_before_handoff_ms": 235.853,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 248.201
+              },
+              {
+                "attempt_digest": "f54b217f5a11fbf27b60f53d3bd410a75b0871605201ac5034fce4717eb5f8e2",
+                "planned_service_ms": 394.856,
+                "elapsed_before_handoff_ms": 235.719,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 248.077
+              },
+              {
+                "attempt_digest": "3efc4367427c79d0071a49400373059e8339ee1a4c6a1d373c12908e05cd65af",
+                "planned_service_ms": 659.513,
+                "elapsed_before_handoff_ms": 203.338,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 215.705
+              },
+              {
+                "attempt_digest": "4fe247d3b4f4db8343934bb28f3970e8b6f587792a543c0d7af4d79634cbc5cf",
+                "planned_service_ms": 331.877,
+                "elapsed_before_handoff_ms": 192.275,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 204.651
+              },
+              {
+                "attempt_digest": "a2da54418d7f68cde72f54e6f5e03a0e97948f5631bb18e2d402f261cf0581b5",
+                "planned_service_ms": 539.846,
+                "elapsed_before_handoff_ms": 183.501,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 195.884
+              },
+              {
+                "attempt_digest": "3595db23833046a1cffee5b232d575737c5f1957e9e11defd5309030220b690d",
+                "planned_service_ms": 398.241,
+                "elapsed_before_handoff_ms": 179.078,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 191.47
+              },
+              {
+                "attempt_digest": "31c8e2f601bbceb4ef5afc187e2a7fe3cd7bf75ccc38386cd3564c37736264e8",
+                "planned_service_ms": 370.3,
+                "elapsed_before_handoff_ms": 160.9,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 173.299
+              },
+              {
+                "attempt_digest": "8734041e41b18da18b5d0002df90743d3c5d2d0386ac8c37079caef3250d66b9",
+                "planned_service_ms": 189.355,
+                "elapsed_before_handoff_ms": 139.189,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 151.596
+              },
+              {
+                "attempt_digest": "2e2ebd8819177c7a3a11ad811426080b82ad86e3d71470566f1b4d725c07913c",
+                "planned_service_ms": 157.829,
+                "elapsed_before_handoff_ms": 119.459,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 131.846
+              },
+              {
+                "attempt_digest": "a943bb78bfe2d4a4c74dfc62bc365ef1ec4fb17fc9d92525e36846aa4ccedcce",
+                "planned_service_ms": 258.551,
+                "elapsed_before_handoff_ms": 103.983,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 116.378
+              },
+              {
+                "attempt_digest": "ff473cd8573f3edc7ca6c11e99ddd614b1fcf5578f5b6dd661ad0eb94f92db1e",
+                "planned_service_ms": 365.624,
+                "elapsed_before_handoff_ms": 78.497,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 90.936
+              },
+              {
+                "attempt_digest": "d94e02572fdf9c633951204e2fcb2867b9abed02ba9cc5f8244f46c0e737f542",
+                "planned_service_ms": 201.295,
+                "elapsed_before_handoff_ms": 57.129,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 69.579
+              },
+              {
+                "attempt_digest": "00f06d3a9d5cad0ed1d37230489e1d274dec06e45e951daa6d7ad0816c7cb01b",
+                "planned_service_ms": 277.888,
+                "elapsed_before_handoff_ms": 44.041,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 56.501
+              },
+              {
+                "attempt_digest": "4cb60f7da75e9acedb75fc631e9c3749909ee9186ecfdf74370d4b93882b2d50",
+                "planned_service_ms": 443.177,
+                "elapsed_before_handoff_ms": 20.314,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 32.769
+              },
+              {
+                "attempt_digest": "e772538ecd5a56e4868364ba6d84dd1e4dd1bc5a838baa36b26c60746abd5a65",
+                "planned_service_ms": 256.489,
+                "elapsed_before_handoff_ms": 16.662,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 29.128
+              },
+              {
+                "attempt_digest": "ddb11c719494a1f0fbf7c3961abe14c359bd5e45db4042f10d4ee0122e6d3749",
+                "planned_service_ms": 1534.309,
+                "elapsed_before_handoff_ms": 7.182,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 19.657
+              },
+              {
+                "attempt_digest": "fdd4b0cda5473fa511d04c06bc594f7b92c3b01d63372cf0f7a77fb349932d80",
+                "planned_service_ms": 175.272,
+                "elapsed_before_handoff_ms": 4.265,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 16.748
+              }
+            ]
+          }
+        },
+        "drained": {
+          "generation": 2,
+          "seed": 40101,
+          "admitted": 757,
+          "active": 0,
+          "terminal": 757,
+          "outcomes": {
+            "approved": 757,
+            "business_declined": 0,
+            "technical_error": 0,
+            "unknown": 0
+          },
+          "by_admission_phase": {
+            "drift": {
+              "approved": 549,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            },
+            "nominal": {
+              "approved": 208,
+              "business_declined": 0,
+              "technical_error": 0,
+              "unknown": 0
+            }
+          },
+          "errors": [],
+          "error_records_dropped": 0,
+          "attempts_total": 757,
+          "legacy_errors": 0,
+          "pool_generation": 1,
+          "pool_capacity": 60,
+          "pool_available": 60,
+          "pool_waiters": 0,
+          "scenario": "drift",
+          "antifraud_routing": {
+            "synthetic_fast_path_completed": 534,
+            "inflight_handoffs_completed": 21,
+            "handoff_records_dropped": 0,
+            "handoffs": [
+              {
+                "attempt_digest": "3de1fb6f8c08b7545d425fe8972d81d1237fc65dff59e60ba9928fae2ba94edb",
+                "planned_service_ms": 553.608,
+                "elapsed_before_handoff_ms": 309.542,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 321.79
+              },
+              {
+                "attempt_digest": "c606356890aedf1e104d84437ca1eed5793dd860d64683b242b0e836b84184dc",
+                "planned_service_ms": 389.623,
+                "elapsed_before_handoff_ms": 280.184,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 292.496
+              },
+              {
+                "attempt_digest": "e91416e1101c94cd304fab17af20aab1eb661c60b9770fb85bf4d98e428c439c",
+                "planned_service_ms": 564.259,
+                "elapsed_before_handoff_ms": 269.569,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 281.898
+              },
+              {
+                "attempt_digest": "648135458ec7e3fc2dbb703cda17934353a05931c84c52d944acc82a9ae3c05e",
+                "planned_service_ms": 274.167,
+                "elapsed_before_handoff_ms": 245.422,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 257.76
+              },
+              {
+                "attempt_digest": "852820e3c329a2faf30377232b646304913376784d0f2242dce49dd3779d8a0a",
+                "planned_service_ms": 521.087,
+                "elapsed_before_handoff_ms": 235.853,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 248.201
+              },
+              {
+                "attempt_digest": "f54b217f5a11fbf27b60f53d3bd410a75b0871605201ac5034fce4717eb5f8e2",
+                "planned_service_ms": 394.856,
+                "elapsed_before_handoff_ms": 235.719,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 248.077
+              },
+              {
+                "attempt_digest": "3efc4367427c79d0071a49400373059e8339ee1a4c6a1d373c12908e05cd65af",
+                "planned_service_ms": 659.513,
+                "elapsed_before_handoff_ms": 203.338,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 215.705
+              },
+              {
+                "attempt_digest": "4fe247d3b4f4db8343934bb28f3970e8b6f587792a543c0d7af4d79634cbc5cf",
+                "planned_service_ms": 331.877,
+                "elapsed_before_handoff_ms": 192.275,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 204.651
+              },
+              {
+                "attempt_digest": "a2da54418d7f68cde72f54e6f5e03a0e97948f5631bb18e2d402f261cf0581b5",
+                "planned_service_ms": 539.846,
+                "elapsed_before_handoff_ms": 183.501,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 195.884
+              },
+              {
+                "attempt_digest": "3595db23833046a1cffee5b232d575737c5f1957e9e11defd5309030220b690d",
+                "planned_service_ms": 398.241,
+                "elapsed_before_handoff_ms": 179.078,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 191.47
+              },
+              {
+                "attempt_digest": "31c8e2f601bbceb4ef5afc187e2a7fe3cd7bf75ccc38386cd3564c37736264e8",
+                "planned_service_ms": 370.3,
+                "elapsed_before_handoff_ms": 160.9,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 173.299
+              },
+              {
+                "attempt_digest": "8734041e41b18da18b5d0002df90743d3c5d2d0386ac8c37079caef3250d66b9",
+                "planned_service_ms": 189.355,
+                "elapsed_before_handoff_ms": 139.189,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 151.596
+              },
+              {
+                "attempt_digest": "2e2ebd8819177c7a3a11ad811426080b82ad86e3d71470566f1b4d725c07913c",
+                "planned_service_ms": 157.829,
+                "elapsed_before_handoff_ms": 119.459,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 131.846
+              },
+              {
+                "attempt_digest": "a943bb78bfe2d4a4c74dfc62bc365ef1ec4fb17fc9d92525e36846aa4ccedcce",
+                "planned_service_ms": 258.551,
+                "elapsed_before_handoff_ms": 103.983,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 116.378
+              },
+              {
+                "attempt_digest": "ff473cd8573f3edc7ca6c11e99ddd614b1fcf5578f5b6dd661ad0eb94f92db1e",
+                "planned_service_ms": 365.624,
+                "elapsed_before_handoff_ms": 78.497,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 90.936
+              },
+              {
+                "attempt_digest": "d94e02572fdf9c633951204e2fcb2867b9abed02ba9cc5f8244f46c0e737f542",
+                "planned_service_ms": 201.295,
+                "elapsed_before_handoff_ms": 57.129,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 69.579
+              },
+              {
+                "attempt_digest": "00f06d3a9d5cad0ed1d37230489e1d274dec06e45e951daa6d7ad0816c7cb01b",
+                "planned_service_ms": 277.888,
+                "elapsed_before_handoff_ms": 44.041,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 56.501
+              },
+              {
+                "attempt_digest": "4cb60f7da75e9acedb75fc631e9c3749909ee9186ecfdf74370d4b93882b2d50",
+                "planned_service_ms": 443.177,
+                "elapsed_before_handoff_ms": 20.314,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 32.769
+              },
+              {
+                "attempt_digest": "e772538ecd5a56e4868364ba6d84dd1e4dd1bc5a838baa36b26c60746abd5a65",
+                "planned_service_ms": 256.489,
+                "elapsed_before_handoff_ms": 16.662,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 29.128
+              },
+              {
+                "attempt_digest": "ddb11c719494a1f0fbf7c3961abe14c359bd5e45db4042f10d4ee0122e6d3749",
+                "planned_service_ms": 1534.309,
+                "elapsed_before_handoff_ms": 7.182,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 19.657
+              },
+              {
+                "attempt_digest": "fdd4b0cda5473fa511d04c06bc594f7b92c3b01d63372cf0f7a77fb349932d80",
+                "planned_service_ms": 175.272,
+                "elapsed_before_handoff_ms": 4.265,
+                "confirmation": {
+                  "confirmed": true,
+                  "observed_persistence_ms": 249.93,
+                  "required_persistence_ms": 200.0,
+                  "max_observation_gap_ms": 150.0
+                },
+                "service_elapsed_ms": 16.748
+              }
+            ]
+          }
+        }
+      }
+    },
+    "metrics": {
+      "total_frames": 100,
+      "final_rho": 0.0167,
+      "max_rho_observed": 0.7,
+      "avg_wq_ws_ratio": 0.0003,
+      "final_p95_ms": 216.9,
+      "max_p95_ms": 313.1,
+      "technical_errors": 0,
+      "sli_availability_pct": 100.0,
+      "error_budget_remaining_pct": 100.0,
+      "mitigation_active": true
+    },
+    "checks": {
+      "evidence_integrity": true,
+      "zero_technical_errors": true,
+      "latency_p95_sla_compliant": true,
+      "sli_availability_above_threshold": true,
+      "error_budget_preserved": true,
+      "queue_wait_ratio_acceptable": true,
+      "lyapunov_basin_preserved_or_mitigated": true
+    }
+  },
+  "statistical_conclusion": "Not an efficacy comparison; different observation policies and stochastic cohorts. No production claim."
+}

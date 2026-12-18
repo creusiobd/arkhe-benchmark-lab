@@ -1,4 +1,5 @@
 import json
+from html import escape
 import os
 import sys
 
@@ -17,18 +18,30 @@ def generate_html_report(results_path: str = "benchmark_results.json", output_ht
     with open(results_path, "r", encoding="utf-8") as f:
         data = json.load(f)
 
+    html_content = render_html_report(data)
+    with open(output_html, "w", encoding="utf-8") as f:
+        f.write(html_content)
+    print(f"[✓] Relatório HTML interativo gerado: {output_html}")
+
+
+def render_html_report(data: dict) -> str:
     rounds = data.get("rounds", [])
     rounds_labels = [f"Bateria {r['round']}" for r in rounds]
     deltas = [r["delta_t_minutes"] for r in rounds]
     margins = [r["direct_margin_loss_brl"] for r in rounds]
     gmvs = [r["total_gmv_loss_brl"] for r in rounds]
 
+    def fmt(value, spec=".2f"):
+        return "N/D" if value is None else format(value, spec)
+
+    status = escape(data.get("hypothesis_status", "LEGADO — não verificado semanticamente"))
+    badge_class = "badge-success" if status == "SUPPORTED" else ""
     html_content = f"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ARKHÉ vs SRE Baseline - Relatório de Comprovação Científica</title>
+    <title>ARKHÉ vs SRE Baseline - Relatório de Evidência Experimental</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {{
@@ -126,7 +139,7 @@ def generate_html_report(results_path: str = "benchmark_results.json", output_ht
 <body>
     <div class="container">
         <div class="header">
-            <span class="badge badge-success">VALIDAÇÃO EMPÍRICA CONCLUÍDA</span>
+            <span class="badge {badge_class}">DOSSIÊ EXPERIMENTAL — {status}</span>
             <h1>ARKHÉ: Validação de Antecedência & Custo de Inércia</h1>
             <p>Protocolo de Teste Cego com Modelagem Física de Filas (Lei de Little) e Concorrência Real</p>
         </div>
@@ -134,28 +147,29 @@ def generate_html_report(results_path: str = "benchmark_results.json", output_ht
         <div class="metrics-grid">
             <div class="metric-card">
                 <div class="metric-label">Antecedência Média (Δt)</div>
-                <div class="metric-value" style="color: var(--accent-arkhe);">{data.get('mean_delta_t_minutes', 0):.2f} min</div>
-                <div style="font-size: 13px; color: #8b949e;">Mediana: {data.get('median_delta_t_minutes', 0):.2f} min (±{data.get('std_delta_t_minutes', 0):.2f}m)</div>
+                <div class="metric-value" style="color: var(--accent-arkhe);">{fmt(data.get('mean_delta_t_minutes'))} min</div>
+                <div style="font-size: 13px; color: #8b949e;">Mediana: {fmt(data.get('median_delta_t_minutes'))} min (±{fmt(data.get('std_delta_t_minutes'))}m)</div>
             </div>
             <div class="metric-card">
                 <div class="metric-label">Significância Estatística (p-value)</div>
-                <div class="metric-value" style="color: #3fb950;">{data.get('p_value', 1.0):.4e}</div>
-                <div style="font-size: 13px; color: #8b949e;">H₀: Δt < 5.0min (Rejeitada com 99% IC)</div>
+                <div class="metric-value" style="color: inherit;">{fmt(data.get('p_value'), '.4e')}</div>
+                <div style="font-size: 13px; color: #8b949e;">Teste unilateral: média &gt; 5 min, α=0,05. Estado: {status}</div>
             </div>
             <div class="metric-card">
                 <div class="metric-label">Baterias Executadas</div>
                 <div class="metric-value">{data.get('rounds_count', 0)}</div>
-                <div style="font-size: 13px; color: #8b949e;">Faixa: [{data.get('min_delta_t_minutes', 0):.1f}m - {data.get('max_delta_t_minutes', 0):.1f}m]</div>
+                <div style="font-size: 13px; color: #8b949e;">Observadas: {data.get("observed_rounds", "N/D")} | Censuradas: {data.get("censored_rounds", "N/D")} | Incompletas: {data.get("incomplete_rounds", "N/D")} | Faixa: [{fmt(data.get('min_delta_t_minutes'), '.1f')}m - {fmt(data.get('max_delta_t_minutes'), '.1f')}m]</div>
             </div>
         </div>
 
         <div class="chart-container">
-            <h3>Distribuição de Antecedência Operacional (Δt por Rodada)</h3>
+            <h3>Distribuição de Antecedência Observada (Δt por Rodada)</h3>
             <canvas id="deltaChart" height="90"></canvas>
         </div>
 
         <div class="chart-container">
-            <h3>Auditoria Econômica: Custo da Inércia (COI) Evitado</h3>
+            <h3>Estimativa sintética de exposição econômica (COI)</h3>
+            <p>Proxy de tentativas técnicas com piso hipotético de 10; não representa vendas únicas perdidas nem perdas comprovadamente evitadas.</p>
             <canvas id="coiChart" height="90"></canvas>
         </div>
 
@@ -166,8 +180,8 @@ def generate_html_report(results_path: str = "benchmark_results.json", output_ht
                     <tr>
                         <th>Bateria</th>
                         <th>Antecedência (Δt)</th>
-                        <th>Perda Direta de Margem (R$)</th>
-                        <th>Volume Não Processado (GMV)</th>
+                        <th>Margem modelada (R$)</th>
+                        <th>GMV modelado</th>
                         <th>Status</th>
                     </tr>
                 </thead>
@@ -178,10 +192,10 @@ def generate_html_report(results_path: str = "benchmark_results.json", output_ht
         html_content += f"""
                     <tr>
                         <td><strong>Bateria #{r['round']}</strong></td>
-                        <td style="color: var(--accent-arkhe); font-weight: 600;">{r['delta_t_minutes']:.2f} min</td>
+                        <td style="color: var(--accent-arkhe); font-weight: 600;">{fmt(r['delta_t_minutes'])} min</td>
                         <td style="color: var(--accent-sre);">R$ {r['direct_margin_loss_brl']:,.2f}</td>
                         <td>R$ {r['total_gmv_loss_brl']:,.2f}</td>
-                        <td><span class="badge badge-success">Comprovado</span></td>
+                        <td><span class="badge">{r.get("status", "LEGADO")}</span></td>
                     </tr>
         """
 
@@ -229,13 +243,13 @@ def generate_html_report(results_path: str = "benchmark_results.json", output_ht
             data: {{
                 labels: {json.dumps(rounds_labels)},
                 datasets: [{{
-                    label: 'Margem Líquida Protegida (R$)',
+                    label: 'Margem modelada (R$)',
                     data: {json.dumps(margins)},
                     backgroundColor: 'rgba(63, 185, 80, 0.6)',
                     borderColor: '#3fb950',
                     borderWidth: 1.5
                 }}, {{
-                    label: 'GMV Total Transacionado em Risco (R$)',
+                    label: 'GMV modelado (R$)',
                     data: {json.dumps(gmvs)},
                     backgroundColor: 'rgba(248, 81, 73, 0.3)',
                     borderColor: '#f85149',
@@ -257,9 +271,7 @@ def generate_html_report(results_path: str = "benchmark_results.json", output_ht
 </html>
     """
 
-    with open(output_html, "w", encoding="utf-8") as f:
-        f.write(html_content)
-    print(f"[✓] Relatório HTML interativo gerado: {output_html}")
+    return html_content
 
 if __name__ == "__main__":
     generate_html_report()
