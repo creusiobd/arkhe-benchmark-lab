@@ -1,4 +1,4 @@
-name: Generic TCP capture qualification
+name: Generic TCP capture qualification - interval accounting
 on:
   push:
     branches: [lab/netem-preflight-2812]
@@ -26,6 +26,75 @@ jobs:
           cat > "$tmp/sampler.py" <<'PYTHON'
           import argparse, json, socket, struct, threading, time, statistics
           from pathlib import Path
+          
+          import sys
+          
+          def window_record():
+              return dict(intervals=0,pending_intervals=0,pending_us=0,
+                          no_ack_progress_intervals=0,no_ack_progress_us=0,
+                          ack_progress_intervals=0,ack_progress_us=0,
+                          closing_ack_intervals=0,closing_ack_bytes=0,
+                          new_pending_intervals=0,acked_without_exposure_intervals=0,
+                          unexplained_release_intervals=0,data_segments=0,acked_bytes=0)
+          
+          def account_interval(z, dt, v0, v1):
+              # Inter-sample exposure: left endpoint pending, not exact ACK timestamp.
+              da=v1["bytes_acked"]-v0["bytes_acked"]
+              ds=v1["data_segs_out"]-v0["data_segs_out"]
+              if dt<=0 or dt>5_000_000 or da<0 or ds<0:
+                  raise ValueError("invalid interval")
+              p0=bool(v0["unacked"] or v0["notsent_bytes"])
+              p1=bool(v1["unacked"] or v1["notsent_bytes"])
+              z["intervals"]+=1
+              z["data_segments"]+=ds
+              z["acked_bytes"]+=da
+              if not p0:
+                  if p1:z["new_pending_intervals"]+=1
+                  if da>0:z["acked_without_exposure_intervals"]+=1
+                  return
+              if not p1 and da==0:
+                  z["unexplained_release_intervals"]+=1
+                  return
+              us=dt/1000
+              z["pending_intervals"]+=1
+              z["pending_us"]+=us
+              if da:
+                  z["ack_progress_intervals"]+=1
+                  z["ack_progress_us"]+=us
+                  if not p1:
+                      z["closing_ack_intervals"]+=1
+                      z["closing_ack_bytes"]+=da
+              else:
+                  z["no_ack_progress_intervals"]+=1
+                  z["no_ack_progress_us"]+=us
+          
+          def self_test():
+              def v(p,a,s=0):
+                  return {"unacked":int(p),"notsent_bytes":0,"bytes_acked":a,"data_segs_out":s}
+              z=window_record()
+              account_interval(z,1_000_000,v(1,0),v(1,0))
+              assert z["no_ack_progress_us"]==1000
+              account_interval(z,1_000_000,v(1,0),v(1,16))
+              assert z["ack_progress_us"]==1000 and z["closing_ack_intervals"]==0
+              account_interval(z,1_000_000,v(1,16),v(0,32))
+              assert z["closing_ack_intervals"]==1 and z["closing_ack_bytes"]==16
+              assert z["pending_us"]==3000 and z["ack_progress_us"]==2000
+              account_interval(z,1_000_000,v(0,32),v(1,32,1))
+              assert z["new_pending_intervals"]==1 and z["pending_us"]==3000
+              account_interval(z,1_000_000,v(0,32),v(0,48,1))
+              assert z["acked_without_exposure_intervals"]==1 and z["acked_bytes"]==48
+              account_interval(z,1_000_000,v(1,48),v(0,48))
+              assert z["unexplained_release_intervals"]==1 and z["pending_us"]==3000
+              assert z["pending_us"]==z["no_ack_progress_us"]+z["ack_progress_us"]
+              for dt,x,y in [(0,v(1,0),v(0,1)),(6_000_000,v(1,0),v(0,1)),(1_000_000,v(1,2),v(0,1))]:
+                  try:account_interval(z,dt,x,y)
+                  except ValueError:pass
+                  else:raise AssertionError("invalid interval accepted")
+              print("PASS_ACCOUNTING_SELFTEST: stalled, partial ACK, closing ACK, arrival, unexposed ACK, unexplained release, temporal validity")
+          
+          if sys.argv[1:]==["--self-test"]:
+              self_test()
+              sys.exit(0)
           
           ap=argparse.ArgumentParser()
           ap.add_argument("side", choices=["server","client"])
@@ -78,7 +147,7 @@ jobs:
               def finish(self, completed, failures, latencies):
                   self.done.set(); self.thread.join()
                   gaps=[]; costs=[]; invalid=0
-                  win=[dict(intervals=0,pending_intervals=0,pending_us=0,no_ack_progress_intervals=0,data_segments=0) for _ in range(2)]
+                  win=[window_record() for _ in range(2)]
                   for idx,rows in self.rows.items():
                       for t,a,k,v in rows:
                           costs.append((a-t)/1000)
@@ -90,10 +159,10 @@ jobs:
                           gaps.append(dt/1e6)
                           w=(t0-args.start)//5_000_000_000
                           if w<0 or w>=2 or t1>=args.start+(w+1)*5_000_000_000 or dt>5_000_000: continue
-                          z=win[w];z["intervals"]+=1;z["data_segments"]+=ds
-                          if (v0["unacked"] or v0["notsent_bytes"]) and (v1["unacked"] or v1["notsent_bytes"]):
-                              z["pending_intervals"]+=1;z["pending_us"]+=dt/1000
-                              if da==0:z["no_ack_progress_intervals"]+=1
+                          account_interval(win[w],dt,v0,v1)
+                  for z in win:
+                      assert abs(z["pending_us"]-z["no_ack_progress_us"]-z["ack_progress_us"])<0.01
+                      z["no_progress_exposure_fraction"]=z["no_ack_progress_us"]/z["pending_us"] if z["pending_us"] else None
                   return {"side":args.side,"completed":completed,"failures":failures,"sample_errors":len(self.errors),"invalid_intervals":invalid,"connections":len(self.rows),"samples":len(costs),"read_p95_us":pct(costs,.95),"gap_p99_ms":pct(gaps,.99),"max_gap_ms":max(gaps,default=0),"latency_p95_ms":pct(latencies,.95),"windows":win}
           
           sample=Sampler()
@@ -122,6 +191,8 @@ jobs:
                   sock.settimeout(2);sock.setsockopt(socket.IPPROTO_TCP,socket.TCP_NODELAY,1)
                   sample.add(idx,sock);added=True
                   f=sock.makefile("rb")
+                  # Start barrier is not part of the request timeout. Both peers use the same monotonic clock.
+                  if args.side=="server":time.sleep(max(0,(args.start-time.monotonic_ns())/1e9))
                   for j in range(60):
                       if args.side=="client":
                           deadline=args.start+idx*50_000_000+j*200_000_000
@@ -135,7 +206,7 @@ jobs:
                           sample.event(idx,"before_send");sock.sendall(resp);sample.event(idx,"after_send")
                       completed.append(1)
               except Exception as exc:
-                  failures.append(f"{idx}:{type(exc).__name__}")
+                  failures.append(f"{idx}:{type(exc).__name__}:{exc}")
               finally:
                   if added:sample.remove(idx)
                   if f is not None:f.close()
@@ -167,6 +238,7 @@ jobs:
           }
           CCODE
           python3 -m py_compile "$tmp/sampler.py"
+          python3 "$tmp/sampler.py" --self-test
           cc -Wall -Wextra -Werror "$tmp/offsets.c" -o "$tmp/offsets"
           "$tmp/offsets" > "$tmp/offsets.json"
           echo "TCP_INFO layout validated against runner kernel headers"
@@ -222,7 +294,7 @@ jobs:
           for mode in ("direct","mild","delayed"):
               for side in ("client","server"):
                   d=json.loads((p/f"{mode}-{side}.json").read_text())
-                  integrity=d["completed"]==240 and d["connections"]==4 and not d["failures"] and d["sample_errors"]==0 and d["invalid_intervals"]==0
+                  integrity=d["completed"]==240 and d["connections"]==4 and not d["failures"] and d["sample_errors"]==0 and d["invalid_intervals"]==0 and all(w["unexplained_release_intervals"]==0 for w in d["windows"])
                   timing=d["read_p95_us"] is not None and d["read_p95_us"]<=100 and d["gap_p99_ms"] is not None and d["gap_p99_ms"]<=5
                   support=all(w["pending_intervals"]>=20 and w["pending_us"]>=20000 and w["data_segments"]>=20 for w in d["windows"])
                   summary.append({"condition":mode,"side":side,"integrity":integrity,"timing":timing,"pending_support_both_5s_windows":support})
