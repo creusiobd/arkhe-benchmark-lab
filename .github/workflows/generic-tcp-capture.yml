@@ -1,0 +1,242 @@
+name: Generic TCP capture qualification
+on:
+  push:
+    branches: [lab/netem-preflight-2812]
+permissions: {}
+jobs:
+  isolated-capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Measure capture support on synthetic isolated HTTP
+        shell: bash
+        run: |
+          set -euo pipefail
+          a="cap-a-$GITHUB_RUN_ID"
+          b="cap-b-$GITHUB_RUN_ID"
+          tmp=$(mktemp -d)
+          created_a=0; created_b=0
+          cleanup() {
+            if [ "$created_a" -eq 1 ]; then sudo -n ip netns del "$a"; fi
+            if [ "$created_b" -eq 1 ]; then sudo -n ip netns del "$b"; fi
+          }
+          trap cleanup EXIT
+          host_sig() { { ip -j link show; ip -j route show table all; tc -j qdisc show; } | sha256sum | cut -d' ' -f1; }
+          host_before=$(host_sig)
+          sudo -n ip netns add "$a"; created_a=1
+          sudo -n ip netns add "$b"; created_b=1
+          test "$(sudo -n ip netns exec "$a" readlink /proc/self/ns/net)" != "$(readlink /proc/self/ns/net)"
+          test "$(sudo -n ip netns exec "$a" readlink /proc/self/ns/net)" != "$(sudo -n ip netns exec "$b" readlink /proc/self/ns/net)"
+          sudo -n ip link add name capva netns "$a" type veth peer name capvb netns "$b"
+          sudo -n ip netns exec "$a" ip link set lo up
+          sudo -n ip netns exec "$b" ip link set lo up
+          sudo -n ip netns exec "$a" ip addr add 192.0.2.1/30 dev capva
+          sudo -n ip netns exec "$b" ip addr add 192.0.2.2/30 dev capvb
+          sudo -n ip netns exec "$a" ip link set capva up
+          sudo -n ip netns exec "$b" ip link set capvb up
+          for ns in "$a" "$b"; do
+            test -z "$(sudo -n ip netns exec "$ns" ip route show default)"
+            test -z "$(sudo -n ip netns exec "$ns" ip -6 route show default)"
+            test "$(sudo -n ip netns exec "$ns" ip -o link show | wc -l)" -eq 2
+          done
+          cat > "$tmp/sampler.py" <<'PYTHON'
+          import argparse, json, socket, struct, threading, time, statistics
+          from pathlib import Path
+          
+          ap=argparse.ArgumentParser()
+          ap.add_argument("side", choices=["server","client"])
+          ap.add_argument("start", type=int)
+          ap.add_argument("out")
+          ap.add_argument("offsets")
+          ap.add_argument("ready")
+          args=ap.parse_args()
+          layout=json.loads(Path(args.offsets).read_text())
+          def pct(values,q):
+              if not values: return None
+              x=sorted(values)
+              return x[min(len(x)-1, max(0, int((len(x)*q+0.999999))-1))]
+          
+          class Sampler:
+              def __init__(self):
+                  self.lock=threading.Lock(); self.active={}; self.rows={}; self.errors=[]
+                  self.done=threading.Event()
+                  self.thread=threading.Thread(target=self.run,daemon=True)
+                  self.thread.start()
+              def sample_locked(self, idx, sock, kind):
+                  observed=time.monotonic_ns()
+                  try:
+                      raw=sock.getsockopt(socket.IPPROTO_TCP,socket.TCP_INFO,256)
+                      available=time.monotonic_ns()
+                      values={}
+                      for name,(offset,width) in layout.items():
+                          if len(raw)<offset+width: raise ValueError("short TCP_INFO")
+                          values[name]=struct.unpack_from("=I" if width==4 else "=Q",raw,offset)[0]
+                      available=time.monotonic_ns()
+            self.rows[idx].append((observed,available,kind,values))
+                  except (OSError,ValueError,struct.error) as exc:
+                      self.errors.append(type(exc).__name__)
+              def add(self,idx,sock):
+                  with self.lock:
+                      self.active[idx]=sock; self.rows[idx]=[]
+                      self.sample_locked(idx,sock,"open")
+              def event(self,idx,kind):
+                  with self.lock:
+                      self.sample_locked(idx,self.active[idx],kind)
+              def remove(self,idx):
+                  with self.lock:
+                      self.sample_locked(idx,self.active[idx],"close")
+                      del self.active[idx]
+              def run(self):
+                  while not self.done.is_set():
+                      with self.lock:
+                          for idx,sock in list(self.active.items()):
+                              self.sample_locked(idx,sock,"periodic")
+                      self.done.wait(0.001)
+              def finish(self, completed, failures, latencies):
+                  self.done.set(); self.thread.join()
+                  gaps=[]; costs=[]; invalid=0
+                  win=[dict(intervals=0,pending_intervals=0,pending_us=0,no_ack_progress_intervals=0,data_segments=0) for _ in range(2)]
+                  for idx,rows in self.rows.items():
+                      for t,a,k,v in rows:
+                          costs.append((a-t)/1000)
+                          if a<t: invalid+=1
+                      for (t0,a0,k0,v0),(t1,a1,k1,v1) in zip(rows,rows[1:]):
+                          dt=t1-t0; da=v1["bytes_acked"]-v0["bytes_acked"]; ds=v1["data_segs_out"]-v0["data_segs_out"]
+                          if dt<=0 or da<0 or ds<0 or a1<a0:
+                              invalid+=1; continue
+                          gaps.append(dt/1e6)
+                          w=(t0-args.start)//5_000_000_000
+                          if w<0 or w>=2 or t1>=args.start+(w+1)*5_000_000_000 or dt>5_000_000: continue
+                          z=win[w];z["intervals"]+=1;z["data_segments"]+=ds
+                          if (v0["unacked"] or v0["notsent_bytes"]) and (v1["unacked"] or v1["notsent_bytes"]):
+                              z["pending_intervals"]+=1;z["pending_us"]+=dt/1000
+                              if da==0:z["no_ack_progress_intervals"]+=1
+                  return {"side":args.side,"completed":completed,"failures":failures,"sample_errors":len(self.errors),"invalid_intervals":invalid,"connections":len(self.rows),"samples":len(costs),"read_p95_us":pct(costs,.95),"gap_p99_ms":pct(gaps,.99),"max_gap_ms":max(gaps,default=0),"latency_p95_ms":pct(latencies,.95),"windows":win}
+          
+          sample=Sampler()
+          completed=[];failures=[];latencies=[]
+          def http_read(f, expected):
+              line=f.readline(256)
+              if not line.startswith(expected):raise ValueError("bad HTTP first line")
+              size=None
+              while True:
+                  h=f.readline(512)
+                  if h==b"\r\n":break
+                  if not h:raise EOFError()
+                  if h.lower().startswith(b"content-length:"):size=int(h.split(b":",1)[1])
+              if size!=16:raise ValueError("bad body length")
+              body=f.read(size)
+              if body!=b"0123456789abcdef":raise ValueError("bad echo body")
+              return body
+          body=b"0123456789abcdef"
+          req=b"POST /echo HTTP/1.1\r\nHost: synthetic\r\nContent-Length: 16\r\nConnection: keep-alive\r\n\r\n"+body
+          resp=b"HTTP/1.1 200 OK\r\nContent-Length: 16\r\nConnection: keep-alive\r\n\r\n"+body
+          def worker(idx,sock=None):
+              added=False; f=None
+              try:
+                  if sock is None:
+                      sock=socket.create_connection(("192.0.2.2",19080),timeout=2)
+                  sock.settimeout(2);sock.setsockopt(socket.IPPROTO_TCP,socket.TCP_NODELAY,1)
+                  sample.add(idx,sock);added=True
+                  f=sock.makefile("rb")
+                  for j in range(60):
+                      if args.side=="client":
+                          deadline=args.start+idx*50_000_000+j*200_000_000
+                          time.sleep(max(0,(deadline-time.monotonic_ns())/1e9))
+                          started=time.monotonic_ns()
+                          sample.event(idx,"before_send");sock.sendall(req);sample.event(idx,"after_send")
+                          http_read(f,b"HTTP/1.1 200");sample.event(idx,"after_recv")
+                          latencies.append((time.monotonic_ns()-started)/1e6)
+                      else:
+                          http_read(f,b"POST /echo HTTP/1.1");sample.event(idx,"after_recv")
+                          sample.event(idx,"before_send");sock.sendall(resp);sample.event(idx,"after_send")
+                      completed.append(1)
+              except Exception as exc:
+                  failures.append(f"{idx}:{type(exc).__name__}")
+              finally:
+                  if added:sample.remove(idx)
+                  if f is not None:f.close()
+                  if sock is not None:sock.close()
+          
+          threads=[]
+          if args.side=="server":
+              with socket.socket() as listener:
+                  listener.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
+                  listener.bind(("192.0.2.2",19080));listener.listen(4);listener.settimeout(8)
+                  Path(args.ready).touch()
+                  for idx in range(4):
+                      conn,_=listener.accept()
+                      t=threading.Thread(target=worker,args=(idx,conn));threads.append(t);t.start()
+          else:
+              for idx in range(4):
+                  t=threading.Thread(target=worker,args=(idx,));threads.append(t);t.start()
+          for t in threads:t.join()
+          result=sample.finish(len(completed),failures,latencies)
+          Path(args.out).write_text(json.dumps(result,sort_keys=True))
+          PYTHON
+          cat > "$tmp/offsets.c" <<'CCODE'
+          #include <stdio.h>
+          #include <stddef.h>
+          #include <linux/tcp.h>
+          #define F(member,label) printf("\"%s\":[%zu,%zu]",label,offsetof(struct tcp_info,member),sizeof(((struct tcp_info*)0)->member))
+          int main(void) {
+           printf("{"); F(tcpi_unacked,"unacked");printf(",");F(tcpi_notsent_bytes,"notsent_bytes");printf(",");F(tcpi_bytes_acked,"bytes_acked");printf(",");F(tcpi_total_retrans,"total_retrans");printf(",");F(tcpi_data_segs_out,"data_segs_out");printf(",");F(tcpi_rtt,"rtt");printf(",");F(tcpi_rttvar,"rttvar");printf(",");F(tcpi_rwnd_limited,"rwnd_limited");printf(",");F(tcpi_busy_time,"busy_time");printf("}\n");
+          }
+          CCODE
+          python3 -m py_compile "$tmp/sampler.py"
+          cc -Wall -Wextra -Werror "$tmp/offsets.c" -o "$tmp/offsets"
+          "$tmp/offsets" > "$tmp/offsets.json"
+          echo "TCP_INFO layout validated against runner kernel headers"
+          for mode in direct mild delayed; do
+            case "$mode" in
+              direct) ms=0 ;;
+              mild) ms=2 ;;
+              delayed) ms=40 ;;
+            esac
+            if [ "$ms" -gt 0 ]; then
+              sudo -n ip netns exec "$a" tc qdisc add dev capva root netem delay "${ms}ms"
+              sudo -n ip netns exec "$b" tc qdisc add dev capvb root netem delay "${ms}ms"
+            fi
+            t0=$(python3 -c 'import time; print(time.monotonic_ns()+2_000_000_000)')
+            sudo -n ip netns exec "$b" python3 "$tmp/sampler.py" server "$t0" "$tmp/$mode-server.json" "$tmp/offsets.json" "$tmp/$mode-ready" &
+            server_pid=$!
+            for i in $(seq 1 50); do [ -f "$tmp/$mode-ready" ] && break; sleep .02; done
+            test -f "$tmp/$mode-ready"
+            sudo -n ip netns exec "$a" python3 "$tmp/sampler.py" client "$t0" "$tmp/$mode-client.json" "$tmp/offsets.json" "$tmp/$mode-ready"
+            wait "$server_pid"
+            if [ "$ms" -gt 0 ]; then
+              sudo -n ip netns exec "$a" tc qdisc del dev capva root
+              sudo -n ip netns exec "$b" tc qdisc del dev capvb root
+            fi
+            echo "CONDITION $mode: per-direction aggregate"
+            for side in client server; do
+              sudo -n cat "$tmp/$mode-$side.json"
+              echo
+            done
+          done
+          set +e
+          sudo -n python3 - "$tmp" <<'CHECK'
+          import json,sys
+          from pathlib import Path
+          p=Path(sys.argv[1])
+          summary=[]
+          for mode in ("direct","mild","delayed"):
+              for side in ("client","server"):
+                  d=json.loads((p/f"{mode}-{side}.json").read_text())
+                  integrity=d["completed"]==240 and d["connections"]==4 and not d["failures"] and d["sample_errors"]==0 and d["invalid_intervals"]==0
+                  timing=d["read_p95_us"] is not None and d["read_p95_us"]<=100 and d["gap_p99_ms"] is not None and d["gap_p99_ms"]<=5
+                  support=all(w["pending_intervals"]>=20 and w["pending_us"]>=20000 and w["data_segments"]>=20 for w in d["windows"])
+                  summary.append({"condition":mode,"side":side,"integrity":integrity,"timing":timing,"pending_support_both_5s_windows":support})
+          print("QUALIFICATION",json.dumps(summary,sort_keys=True))
+          ok=all(x["integrity"] and x["timing"] and (x["condition"]=="direct" or x["pending_support_both_5s_windows"]) for x in summary)
+          print("PASS_CAPTURE_FIXTURE_ONLY" if ok else "INCONCLUSIVE_CAPTURE_FIXTURE")
+          if not ok:sys.exit(2)
+          CHECK
+          gate_rc=$?
+          set -e
+          cleanup
+          created_a=0; created_b=0
+          trap - EXIT
+          test "$(host_sig)" = "$host_before"
+          echo 'PASS: host network unchanged; synthetic fixture only, no predictive decision'
+          exit "$gate_rc"
