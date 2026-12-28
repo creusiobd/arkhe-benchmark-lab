@@ -1,0 +1,103 @@
+name: Generic isolated NetEm preflight
+on:
+  push:
+    branches: [lab/netem-preflight-2812]
+permissions: {}
+jobs:
+  isolated-link:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Verify an isolated synthetic link
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v ip >/dev/null
+          command -v tc >/dev/null
+          command -v ping >/dev/null
+          sudo -n true
+          a="pf-a-$GITHUB_RUN_ID"
+          b="pf-b-$GITHUB_RUN_ID"
+          created_a=0
+          created_b=0
+          host_sig() {
+            { ip -j link show; ip -j route show table all; tc -j qdisc show; } | sha256sum | cut -d' ' -f1
+          }
+          host_before=$(host_sig)
+          cleanup() {
+            if [ "$created_a" -eq 1 ]; then sudo -n ip netns del "$a"; fi
+            if [ "$created_b" -eq 1 ]; then sudo -n ip netns del "$b"; fi
+          }
+          trap cleanup EXIT
+          sudo -n ip netns add "$a"
+          created_a=1
+          sudo -n ip netns add "$b"
+          created_b=1
+          host_ns=$(readlink /proc/self/ns/net)
+          ns_a=$(sudo -n ip netns exec "$a" readlink /proc/self/ns/net)
+          ns_b=$(sudo -n ip netns exec "$b" readlink /proc/self/ns/net)
+          test "$host_ns" != "$ns_a"
+          test "$host_ns" != "$ns_b"
+          test "$ns_a" != "$ns_b"
+          echo 'PASS: distinct network namespaces'
+          sudo -n ip link add name pfva netns "$a" type veth peer name pfvb netns "$b"
+          sudo -n ip netns exec "$a" ip link set lo up
+          sudo -n ip netns exec "$b" ip link set lo up
+          sudo -n ip netns exec "$a" ip addr add 192.0.2.1/30 dev pfva
+          sudo -n ip netns exec "$b" ip addr add 192.0.2.2/30 dev pfvb
+          sudo -n ip netns exec "$a" ip link set pfva up
+          sudo -n ip netns exec "$b" ip link set pfvb up
+          for ns in "$a" "$b"; do
+            test -z "$(sudo -n ip netns exec "$ns" ip route show default)"
+            test -z "$(sudo -n ip netns exec "$ns" ip -6 route show default)"
+            test "$(sudo -n ip netns exec "$ns" ip -o link show | wc -l)" -eq 2
+          done
+          echo 'PASS: only loopback and isolated veth in each namespace; no default routes'
+          probe() {
+            local data
+            data=$(sudo -n ip netns exec "$1" ping -n -q -c 4 -i 0.2 -W 1 "$2")
+            printf '%s\n' "$data" >&2
+            grep -q '4 packets transmitted, 4 received' <<< "$data"
+            awk -F '/' '/^rtt/ {print $5}' <<< "$data"
+          }
+          base_a=$(probe "$a" 192.0.2.2)
+          base_b=$(probe "$b" 192.0.2.1)
+          sudo -n ip netns exec "$a" tc qdisc add dev pfva root netem delay 80ms
+          echo 'INJECTION_A: 80ms egress delay'
+          sudo -n ip netns exec "$a" tc -s qdisc show dev pfva
+          delay_a=$(probe "$a" 192.0.2.2)
+          sudo -n ip netns exec "$a" tc qdisc del dev pfva root
+          sudo -n ip netns exec "$b" tc qdisc add dev pfvb root netem delay 80ms
+          echo 'INJECTION_B: 80ms egress delay'
+          sudo -n ip netns exec "$b" tc -s qdisc show dev pfvb
+          delay_b=$(probe "$b" 192.0.2.1)
+          sudo -n ip netns exec "$b" tc qdisc del dev pfvb root
+          awk -v b="$base_a" -v d="$delay_a" 'BEGIN {exit !(d-b >= 60)}'
+          awk -v b="$base_b" -v d="$delay_b" 'BEGIN {exit !(d-b >= 60)}'
+          echo 'PASS: measured delay on both isolated egress directions'
+          sudo -n ip netns exec "$a" tc qdisc add dev pfva root netem loss 100%
+          set +e
+          lost=$(sudo -n ip netns exec "$a" ping -n -q -c 3 -i 0.2 -W 1 192.0.2.2 2>&1)
+          rc=$?
+          set -e
+          printf '%s\n' "$lost"
+          test "$rc" -eq 1
+          grep -q '3 packets transmitted, 0 received, 100% packet loss' <<< "$lost"
+          sudo -n ip netns exec "$a" tc -s qdisc show dev pfva
+          sudo -n ip netns exec "$a" tc qdisc del dev pfva root
+          echo 'PASS: controlled packet loss'
+          restored_a=$(probe "$a" 192.0.2.2)
+          restored_b=$(probe "$b" 192.0.2.1)
+          awk -v b="$base_a" -v r="$restored_a" 'BEGIN {exit !(r-b < 30)}'
+          awk -v b="$base_b" -v r="$restored_b" 'BEGIN {exit !(r-b < 30)}'
+          echo "RTT avgs (ms): base_a=$base_a delay_a=$delay_a restored_a=$restored_a base_b=$base_b delay_b=$delay_b restored_b=$restored_b"
+          echo 'PASS: connectivity restored in both directions'
+          cleanup
+          created_a=0
+          created_b=0
+          trap - EXIT
+          if sudo -n ip netns list | awk '{print $1}' | grep -Fxq "$a"; then exit 1; fi
+          if sudo -n ip netns list | awk '{print $1}' | grep -Fxq "$b"; then exit 1; fi
+          test "$(host_sig)" = "$host_before"
+          echo 'PASS: namespaces removed; host link/route/qdisc inventory unchanged'
+          echo 'PASS_NETEM_ISOLATION_ONLY: no application workload; no predictive result'
