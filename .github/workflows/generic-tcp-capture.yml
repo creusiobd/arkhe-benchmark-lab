@@ -23,22 +23,6 @@ jobs:
           trap cleanup EXIT
           host_sig() { { ip -j link show; ip -j route show table all; tc -j qdisc show; } | sha256sum | cut -d' ' -f1; }
           host_before=$(host_sig)
-          sudo -n ip netns add "$a"; created_a=1
-          sudo -n ip netns add "$b"; created_b=1
-          test "$(sudo -n ip netns exec "$a" readlink /proc/self/ns/net)" != "$(readlink /proc/self/ns/net)"
-          test "$(sudo -n ip netns exec "$a" readlink /proc/self/ns/net)" != "$(sudo -n ip netns exec "$b" readlink /proc/self/ns/net)"
-          sudo -n ip link add name capva netns "$a" type veth peer name capvb netns "$b"
-          sudo -n ip netns exec "$a" ip link set lo up
-          sudo -n ip netns exec "$b" ip link set lo up
-          sudo -n ip netns exec "$a" ip addr add 192.0.2.1/30 dev capva
-          sudo -n ip netns exec "$b" ip addr add 192.0.2.2/30 dev capvb
-          sudo -n ip netns exec "$a" ip link set capva up
-          sudo -n ip netns exec "$b" ip link set capvb up
-          for ns in "$a" "$b"; do
-            test -z "$(sudo -n ip netns exec "$ns" ip route show default)"
-            test -z "$(sudo -n ip netns exec "$ns" ip -6 route show default)"
-            test "$(sudo -n ip netns exec "$ns" ip -o link show | wc -l)" -eq 2
-          done
           cat > "$tmp/sampler.py" <<'PYTHON'
           import argparse, json, socket, struct, threading, time, statistics
           from pathlib import Path
@@ -66,13 +50,12 @@ jobs:
                   observed=time.monotonic_ns()
                   try:
                       raw=sock.getsockopt(socket.IPPROTO_TCP,socket.TCP_INFO,256)
-                      available=time.monotonic_ns()
                       values={}
                       for name,(offset,width) in layout.items():
                           if len(raw)<offset+width: raise ValueError("short TCP_INFO")
                           values[name]=struct.unpack_from("=I" if width==4 else "=Q",raw,offset)[0]
                       available=time.monotonic_ns()
-            self.rows[idx].append((observed,available,kind,values))
+                      self.rows[idx].append((observed,available,kind,values))
                   except (OSError,ValueError,struct.error) as exc:
                       self.errors.append(type(exc).__name__)
               def add(self,idx,sock):
@@ -187,6 +170,22 @@ jobs:
           cc -Wall -Wextra -Werror "$tmp/offsets.c" -o "$tmp/offsets"
           "$tmp/offsets" > "$tmp/offsets.json"
           echo "TCP_INFO layout validated against runner kernel headers"
+          sudo -n ip netns add "$a"; created_a=1
+          sudo -n ip netns add "$b"; created_b=1
+          test "$(sudo -n ip netns exec "$a" readlink /proc/self/ns/net)" != "$(readlink /proc/self/ns/net)"
+          test "$(sudo -n ip netns exec "$a" readlink /proc/self/ns/net)" != "$(sudo -n ip netns exec "$b" readlink /proc/self/ns/net)"
+          sudo -n ip link add name capva netns "$a" type veth peer name capvb netns "$b"
+          sudo -n ip netns exec "$a" ip link set lo up
+          sudo -n ip netns exec "$b" ip link set lo up
+          sudo -n ip netns exec "$a" ip addr add 192.0.2.1/30 dev capva
+          sudo -n ip netns exec "$b" ip addr add 192.0.2.2/30 dev capvb
+          sudo -n ip netns exec "$a" ip link set capva up
+          sudo -n ip netns exec "$b" ip link set capvb up
+          for ns in "$a" "$b"; do
+            test -z "$(sudo -n ip netns exec "$ns" ip route show default)"
+            test -z "$(sudo -n ip netns exec "$ns" ip -6 route show default)"
+            test "$(sudo -n ip netns exec "$ns" ip -o link show | wc -l)" -eq 2
+          done
           for mode in direct mild delayed; do
             case "$mode" in
               direct) ms=0 ;;
